@@ -1,0 +1,181 @@
+{
+ "_comment": "Synthetic late-game player used to exercise every econ candidate (not from the sheet).",
+ "player": {
+  "labs": {
+   "Coins / Kill Bonus": 50,
+   "Golden Tower Bonus": 10,
+   "Black Hole Coin Bonus": 5,
+   "Spotlight Coin Bonus": 3,
+   "Death Wave Coin Bonus": 4,
+   "Workshop Enhancements": 5,
+   "Labs Coin Discount": 40,
+   "Labs Speed": 50,
+   "Wave Skip Mastery": 3,
+   "Coins Mastery": 2,
+   "Standard Perks Bonus": 5,
+   "Module Coin Cost": 5
+  },
+  "workshop": {
+   "Coin / Kill Bonus": 100,
+   "Free Attack Upgrade": 50,
+   "Free Defense Upgrade": 50,
+   "Free Utility Upgrade": 50,
+   "Package Chance": 30
+  },
+  "workshop_plus": {
+   "Coin Bonus": 50,
+   "Free Upgrades": 20,
+   "Cash Bonus": 200,
+   "Recovery Package": 100,
+   "Cells / Kill Bonus": 100
+  },
+  "uws": {
+   "Golden Tower": {
+    "unlocked": 1,
+    "Multiplier": 10,
+    "Duration": 10,
+    "Cooldown": 10
+   },
+   "Black Hole": {
+    "unlocked": 1,
+    "Duration": 5,
+    "Cooldown": 5
+   },
+   "Death Wave": {
+    "unlocked": 1,
+    "Quantity": 2,
+    "Cooldown": 10
+   },
+   "Spotlight": {
+    "unlocked": 1,
+    "Angle": 5,
+    "Quantity": 1
+   }
+  },
+  "uw_plus": {
+   "Golden Tower": {
+    "unlocked": 1,
+    "Golden Combo": 3
+   }
+  },
+  "cards": {
+   "Coins": {
+    "level": 7,
+    "active": true,
+    "mastery": 2
+   },
+   "Wave Skip": {
+    "level": 7,
+    "active": true,
+    "mastery": 3
+   },
+   "Intro Sprint": {
+    "level": 5,
+    "active": true
+   },
+   "Wave Accelerator": {
+    "level": 6,
+    "active": true
+   },
+   "Extra Orb": {
+    "level": 3,
+    "active": true
+   },
+   "Free Upgrades": {
+    "level": 7,
+    "active": true
+   }
+  },
+  "modules": {
+   "generator": {
+    "name": "Galaxy Compressor",
+    "rarity": "Ancestral",
+    "level": 180,
+    "substats": [
+     {
+      "name": "Coins / Kill Bonus",
+      "rarity": "Legendary"
+     },
+     {
+      "name": "Free Attack Upgrade",
+      "rarity": "Mythic"
+     }
+    ],
+    "assist": {
+     "name": "Black Hole Digestor",
+     "rarity": "Legendary",
+     "level": 170,
+     "substats": [
+      {
+       "name": "Coins / Kill Bonus",
+       "rarity": "Epic"
+      }
+     ]
+    },
+    "assist_bonus_level": 10,
+    "assist_substat_level": 5
+   },
+   "core": {
+    "name": "Om Chip",
+    "rarity": "Legendary",
+    "level": 100,
+    "substats": [
+     {
+      "name": "Golden Tower - Bonus",
+      "rarity": "Rare"
+     }
+    ],
+    "assist": {
+     "name": "Multiverse Nexus",
+     "rarity": "Epic",
+     "level": 50,
+     "substats": []
+    }
+   }
+  },
+  "vault": {
+   "Coins / Kill": 3,
+   "Enhancements Discount": 2
+  },
+  "bots": {
+   "Golden Bot": {
+    "unlocked": 1,
+    "Bonus": 3,
+    "Duration": 3,
+    "Cooldown": 3
+   }
+  },
+  "perks": {
+   "enabled": true,
+   "active": [
+    "All Coin Bonus",
+    "Free Upgrade Chance for all",
+    "Coins / - Health",
+    "Golden Tower Bonus",
+    "Black Hole Duration"
+   ]
+  },
+  "player": {
+   "tier": 12,
+   "coin_multiplier": "x1.5",
+   "dissonant_pbs": {
+    "Utility": {
+     "1": 3000,
+     "5": 2000,
+     "12": 1500
+    }
+   },
+   "uws_unlocked": 9,
+   "uwp_unlocked": 2
+  },
+  "settings": {
+   "cost_mode": "D+FT",
+   "lab_speedup": 1.5,
+   "coin_per_hour": 200000000.0,
+   "steps": 50,
+   "extra": {
+    "econ_keep_uw_cd_synced": false
+   }
+  }
+ }
+}

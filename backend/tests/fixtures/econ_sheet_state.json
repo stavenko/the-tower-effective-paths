@@ -1,0 +1,82 @@
+{
+  "_comment": "State cached in the Effective Paths xlsx (IDS not connected): all labs 0, no WS/WS+, no cards active, perks 'All Coin Bonus' and 'Free Upgrade Chance for all' on, no UWs/bots/modules, tier 1, 100K coins/hour, D+FT, speed-up x1. 'expected' = row-5 cells of each sheet (null = blank/excluded).",
+  "player": {
+    "labs": {},
+    "perks": {"enabled": true, "active": ["All Coin Bonus", "Free Upgrade Chance for all"]},
+    "player": {"tier": 1, "coin_multiplier": 1},
+    "settings": {"cost_mode": "D+FT", "lab_speedup": 1.0, "coin_per_hour": 100000, "steps": 25,
+                 "max_levels_per_upgrade": 10, "extra": {}}
+  },
+  "expected": {
+    "econ.time": {
+      "objective": 1.75,
+      "roi": {
+        "lab:Coins / Kill Bonus": 114.233157,
+        "lab:Recovery Package Chance": null,
+        "lab:Dissonant Echo - Utility": 0,
+        "lab:Golden Tower Bonus": null,
+        "lab:Golden Tower Duration": null,
+        "lab:Death Wave Coin Bonus": null,
+        "lab:Black Hole Coin Bonus": null,
+        "lab:Spotlight Coin Bonus": null,
+        "lab:Coins Mastery": null,
+        "lab:Extra Orb Mastery": null,
+        "lab:Wave Skip Mastery": null,
+        "lab:Intro Sprint Mastery": null,
+        "lab:Wave Accelerator Mastery": null,
+        "lab:Standard Perks Bonus": 0.08910411622,
+        "lab:Improve Trade-off Perks": null,
+        "lab:Gold Bot - Duration": null,
+        "lab:Assist Module Substats - Generator": null,
+        "lab:Assist Module Substats - Core": null,
+        "lab:Assist Module Bonus - Generator": null,
+        "lab:Primary Module Bonus - Generator": 0,
+        "wsp:Coin Bonus": null,
+        "wsp:Free Upgrades": null,
+        "mod:gen": null,
+        "mod:gen_assist": null
+      },
+      "first": "lab:Coins / Kill Bonus"
+    },
+    "econ.stones": {
+      "objective": 1.75,
+      "roi": {
+        "uw:gt_mult": null, "uw:gt_dur": null, "uw:gt_cd": null, "uw:gt_gc": null,
+        "uw:bh_dur": null, "uw:bh_cd": null, "uw:dw_qty": null, "uw:dw_cd": null,
+        "uw:sl_angle": null, "uw:sl_qty": null, "uw:cd_sync": null,
+        "stone:bac": null, "stone:sac_gen": null, "stone:sac_core": null,
+        "tier:bhd": null, "tier:gcomp": null, "tier:mvn": null,
+        "unlock:coins": 2.4e-05,
+        "unlock:eo": 4.8e-05,
+        "unlock:ws": 0.0003477528512,
+        "unlock:is": 2.031866225e-05,
+        "unlock:wa": 0.0001
+      },
+      "first": "unlock:ws"
+    },
+    "econ.keys": {
+      "objective": 1.75,
+      "roi": {
+        "vault:Coins / Kill": 0.005,
+        "vault:Free Attack Upgrade": 0,
+        "vault:Free Defense Upgrade": 0,
+        "vault:Free Utility Upgrade": 0,
+        "vault:Golden Tower Bonus": 0
+      },
+      "first": "vault:Coins / Kill"
+    },
+    "econ.discount": {
+      "roi": {
+        "lab:Workshop Utility Discount": null,
+        "lab:Labs Coin Discount": 13.68315473,
+        "lab:Enhancement Attack - Coin Discount": null,
+        "lab:Enhancement Defense - Coin Discount": null,
+        "lab:Enhancement Utility - Coin Discount": null,
+        "lab:Module Coin Cost": null
+      },
+      "priority": "Laboratory",
+      "bases": {"Laboratory": 2.45758e27, "Module": 1.44404e23},
+      "first": "lab:Labs Coin Discount"
+    }
+  }
+}
