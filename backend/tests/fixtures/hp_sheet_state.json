@@ -1,0 +1,11 @@
+{
+  "_comment": "Player state of the spreadsheet copy (cached values of _IDS / eHP): all levels 0, lab targets Defense Absolute 15 and Defense % 23, 100K coins/hour, mode Max(D,FT) on eHP, D+FT on eRegen (eHP!AM3).",
+  "labs": {},
+  "lab_targets": {"Defense Absolute": 15, "Defense %": 23},
+  "workshop": {},
+  "workshop_plus": {},
+  "cards": {"Health": {"level": 1, "active": false}},
+  "modules": {"armor": {"rarity": "Common", "level": 0, "name": "", "substats": []}},
+  "player": {"tier": 1, "farming_tier": 1},
+  "settings": {"coin_per_hour": 100000, "lab_speedup": 1, "cost_mode": "Max(D,FT)", "steps": 1}
+}
