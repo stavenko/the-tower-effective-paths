@@ -1,0 +1,1 @@
+{"name":"Стоимость открытия N-го бота","source":{"workbook":"Bots (Bv3.4.0)","sheet":"DVT_Bot","range":"B3:C9"},"units":{"cost":"medals"},"rows":[{"count":0,"cost":0},{"count":1,"cost":150},{"count":2,"cost":300},{"count":3,"cost":600},{"count":4,"cost":900},{"count":5,"cost":1200}]}

@@ -1,0 +1,1 @@
+{"name":"Стоимость (shards) редкости модуля","source":{"workbook":"Modules (Mv6.11)","sheet":"DVT_Modules","range":"O1:P5"},"rows":[{"rarity":"Epic","cost":1000},{"rarity":"Legendary","cost":1000},{"rarity":"Mythic","cost":1200},{"rarity":"Ancestral","cost":1400}]}
