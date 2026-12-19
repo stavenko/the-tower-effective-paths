@@ -29,11 +29,10 @@ def conv(v):
     if isinstance(v, dt.time):
         return v.hour * 3600 + v.minute * 60 + v.second + v.microsecond / 1e6
     if isinstance(v, (dt.datetime, dt.date)):
-        # Google exports durations > 1 day sometimes as dates from 1899-12-30
-        base = dt.datetime(1899, 12, 30)
-        if isinstance(v, dt.date) and not isinstance(v, dt.datetime):
-            v = dt.datetime(v.year, v.month, v.day)
-        return (v - base).total_seconds()
+        # durations > 1 day may come back as dates; convert via the Excel serial
+        # (handles the 1900 leap-year quirk that shifts serials < 60 by a day)
+        from openpyxl.utils.datetime import to_excel
+        return to_excel(v) * 86400.0
     return v
 
 
