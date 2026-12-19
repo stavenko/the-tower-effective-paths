@@ -279,10 +279,10 @@ UW_STATS = [
 
 
 def _uw_target(c: _Ctx, uw: str, stat: str):
-    """EPG_UW_TARGET_LEVEL: uws[uw]["targets"][stat] ("Lo..." = -1); None = no target."""
+    """EPG_UW_TARGET_LEVEL: uw_targets[uw][stat] (-1 = keep locked); None = no target."""
     if C._b(c.inp.extra("econ_ignore_uw_targets")):
         return None
-    t = (c.inp.uw(uw).get("targets") or {}).get(stat)
+    t = (c.inp.p.uw_targets.get(uw) or {}).get(stat)
     if t in (None, ""):
         return None
     if isinstance(t, str) and t.lower().startswith("lo"):
@@ -496,6 +496,7 @@ def _stones_model() -> PathModel:
               for s, title, cost, purpose in MASTERY_UNLOCKS]
     return PathModel(
         id="econ.stones", tab="econ", title="Камни", unit="stones",
+        level_cap=None,  # eEcon Stones: no "+N levels" limit input (UW/stone caps only)
         description="Улучшения UW, ассист-модулей и открытие мастерств с лучшим приростом eEcon на камень "
                     "(лист eEcon Stones).",
         candidates=cands, initial_levels=_initial, objective=_objective, objective_label="eEcon",
@@ -528,6 +529,7 @@ def _vault_step(name):
 def _keys_model() -> PathModel:
     return PathModel(
         id="econ.keys", tab="econ", title="Ключи", unit="keys",
+        level_cap=None,  # eEcon Keys: no "+N levels" limit input
         description="Покупки в Vault за ключи с лучшим приростом eEcon на ключ (лист eEcon Keys).",
         candidates=[Candidate(f"vault:{n}", n, "vault", pu, _vault_step(n), lambda p, n=n: D.vault_max_level(n))
                     for n, pu in VAULT],
@@ -660,6 +662,7 @@ def _disc_metric(p: PlayerState, c: Cost) -> float:
 def _discount_model() -> PathModel:
     return PathModel(
         id="econ.discount", tab="econ", title="Скидки", unit="days",
+        level_cap=None,  # eEcon Discount: no "+N levels" limit input (lab max / targets only)
         description="Лабы-скидки с лучшей долей сэкономленных монет на день исследования "
                     "(лист eEcon Discount).",
         candidates=[Candidate(f"lab:{n}", n, "lab", pu, _disc_step(n, cat, mx), lambda p, m=mx: m)

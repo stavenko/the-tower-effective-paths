@@ -1,0 +1,196 @@
+{
+  "_comment": "Synthetic mid/late-game player that fills every field of the canonical schema (app/player.py). Not a real account.",
+  "labs": {
+    "Labs Speed": 60, "Labs Coin Discount": 60, "Game Speed": 6, "Workshop Enhancements": 1,
+    "Coins / Kill Bonus": 70, "Recovery Package Chance": 12, "Package After Boss": 1,
+    "Workshop Utility Discount": 50, "Enhancement Attack - Coin Discount": 30,
+    "Enhancement Defense - Coin Discount": 25, "Enhancement Utility - Coin Discount": 30,
+    "Dissonant Echo - Utility": 4, "Dissonant Echo - Attack": 5, "Dissonant Echo - Defense": 3,
+    "Dissonant Echo - Ultimate Weapons": 3,
+    "Golden Tower Bonus": 15, "Golden Tower Duration": 10, "Death Wave Coin bonus": 12,
+    "Black Hole Coin Bonus": 10, "Spotlight Coin Bonus": 8,
+    "Standard Perks Bonus": 15, "Improve Trade-off Perks": 6,
+    "Gold Bot - Cooldown": 12, "Gold Bot - Duration": 10,
+    "Assist Module Substats - Generator": 8, "Assist Module Substats - Core": 6,
+    "Assist Module Substats - Cannon": 7, "Assist Module Substats - Armor": 5,
+    "Assist Module Bonus - Generator": 6, "Assist Module Bonus - Cannon": 6,
+    "Assist Module Bonus - Armor": 4, "Assist Module Bonus - Core": 4,
+    "Primary Module Bonus - Generator": 10, "Primary Module Bonus - Cannon": 10,
+    "Primary Module Bonus - Armor": 8, "Primary Module Bonus - Core": 8,
+    "Module Coin Cost": 15,
+    "Damage": 70, "Attack Speed": 60, "Critical Factor": 60, "Super Crit Chance": 25,
+    "Super Crit Multi": 20, "Range": 50, "Damage / Meter": 55, "Starting Cash": 40, "Cash Bonus": 60,
+    "Shock Multiplier": 6, "Super Tower Bonus": 15, "Max Rend Armor Multiplier": 12, "Swamp Rend": 8,
+    "Spotlight Missiles": 6, "Death Wave Damage Amplifier": 12, "Missile Amplifier": 10,
+    "Inner Land Mine - Chrono Jump": 4, "Light Speed Shots": 1,
+    "Health": 70, "Health Regen": 60, "Defense Absolute": 60, "Defense %": 30, "Wall Health": 25,
+    "Wall Regen": 15, "Wall Fortification": 20, "Recovery Package Max": 10,
+    "Chrono Field Reduction %": 10, "Death Wave Health": 12, "Chain Thunder": 8,
+    "Coins Mastery": 5, "Wave Skip Mastery": 4, "Extra Orb Mastery": 3, "Intro Sprint Mastery": 2,
+    "Wave Accelerator Mastery": 3, "Damage Mastery": 4, "Critical Chance Mastery": 3,
+    "Attack Speed Mastery": 2, "Health Mastery": 3, "Extra Defense Mastery": 2,
+    "Health Regen Mastery": 1
+  },
+  "lab_targets": {"Coins / Kill Bonus": 90, "Labs Speed": 80, "Defense %": 40},
+  "uw_targets": {"Golden Tower": {"Multiplier": 20}, "Spotlight": {"Light Range": -1}},
+  "workshop": {
+    "Damage": 5000, "Attack Speed": 99, "Critical Chance": 79, "Critical Factor": 99, "Range": 79,
+    "Damage / Meter": 99, "Multishot Chance": 99, "Multishot Targets": 7, "Rapid Fire Chance": 85,
+    "Rapid Fire Duration": 85, "Bounce Shot Chance": 80, "Bounce Shot Targets": 7,
+    "Super Critical Chance": 100, "Super Critical Mult": 100, "Rend Armor Chance": 40,
+    "Health": 5000, "Health Regen": 4000, "Defense Absolute": 4000, "Defense %": 300,
+    "Wall Health": 400, "Max Recovery": 150, "Package Chance": 60, "Shockwave Size": 60,
+    "Shockwave Frequency": 60, "Land Mine Chance": 60,
+    "Coin / Kill Bonus": 199, "Free Attack Upgrade": 120, "Free Defense Upgrade": 120,
+    "Free Utility Upgrade": 120
+  },
+  "workshop_plus": {
+    "Damage": 120, "Rend Armor": 40, "Critical Factor": 60, "Damage/Meter": 50, "Super Crit Mult": 40,
+    "Attack Speed": 60, "Health": 120, "Health Regen": 80, "Defense Absolute": 80,
+    "Land Mine Damage": 30, "Wall Health": 40, "Orb Size": 20, "Cash Bonus": 150, "Coin Bonus": 140,
+    "Cells / Kill Bonus": 80, "Free Upgrades": 60, "Recovery Package": 50, "Enemy Level Skips": 10
+  },
+  "uws": {
+    "Golden Tower": {"unlocked": true, "Multiplier": 12, "Duration": 10, "Cooldown": 12},
+    "Black Hole": {"unlocked": true, "Size": 10, "Duration": 8, "Cooldown": 10},
+    "Death Wave": {"unlocked": true, "Damage": 15, "Quantity": 3, "Cooldown": 14},
+    "Spotlight": {"unlocked": true, "Multiplier": 12, "Angle": 10, "Quantity": 2},
+    "Chain Lightning": {"unlocked": true, "Damage": 15, "Quantity": 4, "Chance": 12},
+    "Smart Missiles": {"unlocked": true, "Damage": 12, "Quantity": 4, "Cooldown": 10},
+    "Poison Swamp": {"unlocked": true, "Damage": 10, "Duration": 8, "Cooldown": 10},
+    "Inner Land Mines": {"unlocked": true, "Damage": 10, "Quantity": 3, "Cooldown": 10},
+    "Chrono Field": {"unlocked": true, "Duration": 10, "Speed Reduction": 10, "Cooldown": 10},
+    "The Dome": {"unlocked": true, "Block": 8, "Amplification": 6, "Cooldown": 8}
+  },
+  "uw_plus": {
+    "Golden Tower": {"unlocked": true, "Golden Combo": 4},
+    "Death Wave": {"unlocked": true, "Kill Wall": 3},
+    "Smart Missiles": {"unlocked": true, "Cover Fire": 2},
+    "The Dome": {"unlocked": true, "Preservation": 2},
+    "Spotlight": {"unlocked": false},
+    "Poison Swamp": {"unlocked": false}
+  },
+  "cards": {
+    "Coins": {"level": 7, "active": true, "mastery_unlocked": true},
+    "Wave Skip": {"level": 7, "active": true, "mastery_unlocked": true},
+    "Extra Orb": {"level": 6, "active": true, "mastery_unlocked": true},
+    "Intro Sprint": {"level": 6, "active": true, "mastery_unlocked": true},
+    "Wave Accelerator": {"level": 6, "active": true, "mastery_unlocked": true},
+    "Free Upgrades": {"level": 7, "active": true, "mastery_unlocked": false},
+    "Recovery Package Chance": {"level": 5, "active": true, "mastery_unlocked": false},
+    "Damage": {"level": 7, "active": true, "mastery_unlocked": true},
+    "Critical Chance": {"level": 7, "active": true, "mastery_unlocked": true},
+    "Attack Speed": {"level": 7, "active": true, "mastery_unlocked": true},
+    "Range": {"level": 7, "active": true, "mastery_unlocked": false},
+    "Super Tower": {"level": 6, "active": true, "mastery_unlocked": false},
+    "Ultimate Crit": {"level": 6, "active": true, "mastery_unlocked": false},
+    "Demon Mode": {"level": 6, "active": true, "mastery_unlocked": false},
+    "Berserker": {"level": 5, "active": true, "mastery_unlocked": false},
+    "Area of Effect": {"level": 5, "active": false, "mastery_unlocked": false},
+    "Health": {"level": 7, "active": true, "mastery_unlocked": true},
+    "Extra Defense": {"level": 7, "active": true, "mastery_unlocked": true},
+    "Health Regen": {"level": 6, "active": true, "mastery_unlocked": true},
+    "Fortress": {"level": 6, "active": true, "mastery_unlocked": false},
+    "Second Wind": {"level": 5, "active": false, "mastery_unlocked": false},
+    "Enemy Balance": {"level": 5, "active": false, "mastery_unlocked": false}
+  },
+  "modules": {
+    "cannon": {
+      "name": "Being Annihilator", "rarity": "Ancestral", "level": 200,
+      "substats": [{"name": "Critical Factor", "rarity": "Legendary"}, {"name": "Attack Speed", "rarity": "Mythic"},
+                   {"name": "Multishot Targets", "rarity": "Epic"}, {"name": "Super Crit Multi", "rarity": "Legendary"},
+                   {"name": "Damage / Meter", "rarity": "Epic"}, {"name": "Bounce Shot Targets", "rarity": "Rare"}],
+      "assist": {"name": "Astral Deliverance", "rarity": "Mythic", "level": 160,
+                 "substats": [{"name": "Critical Chance", "rarity": "Legendary"},
+                              {"name": "Rapid Fire Chance", "rarity": "Epic"}]},
+      "assist_unlocked": true, "assist_rarity_cap": "Legendary",
+      "assist_bonus_level": 12, "assist_substat_level": 8
+    },
+    "armor": {
+      "name": "Sharp Fortitude", "rarity": "Mythic", "level": 180,
+      "substats": [{"name": "Defense %", "rarity": "Legendary"}, {"name": "Health Regen", "rarity": "Epic"},
+                   {"name": "Wall Health", "rarity": "Epic"}, {"name": "Shockwave Frequency", "rarity": "Rare"}],
+      "assist": {"name": "Anti-Cube Portal", "rarity": "Legendary", "level": 140,
+                 "substats": [{"name": "Defense Absolute", "rarity": "Epic"},
+                              {"name": "Land Mine Chance", "rarity": "Rare"}]},
+      "assist_unlocked": true, "assist_rarity_cap": "Legendary",
+      "assist_bonus_level": 6, "assist_substat_level": 5
+    },
+    "generator": {
+      "name": "Galaxy Compressor", "rarity": "Ancestral", "level": 200,
+      "substats": [{"name": "Coins / Kill Bonus", "rarity": "Legendary"}, {"name": "Free Attack Upgrade", "rarity": "Mythic"},
+                   {"name": "Free Defense Upgrade", "rarity": "Epic"}, {"name": "Free Utility Upgrade", "rarity": "Epic"},
+                   {"name": "Package Chance", "rarity": "Legendary"}],
+      "assist": {"name": "Black Hole Digestor", "rarity": "Legendary", "level": 170,
+                 "substats": [{"name": "Coins / Kill Bonus", "rarity": "Epic"},
+                              {"name": "Package Chance", "rarity": "Rare"}]},
+      "assist_unlocked": true, "assist_rarity_cap": "Mythic",
+      "assist_bonus_level": 10, "assist_substat_level": 7
+    },
+    "core": {
+      "name": "Dimension Core", "rarity": "Mythic", "level": 180,
+      "substats": [{"name": "Golden Tower - Bonus", "rarity": "Legendary"}, {"name": "Death Wave - Damage", "rarity": "Epic"},
+                   {"name": "Black Hole - Duration", "rarity": "Epic"}, {"name": "The Dome - Block", "rarity": "Rare"}],
+      "assist": {"name": "Multiverse Nexus", "rarity": "Epic", "level": 120,
+                 "substats": [{"name": "Death Wave - Quantity", "rarity": "Rare"},
+                              {"name": "The Dome - Cooldown", "rarity": "Epic"}]},
+      "assist_unlocked": true, "assist_rarity_cap": "Epic",
+      "assist_bonus_level": 4, "assist_substat_level": 3
+    }
+  },
+  "relics": {
+    "Coins": 0.45, "Damage": 0.6, "Health": 0.55, "Lab Speed": 0.25, "Crit Factor": 0.3, "Attack Speed": 0.12,
+    "Crit Chance": 0.06, "Damage / Meter": 0.2, "Defense Absolute": 0.25, "Defense %": 0.03,
+    "Health Regen": 0.2, "Free Attack Upgrade": 0.04, "Free Defense Upgrade": 0.03,
+    "Free Utility Upgrade": 0.03, "Ultimate Damage": 0.15, "Super Critical Chance": 0.02,
+    "Super Critical Mult": 0.05
+  },
+  "themes": {"TS Coin Bonus": 1.25},
+  "vault": {
+    "Coins / Kill": 6, "Free Attack Upgrade": 3, "Free Defense Upgrade": 3, "Free Utility Upgrade": 3,
+    "Golden Tower Bonus": 4, "Enhancements Discount": 4, "Damage": 6, "Attack Speed": 3, "Critical Chance": 3,
+    "Crit Factor": 4, "Super Crit Chance": 2, "Super Crit Mult": 2, "Damage / Meter": 3,
+    "Multishot Chance": 2, "Rapid Fire Chance": 2, "Bounce Shot Chance": 2, "Ultimate Damage": 3,
+    "Death Wave Damage": 2, "Health": 6, "Health Regen": 4, "Defense Absolute": 4, "Defense %": 3,
+    "Max Recovery": 2
+  },
+  "bots": {
+    "Flame Bot": {"unlocked": true, "synced": false, "Damage": 10, "Cooldown": 8, "Range": 6},
+    "Thunder Bot": {"unlocked": true, "synced": false, "Duration": 8, "Cooldown": 8, "Range": 6},
+    "Golden Bot": {"unlocked": true, "synced": false, "Bonus": 8, "Duration": 8, "Cooldown": 10, "Range": 5},
+    "Amplify Bot": {"unlocked": true, "synced": true, "Bonus": 8, "Duration": 8, "Cooldown": 8, "Range": 6,
+                    "Echoing Shot": 2},
+    "Bot Bot": {"unlocked": true, "synced": true, "Bonus": 5, "Duration": 5, "Cooldown": 5, "Range": 4,
+                "Maximum Power": 1}
+  },
+  "guardians": {
+    "Attack": {"unlocked": true, "Percentage": 10, "Cooldown": 8, "Targets": 3},
+    "Bounty": {"unlocked": true, "Multiplier": 8, "Cooldown": 6, "Targets": 2},
+    "Fetch": {"unlocked": true, "Cooldown": 5, "Find Chance": 5, "Double Find Chance": 3},
+    "Ally": {"unlocked": false}
+  },
+  "perks": {
+    "enabled": true,
+    "active": ["All Coin Bonus", "Free Upgrade Chance for all", "Coins / - Health", "Golden Tower Bonus",
+               "Black Hole Duration", "Wave on Death Wave (Effect Wave)", "Damage", "Bounce Shot",
+               "Damage / Boss Health", "Max Health", "Defense %", "Defense Absolute", "Health Regen",
+               "The Dome Cooldown"]
+  },
+  "player": {
+    "tier": 16, "farming_tier": 14, "coin_multiplier": 1.5, "wave": 6500,
+    "tier_pbs": {"1": 12000, "5": 9000, "10": 8000, "12": 7500, "14": 6500, "15": 4800, "16": 2100},
+    "dissonant_pbs": {
+      "Attack": [5000, 4800, 4500, 4200, 4000, 3800, 3600, 3400, 3200, 3000, 2800, 2600, 2400, 2200, 1500, 600, 0, 0, 0, 0, 0, 0, 0, 0],
+      "Defense": [4500, 4200, 4000, 3800, 3500, 3300, 3100, 2900, 2700, 2500, 2300, 2100, 1900, 1700, 1200, 400, 0, 0, 0, 0, 0, 0, 0, 0],
+      "Utility": [5000, 4800, 4600, 4400, 4200, 4000, 3800, 3600, 3400, 3200, 3000, 2800, 2600, 2400, 1800, 700, 0, 0, 0, 0, 0, 0, 0, 0],
+      "Ultimate Weapon": [3000, 2800, 2600, 2400, 2200, 2000, 1800, 1600, 1400, 1200, 1000, 800, 600, 500, 300, 100, 0, 0, 0, 0, 0, 0, 0, 0]
+    },
+    "uws_unlocked": 10, "uwp_unlocked": 4, "rend_unlocked": true
+  },
+  "settings": {
+    "cost_mode": "D+FT", "lab_speedup": 1.5, "coin_per_hour": 3000000000, "steps": 50,
+    "max_levels_per_upgrade": null,
+    "extra": {"hp_include_wall": true, "hp_include_recovery": true,
+              "dmg_run_type": "Farming", "dmg_sim_tier": "Tier 14"}
+  }
+}

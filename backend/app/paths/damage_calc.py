@@ -16,28 +16,28 @@ Vars (keys of the level dicts the engine passes around):
     tier:<unique effect>    assist unique effect tier (1..4, 0 = none)
     assist:cannon_bonus|cannon_sub|armor_sub|core_bonus|core_sub   assist stone levels
 
-Player input conventions used here (in addition to app/player.py):
-- cards[name] = {"level", "mastery", "active"}: "active" = card is in the
-  preset, "mastery" truthy = mastery unlocked; mastery *levels* are the labs
-  "<Card> Mastery" (e.g. labs["Damage Mastery"]).
-- modules[slot]["assist"] may carry "bonus_level" and "substat_level" (stone
-  levels of the assist module bonus / substat lab, 0..99 / 0..69) and
-  "rarity_cap" (assist rarity cap, default "Ancestral").
-- uws[uw][stat] = level; UW+ stats ("Kill Wall", "Cover Fire", "Light Range",
-  "Death Creep", "Chrono Loop", "Charged Mines") are read from uw_plus[uw]
-  (or uws[uw]); missing = locked.
-- perks: {"<perk name>": true} or {"selected": [names]}; names as in the
-  sheet: "Damage", "Bounce Shot", "Damage / Boss Health",
-  "- Enemies Damage / - Damage", "Wave on Death Wave (Effect Wave)",
-  "Spotlight Damage Bonus", "More Smart Missiles", "Chain Lightning Damage",
-  "Extra set of Inner Mines".
-- bots: {"Amplify Bot": {"Bonus": l, "Range": l, "Duration": l,
-  "Cooldown": l, "Echoing Shot": l, "synced": bool}, "Bot Bot": {...}};
-  a bot is owned when its key is present.
-- player["dissonant_pbs"] = {"Attack": [T1..T24 PB], "Ultimate Weapon": [...]}.
-- relics: "Damage", "Attack Speed", "Crit Chance", "Crit Factor",
-  "Damage / Meter", "Super Critical Chance", "Super Critical Mult",
-  "Ultimate Damage", "Lab Speed" (fractions).
+PlayerState fields read here (canonical schema of app/player.py; the player
+is normalized by app.player_schema before any path runs):
+- labs, lab_targets, uw_targets[UW][stat] (-1 = keep the UW+ stat locked).
+- cards[name]: level, active (in the preset), mastery_unlocked; mastery
+  *levels* are the labs "<Card> Mastery" (e.g. labs["Damage Mastery"]).
+- modules[slot]: name, rarity, level, substats, assist, assist_bonus_level,
+  assist_substat_level (stone levels, 0..99 / 0..69), assist_rarity_cap.
+- uws[uw]: unlocked + base stats; uw_plus[uw]: unlocked + UW+ stat ("Kill
+  Wall", "Cover Fire", "Light Range", "Death Creep", "Chrono Loop",
+  "Charged Mines"); a locked UW+ stat has level -1 on the path.
+- perks: enabled, active (names as in the sheet: "Damage", "Bounce Shot",
+  "Damage / Boss Health", "- Enemies Damage / - Damage", "Wave on Death Wave
+  (Effect Wave)", "Spotlight Damage Bonus", "More Smart Missiles", "Chain
+  Lightning Damage", "Extra set of Inner Mines"); perks also need a
+  simulated tier other than "Tourney".
+- bots[name]: unlocked, synced, "Bonus", "Range", "Duration", "Cooldown",
+  "Echoing Shot" (Amplify Bot), "Maximum Power" (Bot Bot).
+- player: dissonant_pbs["Attack"/"Ultimate Weapon"] (24 PBs), uws_unlocked,
+  uwp_unlocked, rend_unlocked.
+- workshop, workshop_plus, vault, relics ("Damage", "Attack Speed", "Crit
+  Chance", "Crit Factor", "Damage / Meter", "Super Critical Chance", "Super
+  Critical Mult", "Ultimate Damage", "Lab Speed"; fractions).
 - settings.extra (sheet user inputs, defaults = sheet defaults): see EXTRA.
 """
 from __future__ import annotations
@@ -81,7 +81,7 @@ EXTRA = {
     "dmg_ilm_min_cd": 37.0,           # DL77
     "dmg_perk_damage_qty": 5.0,       # AU71
     "dmg_perk_bounce_qty": 3.0,       # AU72 (AW72 = 2 * AU72)
-    "dmg_rend_unlocked": None,        # AJ71 ('_IDS'!E19); None = derive from player
+    "dmg_rend_unlocked": None,        # AJ71 ('_IDS'!E19); None = player.rend_unlocked
 }
 
 UW_STATS = {
@@ -579,8 +579,8 @@ def build_ctx(p) -> Ctx:
 
     # perks
     pk = p.perks or {}
-    sel = set(pk.get("selected", []) if isinstance(pk.get("selected"), list) else [])
-    sel |= {k for k, v in pk.items() if k != "selected" and _truthy(v)}
+    sel = set(pk.get("active") or [])
+    c.perks_on = c.perks_on and _truthy(pk.get("enabled", True))
     perk = lambda n: c.perks_on and n in sel
     c.perk = perk
     c.perk_dmg = perk("Damage")
@@ -600,7 +600,7 @@ def build_ctx(p) -> Ctx:
         d = cards.get(n) or {}
         lvl = d.get("level", 1)
         lvl = 1 if lvl in (None, "Locked", "") else int(_n(lvl, 1))
-        return bool(d.get("active")), max(1, lvl), _truthy(d.get("mastery", False))
+        return bool(d.get("active")), max(1, lvl), _truthy(d.get("mastery_unlocked", False))
     _card_memo = {}
 
     def card_cached(n):
@@ -645,7 +645,7 @@ def build_ctx(p) -> Ctx:
         if idx is None:
             return 0.0
         if assist_mode:
-            cap = str(m.get("rarity_cap", "Ancestral"))
+            cap = str(mod(slot).get("assist_rarity_cap") or "Epic")
             ci = next((i for i, r in enumerate(RARITIES) if r in cap), 3)
             idx = min(idx, ci)
         return float(vals[idx])
@@ -667,44 +667,41 @@ def build_ctx(p) -> Ctx:
     c.rar = {"cannon": mod("cannon").get("rarity") or "Common", "core": mod("core").get("rarity") or "Common"}
     c.arar = {s: (assist(s) or {}).get("rarity") for s in ("cannon", "core")}
     # generator assist substat cap (AM44 = IF(AL43, BQ5 + lab/100, 0))
-    ag = assist("generator") or {}
-    c.gen_cap = assist_cap(c.has_assist["generator"], _n(ag.get("substat_level", 0)),
+    c.gen_cap = assist_cap(c.has_assist["generator"], _n(mod("generator").get("assist_substat_level", 0)),
                            L("Assist Module Substats - Generator"))
 
     # UWs
     uws, uwp = p.uws or {}, p.uw_plus or {}
 
     def owned(uw):
-        d = uws.get(uw) or {}
-        return _truthy(d.get("unlocked", 0)) or any(isnum(v) and k != "unlocked" for k, v in d.items())
+        return _truthy((uws.get(uw) or {}).get("unlocked", False))
     c.uw_owned = {uw: owned(uw) for uw in UW_STATS}
-    c.uw_count = sum(1 for uw, d in uws.items() if isinstance(d, dict) and
-                     (_truthy(d.get("unlocked", 0)) or any(isnum(v) for k, v in d.items() if k != "unlocked")))
-    c.uwp_count = 0
+    pl = p.player or {}
+    c.uw_count = int(_n(pl.get("uws_unlocked", 0)))
+    c.uwp_count = int(_n(pl.get("uwp_unlocked", 0)))
     c.uw_start = {}
     for uw, stats in UW_STATS.items():
         for st in stats:
-            src = (uwp.get(uw) or {}) if st in UW_PLUS else (uws.get(uw) or {})
-            v = src.get(st, (uws.get(uw) or {}).get(st))
             if st in UW_PLUS:
-                lvl = int(_n(v)) if isnum(v) or (isinstance(v, str) and v.strip().isdigit()) else -1
-                if lvl >= 0:
-                    c.uwp_count += 1
+                d = uwp.get(uw) or {}
+                v = d.get(st)
+                lvl = int(_n(v)) if _truthy(d.get("unlocked", False)) and isnum(v) else -1
             else:
-                lvl = int(_n(v)) if v is not None else 0
+                lvl = int(_n((uws.get(uw) or {}).get(st, 0)))
             c.uw_start[f"uw:{uw}:{st}"] = lvl
     c.uw_target = {}
     if not ex["dmg_ignore_uw_targets"]:
-        for k, v in (p.lab_targets or {}).items():
-            if str(k).startswith("uw:"):
-                c.uw_target[k] = -1 if v == "Lo" else int(_n(v))
+        for uw, d in (p.uw_targets or {}).items():
+            for st, v in (d or {}).items():
+                c.uw_target[f"uw:{uw}:{st}"] = int(_n(v))
 
     # bots
-    bots = p.bots or {} if ex["dmg_bots_on"] else {}
+    bots = {k: b for k, b in (p.bots or {}).items() if _truthy(b.get("unlocked", False))} \
+        if ex["dmg_bots_on"] else {}
     amp, bb = bots.get("Amplify Bot"), bots.get("Bot Bot")
     lv = lambda b, s: int(_n((b or {}).get(s, 0)))
     all5 = all(n in bots for n in ("Flame Bot", "Thunder Bot", "Golden Bot", "Amplify Bot", "Bot Bot"))
-    synced = bool(amp and bb and (amp.get("synced") and bb.get("synced")))
+    synced = bool(amp and bb and (_truthy(amp.get("synced")) and _truthy(bb.get("synced"))))
     ax83, ax85 = amp is not None, bb is not None
     at84 = lv(amp, "Echoing Shot") if amp and "Echoing Shot" in amp else -1
     at86 = lv(bb, "Maximum Power") if bb and "Maximum Power" in bb else -1
@@ -736,10 +733,7 @@ def build_ctx(p) -> Ctx:
     pbs = (p.player or {}).get("dissonant_pbs") or {}
 
     def pblist(k):
-        v = pbs.get(k) or []
-        if isinstance(v, dict):
-            return [_n(v.get(f"T{i}", v.get(str(i), 0))) for i in range(1, 25)]
-        return [_n(x) for x in list(v)[:24]]
+        return [_n(x) for x in list(pbs.get(k) or [])[:24]]
     c.pb_attack, c.pb_uw = pblist("Attack"), pblist("Ultimate Weapon")
     tier = str(ex["dmg_sim_tier"])
 
@@ -769,7 +763,7 @@ def build_ctx(p) -> Ctx:
         c.ax42 = 10 if t < 14 else {14: 9, 15: 8, 16: 7, 17: 6}.get(t, 5)
     rend = ex["dmg_rend_unlocked"]
     if rend is None:
-        rend = L("Max Rend Armor Multiplier") > 0 or W("Rend Armor Chance") > 0
+        rend = _truthy((p.player or {}).get("rend_unlocked", False))
     c.rend = bool(rend)
     c.ps_beta = bool(ex["dmg_ps_beta"])
     am = ex["dmg_avg_mastery"]
@@ -805,12 +799,11 @@ def build_ctx(p) -> Ctx:
     for e, (slot, vals) in UNIQUE.items():
         v = c.uassist[e]
         b[f"tier:{e}"] = (vals.index(v) + 1) if v in vals else 0
-    ac, aa, ak = assist("cannon") or {}, assist("armor") or {}, assist("core") or {}
-    b["assist:cannon_bonus"] = int(_n(ac.get("bonus_level", 0)))
-    b["assist:cannon_sub"] = int(_n(ac.get("substat_level", 0)))
-    b["assist:armor_sub"] = int(_n(aa.get("substat_level", 0)))
-    b["assist:core_bonus"] = int(_n(ak.get("bonus_level", 0)))
-    b["assist:core_sub"] = int(_n(ak.get("substat_level", 0)))
+    b["assist:cannon_bonus"] = int(_n(mod("cannon").get("assist_bonus_level", 0)))
+    b["assist:cannon_sub"] = int(_n(mod("cannon").get("assist_substat_level", 0)))
+    b["assist:armor_sub"] = int(_n(mod("armor").get("assist_substat_level", 0)))
+    b["assist:core_bonus"] = int(_n(mod("core").get("assist_bonus_level", 0)))
+    b["assist:core_sub"] = int(_n(mod("core").get("assist_substat_level", 0)))
     c.base = b
     # BG35 is static in the sheet: AND(SL owned, Spotlight Missiles lab at start > 0)
     c.bg35_static = L("Spotlight Missiles") > 0

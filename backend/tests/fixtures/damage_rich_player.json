@@ -75,48 +75,48 @@
  "cards": {
   "Damage": {
    "level": 7,
-   "mastery": true,
-   "active": true
+   "active": true,
+   "mastery_unlocked": true
   },
   "Attack Speed": {
    "level": 7,
-   "mastery": false,
-   "active": true
+   "active": true,
+   "mastery_unlocked": false
   },
   "Critical Chance": {
    "level": 7,
-   "mastery": true,
-   "active": true
+   "active": true,
+   "mastery_unlocked": true
   },
   "Range": {
    "level": 7,
-   "mastery": false,
-   "active": true
+   "active": true,
+   "mastery_unlocked": false
   },
   "Super Tower": {
    "level": 7,
-   "mastery": false,
-   "active": true
+   "active": true,
+   "mastery_unlocked": false
   },
   "Ultimate Crit": {
    "level": 7,
-   "mastery": false,
-   "active": true
+   "active": true,
+   "mastery_unlocked": false
   },
   "Berserker": {
    "level": 7,
-   "mastery": false,
-   "active": true
+   "active": true,
+   "mastery_unlocked": false
   },
   "Demon Mode": {
    "level": 7,
-   "mastery": false,
-   "active": true
+   "active": true,
+   "mastery_unlocked": false
   },
   "Area of Effect": {
    "level": 7,
-   "mastery": false,
-   "active": true
+   "active": true,
+   "mastery_unlocked": false
   }
  },
  "modules": {
@@ -147,10 +147,10 @@
       "name": "Attack Speed",
       "rarity": "Mythic"
      }
-    ],
-    "bonus_level": 3,
-    "substat_level": 10
-   }
+    ]
+   },
+   "assist_bonus_level": 3,
+   "assist_substat_level": 10
   },
   "core": {
    "name": "Dimension Core",
@@ -171,10 +171,10 @@
       "name": "Death Wave - Quantity",
       "rarity": "Ancestral"
      }
-    ],
-    "bonus_level": 0,
-    "substat_level": 0
-   }
+    ]
+   },
+   "assist_bonus_level": 0,
+   "assist_substat_level": 0
   },
   "generator": {
    "name": "Project Funding",
@@ -186,7 +186,10 @@
   "Damage": 3
  },
  "perks": {
-  "Damage": true
+  "enabled": true,
+  "active": [
+   "Damage"
+  ]
  },
  "bots": {
   "Amplify Bot": {

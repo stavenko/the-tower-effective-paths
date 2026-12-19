@@ -5,11 +5,13 @@ import time
 from .engine import run_path
 from .paths import TABS, all_models
 from .player import PlayerState
+from .player_schema import normalize
 from .profile import build_profile
 
 
 def compute_all(player: PlayerState) -> dict:
     t0 = time.perf_counter()
+    normalize(player)               # canonical keys for every path (idempotent)
     paths = []
     for model in all_models():
         try:

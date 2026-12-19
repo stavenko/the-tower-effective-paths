@@ -303,6 +303,7 @@ def _time_model() -> PathModel:
     ]
     return PathModel(
         id="hp.time", tab="hp", title="Время и монеты", unit="days",
+        level_cap=300,  # eHP!BE12/BE13 default "All" -> EPG_MODULE_LEVEL_LIMIT = 300
         description="Эффективное здоровье (eHP): прирост за день лабораторий/фарма монет "
                     "(лист eHP, путь Time & Coin).",
         candidates=cands, initial_levels=_time_initial,
@@ -523,6 +524,7 @@ def _stone_model() -> PathModel:
     ]
     return PathModel(
         id="hp.stones", tab="hp", title="Камни", unit="stones",
+        level_cap=None,  # eHP Stone: no "+N levels" limit input
         description="Эффективное здоровье (eHP): прирост на камень — модули, мастерства, The Dome "
                     "(лист eHP Stone).",
         candidates=cands, initial_levels=_stone_initial,
@@ -620,6 +622,7 @@ def _keys_model() -> PathModel:
     ]
     return PathModel(
         id="hp.keys", tab="hp", title="Ключи", unit="keys",
+        level_cap=None,  # eHP Keys: no labs/WS+ limit (CK32 = armor module rule, in-path)
         description="Эффективное здоровье (eHP): прирост на ключ — улучшения Хранилища (лист eHP Keys).",
         candidates=cands, initial_levels=_keys_initial,
         objective=lambda p, L: _keys_ehp(_ctx(p, L), L), objective_label="eHP",
@@ -717,6 +720,7 @@ def _regen_model() -> PathModel:
     ]
     return PathModel(
         id="hp.regen", tab="hp", title="Реген", unit="days",
+        level_cap=300,  # eRegen!CF7/CF8 = eHP!BE12/BE13 "All" -> 300
         description="Реген стены (Wall eRegen = реген HP × Wall Regen): прирост за день "
                     "(лист eRegen). Работает, только если стена включена (hp_include_wall).",
         candidates=cands, initial_levels=_regen_initial,

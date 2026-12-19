@@ -62,12 +62,12 @@
    "Coins": {
     "level": 7,
     "active": true,
-    "mastery": 2
+    "mastery_unlocked": true
    },
    "Wave Skip": {
     "level": 7,
     "active": true,
-    "mastery": 3
+    "mastery_unlocked": true
    },
    "Intro Sprint": {
     "level": 5,
@@ -157,13 +157,34 @@
   },
   "player": {
    "tier": 12,
-   "coin_multiplier": "x1.5",
+   "coin_multiplier": 1.5,
    "dissonant_pbs": {
-    "Utility": {
-     "1": 3000,
-     "5": 2000,
-     "12": 1500
-    }
+    "Utility": [
+     3000,
+     0,
+     0,
+     0,
+     2000,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1500,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
    },
    "uws_unlocked": 9,
    "uwp_unlocked": 2

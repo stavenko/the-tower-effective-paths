@@ -4,7 +4,7 @@ For each upgrade: current level, max level, current effect value (where the
 game tables have it), cost/duration of the next level (with the player's
 discounts), and totals (discounts, relic bonuses, ...).
 
-Input is a PlayerState (what a parser produces). Game data comes from
+Input is a normalized PlayerState (canonical schema of app/player.py). Game data comes from
 data/sources/*.json (IDS source sheets).
 """
 from __future__ import annotations
@@ -41,21 +41,9 @@ def lab_speed_multiplier(p: PlayerState) -> float:
 
 
 def relic_totals(p: PlayerState) -> dict[str, float]:
-    """Sum of owned relic bonuses by bonus type.
-
-    p.relics may hold either bonus totals ({"Damage": 0.12}) or owned relic
-    names ({"Copper Badge": 1}); names are resolved through the relic table.
-    """
-    rows = {r["relic"]: r for r in src("themes_songs_relics/relics.json")["rows"]}
-    out: dict[str, float] = {}
-    for k, v in p.relics.items():
-        if k in rows:
-            if v:
-                r = rows[k]
-                out[r["bonus_type"]] = out.get(r["bonus_type"], 0.0) + (r["value"] or 0.0)
-        else:
-            out[k] = out.get(k, 0.0) + float(v or 0)
-    return out
+    """Sum of owned relic bonuses by bonus type (canonical p.relics; owned
+    relic names are resolved to bonus totals by player_schema.normalize)."""
+    return {k: float(v or 0) for k, v in p.relics.items()}
 
 
 # ------------------------------------------------------------------ sections
@@ -129,7 +117,7 @@ def _leveled_groups(groups: dict, state: dict, unit: str) -> list[dict]:
 
 def uws_section(p: PlayerState) -> list[dict]:
     groups = src("uws/uw_upgrades.json")["groups"]
-    state = {**p.uws, **{k: v for k, v in p.uw_plus.items()}}
+    state = {**p.uws, **{f"{k} +": v for k, v in p.uw_plus.items()}}
     return _leveled_groups(groups, state, "stones")
 
 
@@ -146,12 +134,13 @@ def cards_section(p: PlayerState) -> list[dict]:
     for c in src("cards/cards.json")["cards"]:
         st = p.cards.get(c["card"], {}) or {}
         lvl = int(st.get("level", 0))
-        mastery = int(st.get("mastery", 0))
+        mastery = int(p.labs.get(f"{c['card']} Mastery", 0))
         rows.append({
             "name": c["card"], "level": lvl, "max_level": 7,
             "value": c["values_by_level"].get(str(lvl)) if lvl else None,
             "active": bool(st.get("active", False)),
             "mastery": c.get("mastery"), "mastery_level": mastery,
+            "mastery_unlocked": bool(st.get("mastery_unlocked", False)),
             "mastery_value": (c.get("mastery_per_level") or 0) * mastery if mastery else 0,
             "mastery_unlock_stones": c.get("mastery_stone_cost"),
             "maxed": lvl >= 7,
@@ -196,6 +185,9 @@ def modules_section(p: PlayerState) -> list[dict]:
             "substats": [{**s, "value": (subs.get(s.get("name")) or {}).get(s.get("rarity"))}
                          for s in m.get("substats", [])],
             "assist": m.get("assist"),
+            "assist_rarity_cap": m.get("assist_rarity_cap"),
+            "assist_bonus_level": m.get("assist_bonus_level", 0),
+            "assist_substat_level": m.get("assist_substat_level", 0),
         })
     return rows
 

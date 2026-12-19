@@ -5,36 +5,30 @@ and the USER INPUTS block. `econ_state(inp, L)` computes every factor of one
 row of the "eEcon Calculation" block for the variable levels `L` (a dict with
 the keys of `EconInputs.base_levels()`; missing keys fall back to the player).
 
-PlayerState fields read here (in addition to the conventions of app/player.py):
-- labs / lab_targets: lab names as in the sheet (case-insensitive).
-- workshop: "Coin / Kill Bonus", "Free Attack Upgrade", "Free Defense Upgrade",
-  "Free Utility Upgrade", "Package Chance" (coin or cash level, the max is used).
-- workshop_plus: DVT_Workshop "Workshop +" names ("Coin Bonus", "Free Upgrades", ...);
-  "Coin Bonus +" style keys are accepted too.
-- uws: {"Golden Tower": {"unlocked": 1, "Multiplier": l, "Duration": l, "Cooldown": l}},
-  "Black Hole": Duration/Cooldown, "Death Wave": Quantity/Cooldown,
-  "Spotlight": Angle/Quantity. Optional "targets": {stat: level} (UW target levels).
-- uw_plus: {"Golden Tower": {"unlocked": 1, "Golden Combo": l}} (GT+ locked = -1).
-- cards: {"Coins": {"level": 1..7, "active": bool, "mastery_unlocked": bool}} for
-  Coins, Extra Orb, Free Upgrades, Wave Skip, Intro Sprint, Recovery Package,
-  Wave Accelerator. Mastery levels are the labs "<Card> Mastery". If
-  "mastery_unlocked" is absent, mastery > 0 means unlocked.
-- modules["generator"|"core"]: name (unique effect), rarity, level, substats,
-  assist; stone upgrades of the assist slot (Modules sheet, "Assist level"):
-  modules["generator"]["assist_bonus_level"], ["assist_substat_level"],
-  modules["core"]["assist_substat_level"] (0..99 / 0..69).
-- relics: "Coins", "Free Attack Upgrade", ..., "Lab Speed"; themes/relics "TS Coin Bonus"
-  (total multiplier, default 1).
-- vault: "Coins / Kill", "Free Attack Upgrade", "Free Defense Upgrade",
-  "Free Utility Upgrade", "Golden Tower Bonus", "Enhancements Discount".
-- bots: {"Golden Bot": {"unlocked": 1, "Bonus": l, "Duration": l, "Cooldown": l}}.
-- perks: {"enabled": True, "active": ["All Coin Bonus", "Free Upgrade Chance for all",
+PlayerState fields read here (canonical schema of app/player.py; the player
+is normalized by app.player_schema before any path runs):
+- labs / lab_targets (lab names matched case-insensitively, as MATCH() does).
+- workshop: "Coin / Kill Bonus", "Free Attack/Defense/Utility Upgrade", "Package Chance".
+- workshop_plus: "Coin Bonus", "Free Upgrades".
+- uws[UW]["unlocked"] and stats: "Golden Tower" Multiplier/Duration/Cooldown,
+  "Black Hole" Duration/Cooldown, "Death Wave" Quantity/Cooldown, "Spotlight"
+  Angle/Quantity; uw_plus["Golden Tower"]["unlocked"/"Golden Combo"]
+  (locked GT+ = level -1); uw_targets[UW][stat].
+- cards[...]["level"/"active"/"mastery_unlocked"] for Coins, Extra Orb, Free
+  Upgrades, Wave Skip, Intro Sprint, Recovery Package Chance, Wave
+  Accelerator; mastery levels are the labs "<Card> Mastery".
+- modules["generator"|"core"]: name, rarity, level, substats, assist,
+  assist_bonus_level, assist_substat_level.
+- relics: "Coins", "Free Attack/Defense/Utility Upgrade", "Lab Speed";
+  themes["TS Coin Bonus"].
+- vault: "Coins / Kill", "Free Attack/Defense/Utility Upgrade", "Golden Tower
+  Bonus", "Enhancements Discount".
+- bots["Golden Bot"]: unlocked, Bonus, Duration, Cooldown.
+- perks: enabled, active ("All Coin Bonus", "Free Upgrade Chance for all",
   "Coins / - Health", "Golden Tower Bonus", "Black Hole Duration",
-  "Wave on Death Wave (Effect Wave)"]} (perk names as in the game / _IDS).
-- player: "tier" (int), "farming_tier" (int, default tier), "coin_multiplier"
-  ("x1.5" or number), "tier_pbs" {tier: wave} (lab unlock check),
-  "dissonant_pbs" {"Utility": {tier: wave}}, "uws_unlocked" (count, default
-  number of owned UWs), "uwp_unlocked" (count of UW+ owned).
+  "Wave on Death Wave (Effect Wave)").
+- player: tier, farming_tier, coin_multiplier, tier_pbs,
+  dissonant_pbs["Utility"], uws_unlocked, uwp_unlocked.
 """
 from __future__ import annotations
 
@@ -187,15 +181,10 @@ class EconInputs:
         return _i(self.p.workshop.get(name, 0))
 
     def wsp(self, name: str) -> int:
-        w = self.p.workshop_plus
-        return _i(w.get(name, w.get(name + " +", 0)))
+        return _i(self.p.workshop_plus.get(name, 0))
 
     def card(self, name: str) -> dict:
-        c = self.p.cards
-        for k in (name, name + " Card"):
-            if k in c:
-                return c[k] or {}
-        return {}
+        return self.p.cards.get(name) or {}
 
     def card_active(self, name: str) -> bool:
         return _b(self.card(name).get("active", False))
@@ -204,23 +193,17 @@ class EconInputs:
         return _i(self.card(name).get("level", 1), 1) or 1
 
     def mastery_owned(self, name: str) -> bool:
-        c = self.card(name)
-        if "mastery_unlocked" in c:
-            return _b(c["mastery_unlocked"])
-        return _f(c.get("mastery", 0)) > 0
+        return _b(self.card(name).get("mastery_unlocked", False))
 
     def perk(self, name: str) -> bool:
-        pk = self.p.perks or {}
-        if not _b(pk.get("enabled", True)):
-            return False
-        return name in (pk.get("active") or [])
+        pk = self.p.perks
+        return _b(pk.get("enabled", True)) and name in (pk.get("active") or [])
 
     def uw(self, name: str) -> dict:
         return self.p.uws.get(name) or {}
 
     def uw_own(self, name: str) -> bool:
-        u = self.p.uws.get(name)
-        return bool(u) and _b(u.get("unlocked", True))
+        return _b((self.p.uws.get(name) or {}).get("unlocked", False))
 
     def uw_level(self, name: str, stat: str) -> int:
         return _i(self.uw(name).get(stat, 0))
@@ -229,36 +212,29 @@ class EconInputs:
         return _i(self.p.vault.get(name, 0))
 
     def relic(self, name: str, default=0.0) -> float:
-        if name in self.p.relics:
-            return _f(self.p.relics[name], default)
-        if name in self.p.themes:
-            return _f(self.p.themes[name], default)
-        return default
+        return _f(self.p.relics.get(name, default), default)
 
     # ---------------------------------------------------------------- constants
     def _build(self):
         p, x = self.p, self.x
         pl = p.player or {}
-        tier = _i(pl.get("farming_tier", pl.get("tier", 1)), 1) or 1
+        tier = _i(pl.get("farming_tier"), 0) or _i(pl.get("tier", 1), 1) or 1
         x["tier"] = tier
         cm = pl.get("coin_multiplier", 1)
         x["ase"] = _f(cm, 1.0) or 1.0
         x["tier_mult"] = TIER_MULT[min(max(tier, 1), 24) - 1]
-        x["themes"] = self.relic("TS Coin Bonus", 1.0)
+        x["themes"] = _f(p.themes.get("TS Coin Bonus", 1.0), 1.0)
         x["relic_coins"] = self.relic("Coins")
         x["base"] = x["ase"] * x["tier_mult"] * x["themes"] * (1 + x["relic_coins"])
         # dissonant echo (utility PBs)
-        dp = (pl.get("dissonant_pbs") or {}).get("Utility") or {}
-        if isinstance(dp, dict):
-            pbs = [_f(dp.get(t, dp.get(f"Tier {t}", dp.get(str(t), 0)))) for t in range(1, 25)]
-        else:
-            pbs = [_f(v) for v in list(dp)[:24]] + [0.0] * max(0, 24 - len(dp))
+        dp = list((pl.get("dissonant_pbs") or {}).get("Utility") or [])
+        pbs = [_f(v) for v in dp[:24]] + [0.0] * max(0, 24 - len(dp))
         x["pbs"] = tuple(pbs)
         x["pb_cur"] = min(5000.0, pbs[min(max(tier, 1), 24) - 1])
         # workshop
         x["ws_cpk"] = 1 + self.ws("Coin / Kill Bonus") / 100
         x["ws_fu"] = tuple(0.005 * self.ws(n) for n in ("Free Attack Upgrade", "Free Defense Upgrade", "Free Utility Upgrade"))
-        x["ws_rpc"] = 0.06 + 0.004 * max(self.ws("Package Chance"), self.ws("Recovery Package Chance"))
+        x["ws_rpc"] = 0.06 + 0.004 * self.ws("Package Chance")
         x["relic_fu"] = tuple(self.relic(n) for n in ("Free Attack Upgrade", "Free Defense Upgrade", "Free Utility Upgrade"))
         x["pab"] = self.lab("Package After Boss")
         x["spb_static"] = self.lab("Standard Perks Bonus")
@@ -273,7 +249,7 @@ class EconInputs:
             x[f"card_{key}"] = self.card_active(nm)
             x[f"card_{key}_lvl"] = self.card_level(nm)
             x[f"m_{key}"] = self.mastery_owned(nm)
-        rp = "Recovery Package Chance" if self.card("Recovery Package Chance") else "Recovery Package"
+        rp = "Recovery Package Chance"
         x["card_rp"] = self.card_active(rp)
         x["card_rp_lvl"] = self.card_level(rp)
         x["ax_coins"] = 1.1 + x["card_coins_lvl"] * 0.05
@@ -301,12 +277,12 @@ class EconInputs:
         x["has_gt"], x["has_bh"] = self.uw_own("Golden Tower"), self.uw_own("Black Hole")
         x["has_dw"], x["has_sl"] = self.uw_own("Death Wave"), self.uw_own("Spotlight")
         gtp = p.uw_plus.get("Golden Tower") or {}
-        x["gt_gc"] = _i(gtp.get("Golden Combo", 0)) if gtp and _b(gtp.get("unlocked", True)) else -1
-        x["uws_unlocked"] = _i(pl.get("uws_unlocked", sum(1 for k in p.uws if self.uw_own(k))))
-        x["uwp_unlocked"] = _i(pl.get("uwp_unlocked", sum(1 for k, v in p.uw_plus.items() if v and _b(v.get("unlocked", True)))))
+        x["gt_gc"] = _i(gtp.get("Golden Combo", 0)) if _b(gtp.get("unlocked", False)) else -1
+        x["uws_unlocked"] = _i(pl.get("uws_unlocked", 0))
+        x["uwp_unlocked"] = _i(pl.get("uwp_unlocked", 0))
         # golden bot
         gb = p.bots.get("Golden Bot") or {}
-        x["has_gb"] = bool(gb) and _b(gb.get("unlocked", True))
+        x["has_gb"] = _b(gb.get("unlocked", False))
         x["gb_bonus"] = _f(D.bot_stat("Golden Bot", "Bonus", _i(gb.get("Bonus", 0))), 2.0)
         x["gb_dur"] = _f(D.bot_stat("Golden Bot", "Duration", _i(gb.get("Duration", 0))), 20.0)
         x["gb_cd"] = _f(D.bot_stat("Golden Bot", "Cooldown", _i(gb.get("Cooldown", 0))), 120.0)

@@ -621,16 +621,19 @@ def models() -> list[PathModel]:
     return [
         PathModel(
             id="damage.time", tab="damage", title="Время и монеты", unit="days",
+            level_cap=300,  # eDamage!AX23/AX24 default "All" -> 300 (modules: "1 level", in-path)
             description="Лаборатории, усиления мастерской и модули за монеты: что сильнее всего поднимет "
                         "эффективный урон (eDamage) на день лабораторий / фарма.",
             candidates=tc, initial_levels=_initial(tc), objective=_objective, objective_label="eDamage",
             metric=time_metric, gain=_time_gain),
         PathModel(
             id="damage.stones", tab="damage", title="Камни", unit="stones",
+            level_cap=None,  # eDamage Stone: no "+N levels" limit input
             description="Улучшения UW, UW+, мастерства карт и ассист-модули за камни: прирост eDamage на камень.",
             candidates=sc, initial_levels=_initial(sc), objective=_objective, objective_label="eDamage"),
         PathModel(
             id="damage.keys", tab="damage", title="Ключи", unit="keys",
+            level_cap=None,  # eDamage Keys: no "+N levels" limit input
             description="Улучшения хранилища (Vault) за ключи: прирост eDamage на ключ.",
             candidates=kc, initial_levels=_initial(kc), objective=_objective, objective_label="eDamage",
             gain=_keys_gain),

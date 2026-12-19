@@ -456,12 +456,12 @@ def _module_in(d: dict | None) -> ModuleIn:
     return ModuleIn(
         rarity=str(d.get("rarity") or ""), level=lvl, name=str(d.get("name") or ""),
         subs=_subs_dict(d.get("substats"), lvl),
-        has_assist=bool(d.get("assist_unlocked", bool(a))) and bool(a),
+        has_assist=bool(d.get("assist_unlocked", False)) and bool(a),
         assist_name=str(a.get("name") or "") if a else "",
         assist_rarity=str(a.get("rarity") or "") if a else "",
         assist_level=alvl, assist_subs=_subs_dict(a.get("substats"), alvl) if a else {},
-        assist_bonus_stone=int(_num(d.get("assist_bonus_stone", 0))),
-        assist_substat_stone=int(_num(d.get("assist_substat_stone", 0))),
+        assist_bonus_stone=int(_num(d.get("assist_bonus_level", 0))),
+        assist_substat_stone=int(_num(d.get("assist_substat_level", 0))),
         assist_rarity_cap=str(d.get("assist_rarity_cap") or "Epic"),
     )
 
@@ -582,7 +582,8 @@ class HpInputs:
 
     @staticmethod
     def from_player(p: PlayerState) -> "HpInputs":
-        """Read inputs. Keys beyond app/player.py conventions:
+        """Read inputs (canonical schema of app/player.py; the player is
+        normalized by app.player_schema before any path runs).
 
         settings.extra (sheet defaults in brackets):
           hp_include_wall [False]            eHP!AR27  Wall Health / Fortification in eHP
@@ -598,47 +599,41 @@ class HpInputs:
           hp_hide_locked_labs [False]        eHP!BE11
           hp_cards_enabled [True]            eHP!BE23
           hp_show_labs ["All"], hp_show_enhancements ["All"]  eHP!BE12/BE13
-        perks: {"active": [perk names]} or {perk name: bool}; names as in _IDS
-          ("Max Health", "Defense %", "- Enemies Damage / - Damage", ...).
-        cards[<card>]: level, active, mastery_unlocked (bool); the mastery
-          level is the lab "<card> Mastery" (falls back to cards[..]["mastery"]).
-        modules[slot]: + assist_unlocked, assist_bonus_stone,
-          assist_substat_stone, assist_rarity_cap.
-        uws["The Dome"]: unlocked, Block, Amplification, Cooldown (levels);
-          uw_plus["The Dome"]: unlocked, Preservation.
-        player: farming_tier (int or "Tourney"; falls back to tier),
-          dissonance_pbs: {"Defense": [PB tier1, tier2, ...]}, tier_pbs: {tier: wave}.
+        Fields read: labs, lab_targets, workshop ("Health", "Health Regen",
+        "Defense Absolute", "Defense %", "Wall Health", "Max Recovery"),
+        workshop_plus, vault, relics ("Health", "Health Regen", "Defense
+        Absolute", "Defense %", "Lab Speed");
+        perks: enabled, active (names as in _IDS: "Max Health", "Defense %",
+          "- Enemies Damage / - Damage", ...); perks are also off when
+          player.farming_tier is "Tourney".
+        cards[<card>]: level, active, mastery_unlocked; the mastery level is
+          the lab "<card> Mastery".
+        modules[slot]: name, rarity, level, substats, assist, assist_unlocked,
+          assist_bonus_level, assist_substat_level, assist_rarity_cap.
+        uws["The Dome"]: unlocked, Block, Amplification, Cooldown;
+          uw_plus["The Dome"]: unlocked, Preservation; uws["Death Wave"].unlocked.
+        player: farming_tier (int or "Tourney"), dissonant_pbs["Defense"]
+          (24 PBs), tier_pbs {"<tier>": wave}, uwp_unlocked.
         """
         s = p.settings
         ex = s.extra or {}
         labs = dict(p.labs or {})
-        # mastery levels may be given on the card
-        for cname, lab in (("Health", "Health Mastery"), ("Health Regen", "Health Regen Mastery"),
-                           ("Extra Defense", "Extra Defense Mastery"),
-                           ("Second Wind", "Second Wind Mastery")):
-            c = (p.cards or {}).get(cname) or {}
-            if lab not in labs and isinstance(c.get("mastery"), (int, float)) \
-                    and not isinstance(c.get("mastery"), bool):
-                labs[lab] = int(c["mastery"])
 
         def card_level(name):
             c = (p.cards or {}).get(name) or {}
-            lv = c.get("level", 1)
-            return 1 if lv in (None, "", "Locked") else int(_num(lv, 1))
+            return int(_num(c.get("level", 1), 1))
 
         def card_info(name):
             c = (p.cards or {}).get(name) or {}
             return bool(c.get("active", False)), bool(c.get("mastery_unlocked", False))
 
         pk = p.perks or {}
-        active = set(pk.get("active", []) or []) if isinstance(pk.get("active", []), (list, tuple, set)) else set()
-        for k, v in pk.items():
-            if k != "active" and v is True:
-                active.add(k)
+        active = set(pk.get("active") or [])
         perk = {key: (name in active) for key, name in PERK_NAMES.items()}
 
         tier = (p.player or {}).get("farming_tier", (p.player or {}).get("tier", 1))
-        perks_on = str(tier).strip().lower() not in ("tourney", "tournament")
+        perks_on = str(tier).strip().lower() not in ("tourney", "tournament") \
+            and bool(pk.get("enabled", True))
 
         cards = {}
         for name, valf in (("Health", lambda l: {1: 1.5, 2: 2, 3: 2.4, 4: 2.8, 5: 3.2, 6: 3.6, 7: 4}.get(l, 1)),
@@ -663,11 +658,8 @@ class HpInputs:
         it_ass = _unique_assist(gen, "Infinity Threshold")
         ws = dict(p.workshop or {})
 
-        def wslvl(name, *alts):
-            for n in (name, *alts):
-                if n in ws:
-                    return int(_num(ws[n]))
-            return 0
+        def wslvl(name):
+            return int(_num(ws.get(name, 0)))
 
         cap = 6000 + it_prim + it_ass
         wsv = {
@@ -677,9 +669,9 @@ class HpInputs:
             "Defense Absolute": ws_value("Defense Absolute", wslvl("Defense Absolute")),
             "Defense %": ws_value("Defense %", wslvl("Defense %")),
             "Wall Health": ws_value("Wall Health", wslvl("Wall Health")),
-            "Max Recovery": ws_value("Max Recovery", wslvl("Max Recovery", "Max Amount")),
+            "Max Recovery": ws_value("Max Recovery", wslvl("Max Recovery")),
         }
-        wspl = {k: int(_num((p.workshop_plus or {}).get(k, (p.workshop_plus or {}).get(k + " +", 0))))
+        wspl = {k: int(_num((p.workshop_plus or {}).get(k, 0)))
                 for k in ("Health", "Health Regen", "Defense Absolute", "Wall Health",
                           "Recovery Package", "Land Mine Damage", "Orb Size")}
         vault = {k: int(_num((p.vault or {}).get(k, 0)))
@@ -690,22 +682,13 @@ class HpInputs:
 
         dome = (p.uws or {}).get("The Dome") or {}
         dome_plus = (p.uw_plus or {}).get("The Dome") or {}
-        if dome_plus.get("unlocked") and "Preservation" in dome_plus:
-            pres = int(_num(dome_plus.get("Preservation", 0)))
-        elif "Preservation" in dome and str(dome.get("Preservation"))[:2] not in ("Lo", ""):
-            pres = int(_num(dome.get("Preservation")))
-        elif dome_plus.get("unlocked"):
-            pres = 0
-        else:
-            pres = -1
-        uwp_unlocked = sum(1 for v in (p.uw_plus or {}).values() if isinstance(v, dict) and v.get("unlocked"))
+        pres = int(_num(dome_plus.get("Preservation", 0))) if dome_plus.get("unlocked") else -1
+        uwp_unlocked = int(_num((p.player or {}).get("uwp_unlocked", 0)))
 
         core_sub_names = ("The Dome - Block", "The Dome - Amplification", "The Dome - Cooldown")
         core_has_assist = core.has_assist and bool(core.assist_name)
         pl = p.player or {}
-        dis = (pl.get("dissonance_pbs") or {}).get("Defense") or []
-        if isinstance(dis, dict):
-            dis = [dis.get(str(i), dis.get(i, 0)) for i in range(1, 25)]
+        dis = (pl.get("dissonant_pbs") or {}).get("Defense") or []
         dis = [_num(x) for x in list(dis)[:24]] + [0.0] * max(0, 24 - len(dis))
         if perks_on:
             try:
@@ -738,8 +721,7 @@ class HpInputs:
             core_ass_sub=tuple(core.assist_subs.get(n, 0.0) for n in core_sub_names) if core_has_assist else (0.0, 0.0, 0.0),
             core_has_assist=core_has_assist,
             module_coin_cost_lab=int(_num(labs.get("Module Coin Cost", 0))),
-            dome_levels=tuple(int(_num(str(dome.get(k, 0))[:2] if isinstance(dome.get(k), str) else dome.get(k, 0)))
-                              for k in ("Block", "Amplification", "Cooldown")),
+            dome_levels=tuple(int(_num(dome.get(k, 0))) for k in ("Block", "Amplification", "Cooldown")),
             dome_pres=pres,
             dome_hit_interval=_num(ex.get("hp_dome_hit_interval", 1.0)),
             perk_dome_cd=perks_on and perk["dome_cd"],
