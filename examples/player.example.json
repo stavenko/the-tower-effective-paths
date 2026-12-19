@@ -1,0 +1,9 @@
+{
+  "labs": {"Coins / Kill Bonus": 20, "Labs Coin Discount": 10, "Labs Speed": 20, "Damage": 30, "Health": 30},
+  "workshop": {"Damage": 1000, "Health": 1000},
+  "workshop_plus": {},
+  "cards": {"Coins": {"level": 3, "mastery": 0, "active": true}},
+  "modules": {},
+  "player": {"tier": 10, "wave": 3000},
+  "settings": {"coin_per_hour": 5000000, "lab_speedup": 1.5, "cost_mode": "D+FT", "steps": 50}
+}

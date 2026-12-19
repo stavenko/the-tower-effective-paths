@@ -1,0 +1,164 @@
+// All paths are computed on the server once, at upload time (or when the
+// settings change). Switching tabs/paths only re-renders local data.
+const $ = (s) => document.querySelector(s);
+const state = { data: null, tab: null, path: null, view: "path" };
+
+const KIND = {
+  lab: "Лаба", wsplus: "WS+", card_mastery: "Мастерия карты", module: "Модуль",
+  uw: "UW", uw_plus: "UW+", vault: "Vault", bot: "Бот", perk: "Перк", other: "",
+};
+const UNIT = { days: "дн.", stones: "камней", keys: "ключей", coins: "монет" };
+
+function fmtNum(x) {
+  if (x == null || !isFinite(x)) return "—";
+  const a = Math.abs(x);
+  const suf = [[1e33,"D"],[1e30,"N"],[1e27,"O"],[1e24,"S"],[1e21,"s"],[1e18,"Q"],[1e15,"q"],[1e12,"T"],[1e9,"B"],[1e6,"M"],[1e3,"K"]];
+  for (const [v, s] of suf) if (a >= v) return (x / v).toFixed(2).replace(/\.?0+$/, "") + s;
+  return a >= 100 ? x.toFixed(0) : a >= 1 ? x.toFixed(2).replace(/\.?0+$/, "") : x.toPrecision(3);
+}
+function fmtDur(sec) {
+  if (!sec) return "—";
+  let s = Math.round(sec);
+  const d = Math.floor(s / 86400); s %= 86400;
+  const h = Math.floor(s / 3600); s %= 3600;
+  const m = Math.floor(s / 60);
+  return d ? `${d}д ${h}ч` : h ? `${h}ч ${m}м` : `${m}м`;
+}
+function fmtPct(x) { return x == null || !isFinite(x) ? "—" : (x >= 0.01 || x === 0 ? x.toFixed(2) : x.toPrecision(2)) + "%"; }
+function costText(c, unit) {
+  if (!c) return "—";
+  if (unit === "stones") return fmtNum(c.stones) + " ⧌";
+  if (unit === "keys") return fmtNum(c.keys) + " 🗝";
+  return fmtNum(c.coins);
+}
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+
+function setStatus(msg, err = false) { const el = $("#status"); el.textContent = msg; el.className = "status" + (err ? " error" : ""); }
+
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.detail || `Ошибка ${r.status}`);
+  return body;
+}
+
+function load(data) {
+  state.data = data;
+  localStorage.setItem("ep_player", data.id);
+  history.replaceState(null, "", `?p=${data.id}`);
+  if (!state.tab) state.tab = data.tabs[0].id;
+  fillSettings(data.settings);
+  $("#app").hidden = false;
+  setStatus(`Готово: все пути посчитаны за ${data.compute_ms} мс`);
+  render();
+}
+
+function pathsOfTab(tab) { return state.data.paths.filter((p) => p.tab === tab); }
+
+function render() {
+  const d = state.data;
+  $("#tabs").innerHTML = d.tabs.map((t) =>
+    `<button role="tab" data-tab="${t.id}" aria-selected="${t.id === state.tab}">${esc(t.title)}</button>`).join("");
+  const ps = pathsOfTab(state.tab);
+  if (!ps.find((p) => p.id === state.path)) state.path = ps[0]?.id ?? null;
+  $("#paths").innerHTML = ps.map((p) =>
+    `<button data-path="${p.id}" aria-pressed="${p.id === state.path}">${esc(p.title)}</button>`).join("")
+    || `<span class="empty">Пути этой вкладки ещё не реализованы</span>`;
+  renderView();
+}
+
+function renderView() {
+  const p = state.data.paths.find((x) => x.id === state.path);
+  const v = $("#view");
+  if (!p) { v.innerHTML = ""; return; }
+  if (p.error) { v.innerHTML = `<p class="status error">Ошибка расчёта: ${esc(p.error)}</p>`; return; }
+  const last = p.steps[p.steps.length - 1];
+  const total = last ? last.cumulative : null;
+  const totalCost = !total ? "—" : p.unit === "days" ? `${total.days.toFixed(1)} дн. · ${fmtNum(total.coins)} монет`
+    : costText(total, p.unit);
+  v.innerHTML = `
+    <p class="desc">${esc(p.description || "")}</p>
+    <div class="summary">
+      <div>Шагов<b>${p.steps.length}</b></div>
+      <div>Прирост ${esc(p.objective_label)}<b class="gain">${last ? "+" + fmtPct(last.value_vs_start_pct) : "—"}</b></div>
+      <div>Всего потребует<b>${totalCost}</b></div>
+    </div>
+    <div class="subtabs">
+      <a data-view="path" class="${state.view === "path" ? "on" : ""}">Что качать дальше</a>
+      <a data-view="now" class="${state.view === "now" ? "on" : ""}">Текущие уровни и цены</a>
+    </div>
+    <div class="tablewrap">${state.view === "path" ? pathTable(p) : nowTable(p)}</div>`;
+}
+
+function pathTable(p) {
+  if (!p.steps.length) return `<p class="empty">Нечего качать: все апгрейды недоступны или на максимуме.</p>`;
+  const timeCols = p.unit === "days";
+  return `<table><thead><tr>
+    <th>#</th><th class="l">Апгрейд</th><th>Уровень</th><th>Цена</th>
+    ${timeCols ? "<th>Время лабы</th><th>Шаг, дн.</th>" : ""}
+    <th>Прирост</th><th>ROI</th><th>Итого</th><th class="l">Для чего</th>
+  </tr></thead><tbody>${p.steps.map((s, i) => `<tr>
+    <td>${i + 1}</td>
+    <td class="l">${esc(s.name)} <small>${esc(KIND[s.kind] ?? s.kind)}</small></td>
+    <td>${s.level_from} → ${s.level_to}</td>
+    <td>${costText(s.cost, p.unit)}</td>
+    ${timeCols ? `<td>${fmtDur(s.duration_s)}</td><td>${s.metric.toFixed(2)}</td>` : ""}
+    <td class="gain">+${fmtPct(s.gain_pct)}</td>
+    <td>${fmtNum(s.roi * 100)}%/${UNIT[p.unit] ?? ""}</td>
+    <td>${timeCols ? s.cumulative.days.toFixed(1) + " дн." : costText(s.cumulative, p.unit)}</td>
+    <td class="purpose">${esc(s.purpose)}</td></tr>`).join("")}</tbody></table>`;
+}
+
+function nowTable(p) {
+  return `<table><thead><tr>
+    <th class="l">Апгрейд</th><th>Уровень</th><th>Макс.</th><th>Следующий уровень</th>
+    ${p.unit === "days" ? "<th>Время лабы</th>" : ""}<th class="l">Для чего</th>
+  </tr></thead><tbody>${p.upgrades.map((u) => `<tr class="${u.available ? "" : "na"}">
+    <td class="l">${esc(u.name)} <small>${esc(KIND[u.kind] ?? u.kind)}</small></td>
+    <td>${u.level}</td><td>${u.max_level ?? "—"}</td>
+    <td>${u.available ? costText(u.next_cost, p.unit) : "недоступно"}</td>
+    ${p.unit === "days" ? `<td>${u.available ? fmtDur(u.next_cost.seconds) : "—"}</td>` : ""}
+    <td class="purpose">${esc(u.purpose)}</td></tr>`).join("")}</tbody></table>`;
+}
+
+function fillSettings(s) {
+  const f = $("#settings");
+  for (const k of ["coin_per_hour", "lab_speedup", "cost_mode", "steps", "max_levels_per_upgrade"]) f.elements[k].value = s[k];
+}
+
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-tab],[data-path],[data-view]");
+  if (!t) return;
+  if (t.dataset.tab) { state.tab = t.dataset.tab; state.path = null; render(); }
+  else if (t.dataset.path) { state.path = t.dataset.path; render(); }
+  else if (t.dataset.view) { state.view = t.dataset.view; renderView(); }
+});
+
+$("#file").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  setStatus("Загружаю и считаю пути…");
+  const fd = new FormData();
+  fd.append("file", file);
+  try { load(await api("/api/players", { method: "POST", body: fd })); }
+  catch (err) { setStatus(err.message, true); }
+  e.target.value = "";
+});
+
+$("#settings").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target.elements;
+  const body = {
+    coin_per_hour: +f.coin_per_hour.value, lab_speedup: +f.lab_speedup.value,
+    cost_mode: f.cost_mode.value, steps: +f.steps.value, max_levels_per_upgrade: +f.max_levels_per_upgrade.value,
+  };
+  setStatus("Пересчитываю…");
+  try { load(await api(`/api/players/${state.data.id}/settings`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })); }
+  catch (err) { setStatus(err.message, true); }
+});
+
+(async () => {
+  const pid = new URLSearchParams(location.search).get("p") || localStorage.getItem("ep_player");
+  if (!pid) return;
+  try { load(await api(`/api/players/${pid}`)); } catch { localStorage.removeItem("ep_player"); }
+})();
