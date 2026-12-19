@@ -1,0 +1,28 @@
+{
+  "_comment": "State of the cached xlsx export (v5.13.03) used for the eDamage / eDamage Stone / eDamage Keys row-5 checks: empty _IDS (all levels 0, no UWs, no cards in preset, no modules), lab speed x6, Max(D,FT), 100k coins/hour, Run Type Tourney, Attack dissonance PBs T4 = T6 = 5555.",
+  "labs": {},
+  "workshop": {},
+  "workshop_plus": {},
+  "uws": {},
+  "uw_plus": {},
+  "cards": {},
+  "modules": {},
+  "relics": {},
+  "vault": {},
+  "bots": {},
+  "perks": {},
+  "player": {
+    "dissonant_pbs": {
+      "Attack": [0, 0, 0, 5555, 0, 5555, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      "Ultimate Weapon": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    }
+  },
+  "settings": {
+    "cost_mode": "Max(D,FT)",
+    "lab_speedup": 6,
+    "coin_per_hour": 100000,
+    "steps": 50,
+    "max_levels_per_upgrade": 300,
+    "extra": {"dmg_run_type": "Tourney", "dmg_sim_tier": "Tourney"}
+  }
+}

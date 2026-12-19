@@ -1,0 +1,211 @@
+{
+ "labs": {
+  "Damage": 40,
+  "Attack Speed": 30,
+  "Critical Factor": 30,
+  "Labs Speed": 30,
+  "Labs Coin Discount": 30,
+  "Workshop Enhancements": 1,
+  "Spotlight Missiles": 3,
+  "Light Speed Shots": 1,
+  "Chain Lightning Shock": 1,
+  "Damage Mastery": 2,
+  "Assist Module Bonus - Cannon": 3
+ },
+ "workshop": {
+  "Damage": 2000,
+  "Attack Speed": 99,
+  "Critical Chance": 79,
+  "Critical Factor": 99,
+  "Range": 79,
+  "Damage / Meter": 100,
+  "Multishot Chance": 99,
+  "Multishot Targets": 7,
+  "Rapid Fire Chance": 80,
+  "Rapid Fire Duration": 80,
+  "Bounce Shot Chance": 70,
+  "Bounce Shot Targets": 7,
+  "Super Critical Chance": 100,
+  "Super Critical Mult": 100
+ },
+ "workshop_plus": {
+  "Damage": 50,
+  "Critical Factor": 10
+ },
+ "uws": {
+  "Death Wave": {
+   "unlocked": 1,
+   "Damage": 5,
+   "Quantity": 1,
+   "Cooldown": 3
+  },
+  "Chain Lightning": {
+   "unlocked": 1
+  },
+  "Smart Missiles": {
+   "unlocked": 1
+  },
+  "Spotlight": {
+   "unlocked": 1,
+   "Multiplier": 3,
+   "Angle": 2,
+   "Quantity": 1
+  },
+  "Poison Swamp": {
+   "unlocked": 1
+  },
+  "Inner Land Mines": {
+   "unlocked": 1
+  },
+  "Chrono Field": {
+   "unlocked": 1
+  },
+  "Golden Tower": {
+   "unlocked": 1
+  },
+  "Black Hole": {
+   "unlocked": 1
+  }
+ },
+ "uw_plus": {
+  "Death Wave": {
+   "Kill Wall": 0
+  }
+ },
+ "cards": {
+  "Damage": {
+   "level": 7,
+   "mastery": true,
+   "active": true
+  },
+  "Attack Speed": {
+   "level": 7,
+   "mastery": false,
+   "active": true
+  },
+  "Critical Chance": {
+   "level": 7,
+   "mastery": true,
+   "active": true
+  },
+  "Range": {
+   "level": 7,
+   "mastery": false,
+   "active": true
+  },
+  "Super Tower": {
+   "level": 7,
+   "mastery": false,
+   "active": true
+  },
+  "Ultimate Crit": {
+   "level": 7,
+   "mastery": false,
+   "active": true
+  },
+  "Berserker": {
+   "level": 7,
+   "mastery": false,
+   "active": true
+  },
+  "Demon Mode": {
+   "level": 7,
+   "mastery": false,
+   "active": true
+  },
+  "Area of Effect": {
+   "level": 7,
+   "mastery": false,
+   "active": true
+  }
+ },
+ "modules": {
+  "cannon": {
+   "name": "Being Annihilator",
+   "rarity": "Ancestral 2*",
+   "level": 170,
+   "substats": [
+    {
+     "name": "Critical Factor",
+     "rarity": "Legendary"
+    },
+    {
+     "name": "Multishot Targets",
+     "rarity": "Mythic"
+    }
+   ],
+   "assist": {
+    "name": "Astral Deliverance",
+    "rarity": "Legendary",
+    "level": 100,
+    "substats": [
+     {
+      "name": "Bounce Shot Targets",
+      "rarity": "Ancestral"
+     },
+     {
+      "name": "Attack Speed",
+      "rarity": "Mythic"
+     }
+    ],
+    "bonus_level": 3,
+    "substat_level": 10
+   }
+  },
+  "core": {
+   "name": "Dimension Core",
+   "rarity": "Mythic",
+   "level": 165,
+   "substats": [
+    {
+     "name": "Death Wave - Damage",
+     "rarity": "Legendary"
+    }
+   ],
+   "assist": {
+    "name": "Tactical Barrage",
+    "rarity": "Epic",
+    "level": 50,
+    "substats": [
+     {
+      "name": "Death Wave - Quantity",
+      "rarity": "Ancestral"
+     }
+    ],
+    "bonus_level": 0,
+    "substat_level": 0
+   }
+  },
+  "generator": {
+   "name": "Project Funding",
+   "rarity": "Legendary",
+   "level": 100
+  }
+ },
+ "vault": {
+  "Damage": 3
+ },
+ "perks": {
+  "Damage": true
+ },
+ "bots": {
+  "Amplify Bot": {
+   "Bonus": 3,
+   "Range": 2
+  }
+ },
+ "player": {
+  "tier": 12
+ },
+ "settings": {
+  "coin_per_hour": 50000000.0,
+  "lab_speedup": 1.5,
+  "cost_mode": "D+FT",
+  "steps": 50,
+  "extra": {
+   "dmg_run_type": "Farming",
+   "dmg_sim_tier": "Tier 12"
+  }
+ },
+ "_comment": "Synthetic mid-game player exercising UWs, UW+, cards, modules with assists, perks and bots (not from the sheet)."
+}
