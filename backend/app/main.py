@@ -80,6 +80,8 @@ def update_settings(pid: str, s: SettingsIn):
     cur = player.settings.__dict__.copy()
     cur.update({k: v for k, v in s.model_dump().items() if v is not None})
     cur["steps"] = max(1, min(int(cur["steps"]), 300))
+    if s.max_levels_per_upgrade is not None and s.max_levels_per_upgrade <= 0:
+        cur["max_levels_per_upgrade"] = None
     player.settings = Settings(**cur)
     return _public(_save(pid, player, compute_all(player)))
 

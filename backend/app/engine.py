@@ -45,6 +45,8 @@ class PathModel:
     initial_levels: Callable[[PlayerState], dict]
     objective: Callable[[PlayerState, dict], float]
     objective_label: str = "eValue"
+    # default "+N levels per upgrade" limit (spreadsheet default); None = unlimited
+    level_cap: int | None = None
     # optional custom metric; default depends on unit
     metric: Callable[[PlayerState, Cost], float] | None = None
     # optional custom gain (default: new/old - 1)
@@ -90,6 +92,7 @@ def run_path(model: PathModel, player: PlayerState) -> dict:
     start_levels = dict(levels)
     base = model.objective(player, levels)
     added = {c.id: 0 for c in model.candidates}
+    cap = s.max_levels_per_upgrade if s.max_levels_per_upgrade else (model.level_cap or 10**9)
     steps = []
     cum = Cost()
     cum_days = 0.0
@@ -98,7 +101,7 @@ def run_path(model: PathModel, player: PlayerState) -> dict:
     for _ in range(s.steps):
         best = None
         for c in model.candidates:
-            if added[c.id] >= s.max_levels_per_upgrade:
+            if added[c.id] >= cap:
                 continue
             try:
                 st = c.next_step(player, levels)

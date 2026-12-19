@@ -254,6 +254,7 @@ def _time_model() -> PathModel:
     ]
     return PathModel(
         id="econ.time", tab="econ", title="Время и монеты", unit="days",
+        level_cap=10,  # eEcon!CS37 default: +10 levels per upgrade
         description="Лабы, мастерства, WS+ и модули с лучшим приростом eEcon на день (длительность лабы "
                     "+ время фарма монет), как на листе eEcon.",
         candidates=cands, initial_levels=_initial, objective=_objective,

@@ -170,7 +170,7 @@ function renderProfile() {
 
 function fillSettings(s) {
   const f = $("#settings");
-  for (const k of ["coin_per_hour", "lab_speedup", "cost_mode", "steps", "max_levels_per_upgrade"]) f.elements[k].value = s[k];
+  for (const k of ["coin_per_hour", "lab_speedup", "cost_mode", "steps", "max_levels_per_upgrade"]) f.elements[k].value = s[k] ?? "";
 }
 
 document.addEventListener("click", (e) => {
@@ -199,7 +199,7 @@ $("#settings").addEventListener("submit", async (e) => {
   const f = e.target.elements;
   const body = {
     coin_per_hour: +f.coin_per_hour.value, lab_speedup: +f.lab_speedup.value,
-    cost_mode: f.cost_mode.value, steps: +f.steps.value, max_levels_per_upgrade: +f.max_levels_per_upgrade.value,
+    cost_mode: f.cost_mode.value, steps: +f.steps.value, max_levels_per_upgrade: f.max_levels_per_upgrade.value === "" ? 0 : +f.max_levels_per_upgrade.value,
   };
   setStatus("Пересчитываю…");
   try { load(await api(`/api/players/${state.data.id}/settings`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })); }

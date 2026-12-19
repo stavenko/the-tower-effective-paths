@@ -38,7 +38,8 @@ class Settings:
     lab_speedup: float = 1.0          # lab speed-up multiplier (x1, x1.5, ...)
     coin_per_hour: float = 100_000.0  # farming coins per hour
     steps: int = 50                   # path length
-    max_levels_per_upgrade: int = 10  # "+N levels per upgrade" limit in one path
+    # "+N levels per upgrade" limit in one path; None = each path's spreadsheet default
+    max_levels_per_upgrade: int | None = None
     extra: dict[str, Any] = field(default_factory=dict)  # per-path user inputs
 
 
