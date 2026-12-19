@@ -33,7 +33,8 @@ def parse_cell(ref: str) -> tuple[int, int]:
 
 @lru_cache(maxsize=None)
 def sheet(name: str) -> list[list]:
-    return json.loads((DATA_DIR / f"{name}.json").read_text())["rows"]
+    from .datafiles import load_json
+    return load_json(f"game/{name}.json")["rows"]
 
 
 def cell(sheet_name: str, ref: str):

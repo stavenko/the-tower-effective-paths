@@ -41,10 +41,10 @@ def _lab_ci() -> dict[str, str]:
 @lru_cache(maxsize=None)
 def _uw_plus_stats() -> dict[str, set]:
     """UW -> UW+ stat names (uws/uw_upgrades.json groups "<UW> +")."""
-    f = ROOT / "data" / "sources" / "uws" / "uw_upgrades.json"
+    from .datafiles import load_json
     out: dict[str, set] = {}
     try:
-        groups = json.loads(f.read_text())["groups"]
+        groups = load_json("sources/uws/uw_upgrades.json")["groups"]
     except (OSError, ValueError, KeyError):
         return out
     for g, stats in groups.items():
@@ -55,9 +55,9 @@ def _uw_plus_stats() -> dict[str, set]:
 
 @lru_cache(maxsize=None)
 def _relic_rows() -> dict[str, dict]:
-    f = ROOT / "data" / "sources" / "themes_songs_relics" / "relics.json"
+    from .datafiles import load_json
     try:
-        return {r["relic"]: r for r in json.loads(f.read_text())["rows"]}
+        return {r["relic"]: r for r in load_json("sources/themes_songs_relics/relics.json")["rows"]}
     except (OSError, ValueError, KeyError):
         return {}
 

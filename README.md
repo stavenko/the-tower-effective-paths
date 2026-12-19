@@ -15,7 +15,7 @@ pip install -r backend/requirements.txt
 ```
 
 ```bash
-cd backend && python3 -m uvicorn app.main:app --port 8000
+cd backend && python3 -m uvicorn app.local:app --port 8000
 ```
 
 Открыть http://localhost:8000 и загрузить файл игрока. Для пробы подойдут
@@ -79,4 +79,33 @@ python3 tools/extract_game_data.py export.xlsx
 
 ```bash
 python3 tools/extract_ids_sources.py <папка с xlsx>
+```
+
+## Деплой (Cloudflare)
+
+Приложение работает как Python Worker на https://tower.apps.hjkl.pro:
+- `/api/*` обрабатывает FastAPI из `backend/app` (точка входа `worker/src/entry.py`);
+- страница отдаётся из `frontend/` как Workers Static Assets;
+- игроки и посчитанные результаты лежат в D1 `tower-effective-paths`
+  (таблицы `players` и `results`, схема в `backend/app/store.py`).
+
+Python Workers собирают только `.py`-файлы, поэтому перед деплоем
+`tools/build_worker.py` копирует `backend/app` в `worker/src/app` и
+превращает `data/**/*.json` в модули `worker/src/gamedata`. Обе папки
+генерируются при сборке и в git не лежат.
+
+Нужны `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` и `uv`.
+
+```bash
+python3 tools/build_worker.py
+```
+
+```bash
+cd worker && uv run pywrangler deploy
+```
+
+Локально в эмуляторе Workers (с локальной D1):
+
+```bash
+cd worker && uv run pywrangler dev
 ```

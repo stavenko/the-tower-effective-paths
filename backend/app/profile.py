@@ -20,7 +20,8 @@ SRC = Path(__file__).resolve().parents[2] / "data" / "sources"
 
 @lru_cache(maxsize=None)
 def src(path: str) -> dict:
-    return json.loads((SRC / path).read_text())
+    from .datafiles import load_json
+    return load_json(f"sources/{path}")
 
 
 def _at(lst, i):

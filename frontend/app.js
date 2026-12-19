@@ -45,11 +45,12 @@ async function api(url, opts) {
 function load(data) {
   state.data = data;
   localStorage.setItem("ep_player", data.id);
+  try { localStorage.setItem("ep_result", JSON.stringify(data)); } catch { /* quota */ }
   history.replaceState(null, "", `?p=${data.id}`);
   if (!state.tab) state.tab = "profile";
   fillSettings(data.settings);
   $("#app").hidden = false;
-  setStatus(`Готово: все пути посчитаны за ${data.compute_ms} мс`);
+  setStatus(data.compute_ms > 0 ? `Готово: все пути посчитаны за ${data.compute_ms} мс` : "Готово: все пути посчитаны");
   render();
 }
 
@@ -187,9 +188,12 @@ $("#file").addEventListener("change", async (e) => {
   const file = e.target.files[0];
   if (!file) return;
   setStatus("Загружаю и считаю пути…");
-  const fd = new FormData();
-  fd.append("file", file);
-  try { load(await api("/api/players", { method: "POST", body: fd })); }
+  try {
+    load(await api("/api/players", {
+      method: "POST", body: file,
+      headers: { "Content-Type": "application/octet-stream", "X-Filename": encodeURIComponent(file.name) },
+    }));
+  }
   catch (err) { setStatus(err.message, true); }
   e.target.value = "";
 });
@@ -209,5 +213,11 @@ $("#settings").addEventListener("submit", async (e) => {
 (async () => {
   const pid = new URLSearchParams(location.search).get("p") || localStorage.getItem("ep_player");
   if (!pid) return;
-  try { load(await api(`/api/players/${pid}`)); } catch { localStorage.removeItem("ep_player"); }
+  // render the cached result instantly, then refresh from the server
+  try {
+    const cached = JSON.parse(localStorage.getItem("ep_result") || "null");
+    if (cached && cached.id === pid) load(cached);
+  } catch { /* ignore broken cache */ }
+  try { load(await api(`/api/players/${pid}`)); }
+  catch { if (!state.data) { localStorage.removeItem("ep_player"); localStorage.removeItem("ep_result"); } }
 })();

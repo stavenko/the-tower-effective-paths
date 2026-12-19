@@ -1,68 +1,65 @@
-"""HTTP API + static frontend.
+"""HTTP API + static frontend (same app runs locally and in the Cloudflare Worker).
 
-POST /api/players            upload a player file -> all paths precomputed
-GET  /api/players/{id}       cached result
-POST /api/players/{id}/settings  change settings (CpH, lab speed, mode, steps) -> recompute
+POST /api/players                 raw file body (header X-Filename) -> all paths precomputed
+GET  /api/players/{id}            stored result
+POST /api/players/{id}/settings   change settings (CpH, lab speed, mode, steps) -> recompute
 """
 from __future__ import annotations
 
 import hashlib
-import json
 from pathlib import Path
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel
 
 from .compute import compute_all
 from .parsers import ParseError, parse_player_file
 from .player import PlayerState, Settings
+from .store import D1Store, FileStore
 
 ROOT = Path(__file__).resolve().parents[2]
-STORE = ROOT / "var" / "players"
-STORE.mkdir(parents=True, exist_ok=True)
-FRONTEND = ROOT / "frontend"
+MAX_UPLOAD = 5 * 1024 * 1024
 
 app = FastAPI(title="The Tower Effective Paths")
-_cache: dict[str, dict] = {}
+_file_store: FileStore | None = None
 
 
-def _save(pid: str, player: PlayerState, result: dict) -> dict:
-    payload = {"id": pid, "player": player.to_dict(), "result": result}
-    (STORE / f"{pid}.json").write_text(json.dumps(payload, ensure_ascii=False))
-    _cache[pid] = payload
-    return payload
-
-
-def _load(pid: str) -> dict:
-    if pid in _cache:
-        return _cache[pid]
-    f = STORE / f"{pid}.json"
-    if not f.is_file() or not pid.isalnum():
-        raise HTTPException(404, "not found")
-    _cache[pid] = json.loads(f.read_text())
-    return _cache[pid]
-
-
-def _public(payload: dict) -> dict:
-    return {"id": payload["id"], **payload["result"]}
+def get_store(request: Request):
+    env = request.scope.get("env")
+    db = getattr(env, "DB", None) if env is not None else None
+    if db is not None:
+        return D1Store(db)
+    global _file_store
+    if _file_store is None:
+        _file_store = FileStore(ROOT / "var" / "players")
+    return _file_store
 
 
 @app.post("/api/players")
-async def upload(file: UploadFile = File(...)):
-    data = await file.read()
-    pid = hashlib.sha256(data).hexdigest()[:16]
+async def upload(request: Request):
+    data = await request.body()
+    if not data:
+        raise HTTPException(400, "Пустой файл")
+    if len(data) > MAX_UPLOAD:
+        raise HTTPException(413, "Файл слишком большой")
+    from urllib.parse import unquote
+    filename = unquote(request.headers.get("x-filename", ""))
     try:
-        player = parse_player_file(file.filename or "", data)
+        player = parse_player_file(filename, data)
     except ParseError as e:
         raise HTTPException(422, str(e))
-    return _public(_save(pid, player, compute_all(player)))
+    pid = hashlib.sha256(data).hexdigest()[:16]
+    result = compute_all(player)
+    await get_store(request).save(pid, player.to_dict(), result, filename)
+    return {"id": pid, **result}
 
 
 @app.get("/api/players/{pid}")
-def get_player(pid: str):
-    return _public(_load(pid))
+async def get_player(pid: str, request: Request):
+    got = await get_store(request).load(pid) if pid.isalnum() else None
+    if not got:
+        raise HTTPException(404, "not found")
+    return {"id": pid, **got[1]}
 
 
 class SettingsIn(BaseModel):
@@ -74,21 +71,24 @@ class SettingsIn(BaseModel):
 
 
 @app.post("/api/players/{pid}/settings")
-def update_settings(pid: str, s: SettingsIn):
-    payload = _load(pid)
-    player = PlayerState.from_dict(payload["player"])
+async def update_settings(pid: str, s: SettingsIn, request: Request):
+    store = get_store(request)
+    got = await store.load(pid) if pid.isalnum() else None
+    if not got:
+        raise HTTPException(404, "not found")
+    player = PlayerState.from_dict(got[0])
     cur = player.settings.__dict__.copy()
     cur.update({k: v for k, v in s.model_dump().items() if v is not None})
     cur["steps"] = max(1, min(int(cur["steps"]), 300))
-    if s.max_levels_per_upgrade is not None and s.max_levels_per_upgrade <= 0:
+    if cur.get("max_levels_per_upgrade") is not None and cur["max_levels_per_upgrade"] <= 0:
         cur["max_levels_per_upgrade"] = None
     player.settings = Settings(**cur)
-    return _public(_save(pid, player, compute_all(player)))
+    result = compute_all(player)
+    await store.save(pid, player.to_dict(), result)
+    return {"id": pid, **result}
 
 
-@app.get("/")
-def index():
-    return FileResponse(FRONTEND / "index.html")
-
-
-app.mount("/static", StaticFiles(directory=FRONTEND), name="static")
+def mount_frontend(application: FastAPI):
+    """Local dev only: in the Worker the frontend is served as static assets."""
+    from fastapi.staticfiles import StaticFiles
+    application.mount("/", StaticFiles(directory=ROOT / "frontend", html=True), name="frontend")

@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tower-effective-paths",
+  "main": "src/entry.py",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["python_workers"],
+  "assets": {
+    "directory": "../frontend",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tower-effective-paths",
+      "database_id": "8a73e187-93aa-4e1f-952f-3df195c73e3b"
+    }
+  ],
+  "routes": [
+    { "pattern": "tower.apps.hjkl.pro", "custom_domain": true }
+  ],
+  "observability": { "enabled": true }
+}
