@@ -46,7 +46,7 @@ function load(data) {
   state.data = data;
   localStorage.setItem("ep_player", data.id);
   history.replaceState(null, "", `?p=${data.id}`);
-  if (!state.tab) state.tab = data.tabs[0].id;
+  if (!state.tab) state.tab = "profile";
   fillSettings(data.settings);
   $("#app").hidden = false;
   setStatus(`Готово: все пути посчитаны за ${data.compute_ms} мс`);
@@ -57,8 +57,10 @@ function pathsOfTab(tab) { return state.data.paths.filter((p) => p.tab === tab);
 
 function render() {
   const d = state.data;
-  $("#tabs").innerHTML = d.tabs.map((t) =>
+  const tabs = [{ id: "profile", title: "Профиль" }, ...d.tabs];
+  $("#tabs").innerHTML = tabs.map((t) =>
     `<button role="tab" data-tab="${t.id}" aria-selected="${t.id === state.tab}">${esc(t.title)}</button>`).join("");
+  if (state.tab === "profile") { $("#paths").innerHTML = profileButtons(); renderProfile(); return; }
   const ps = pathsOfTab(state.tab);
   if (!ps.find((p) => p.id === state.path)) state.path = ps[0]?.id ?? null;
   $("#paths").innerHTML = ps.map((p) =>
@@ -121,16 +123,63 @@ function nowTable(p) {
     <td class="purpose">${esc(u.purpose)}</td></tr>`).join("")}</tbody></table>`;
 }
 
+// ---------------------------------------------------------------- profile
+const PROFILE_COLS = {
+  labs: [["name", "Лаба", "l"], ["level", "Ур."], ["max_level", "Макс."], ["next_cost", "Цена след.", "num"], ["next_duration_s", "Время след.", "dur"], ["unlock_tier", "Тир"], ["tier_list", "Оценка"]],
+  workshop: [["name", "Апгрейд", "l"], ["level", "Ур."], ["max_level", "Макс."], ["value", "Значение", "num"]],
+  workshop_plus: [["name", "Апгрейд", "l"], ["level", "Ур."], ["max_level", "Макс."], ["next_cost", "Цена след.", "num"], ["invested", "Вложено", "num"]],
+  uws: [["group", "UW", "l"], ["name", "Стат", "l"], ["level", "Ур."], ["max_level", "Макс."], ["value", "Значение", "num"], ["next_value", "След.", "num"], ["next_cost", "Камней", "num"]],
+  cards: [["name", "Карта", "l"], ["level", "Ур."], ["value", "Значение", "num"], ["mastery_level", "Мастерия"], ["mastery_value", "Бонус мастерии", "num"]],
+  modules: [["slot", "Слот", "l"], ["name", "Модуль", "l"], ["rarity", "Редкость", "l"], ["level", "Ур."], ["main_stat_per_level", "Стат/ур.", "num"]],
+  vault: [["name", "Апгрейд", "l"], ["tree", "Ветка", "l"], ["level", "Ур."], ["max_level", "Макс."], ["value", "Значение", "num"], ["next_cost", "Ключей", "num"]],
+  bots: [["group", "Бот", "l"], ["name", "Стат", "l"], ["level", "Ур."], ["value", "Значение", "num"], ["next_cost", "Медалей", "num"]],
+  guardians: [["group", "Чип", "l"], ["name", "Стат", "l"], ["level", "Ур."], ["value", "Значение", "num"], ["next_cost", "Битов", "num"]],
+};
+state.section = "labs";
+state.onlyOwned = true;
+function profileButtons() {
+  return state.data.profile.sections.map((s) =>
+    `<button data-section="${s.id}" aria-pressed="${s.id === state.section}">${esc(s.title)}</button>`).join("");
+}
+function cellVal(v, kind) {
+  if (v == null || v === "") return "—";
+  if (kind === "num") return typeof v === "number" ? fmtNum(v) : esc(v);
+  if (kind === "dur") return fmtDur(v);
+  return esc(v);
+}
+function renderProfile() {
+  const pr = state.data.profile;
+  const sec = pr.sections.find((s) => s.id === state.section) || pr.sections[0];
+  const cols = PROFILE_COLS[sec.id] || Object.keys(sec.rows[0] || {}).map((k) => [k, k]);
+  let rows = sec.rows;
+  if (state.onlyOwned) rows = rows.filter((r) => (r.level ?? 0) > 0 || r.slot);
+  const t = pr.totals;
+  const relics = Object.entries(t.relics || {}).map(([k, v]) => `${esc(k)} +${fmtPct(v * 100)}`).join(", ") || "—";
+  $("#view").innerHTML = `
+    <div class="summary">
+      <div>Скидка на лабы<b>${fmtPct(t.lab_coin_discount * 100)}</b></div>
+      <div>Скорость лаб<b>x${t.lab_speed_multiplier.toFixed(2)}</b></div>
+      <div>Реликвии<b style="font-size:13px">${relics}</b></div>
+    </div>
+    <label class="desc"><input type="checkbox" id="owned" ${state.onlyOwned ? "checked" : ""}> только прокачанное</label>
+    ${sec.error ? `<p class="status error">${esc(sec.error)}</p>` : ""}
+    <div class="tablewrap">${rows.length ? `<table><thead><tr>${cols.map(([, h, k]) => `<th class="${k === "l" ? "l" : ""}">${h}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map((r) => `<tr class="${r.maxed ? "na" : ""}">${cols.map(([f, , k]) => `<td class="${k === "l" ? "l" : ""}">${cellVal(r[f], k)}</td>`).join("")}</tr>`).join("")}</tbody></table>`
+    : `<p class="empty">Здесь пока ничего не прокачано.</p>`}</div>`;
+}
+
 function fillSettings(s) {
   const f = $("#settings");
   for (const k of ["coin_per_hour", "lab_speedup", "cost_mode", "steps", "max_levels_per_upgrade"]) f.elements[k].value = s[k];
 }
 
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-tab],[data-path],[data-view]");
+  if (e.target.id === "owned") { state.onlyOwned = e.target.checked; renderProfile(); return; }
+  const t = e.target.closest("[data-tab],[data-path],[data-view],[data-section]");
   if (!t) return;
   if (t.dataset.tab) { state.tab = t.dataset.tab; state.path = null; render(); }
   else if (t.dataset.path) { state.path = t.dataset.path; render(); }
+  else if (t.dataset.section) { state.section = t.dataset.section; render(); }
   else if (t.dataset.view) { state.view = t.dataset.view; renderView(); }
 });
 

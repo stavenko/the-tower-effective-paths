@@ -5,6 +5,7 @@ import time
 from .engine import run_path
 from .paths import TABS, all_models
 from .player import PlayerState
+from .profile import build_profile
 
 
 def compute_all(player: PlayerState) -> dict:
@@ -19,6 +20,7 @@ def compute_all(player: PlayerState) -> dict:
                           "steps": [], "upgrades": []})
     return {
         "tabs": TABS,
+        "profile": build_profile(player),
         "paths": paths,
         "settings": player.settings.__dict__,
         "compute_ms": round((time.perf_counter() - t0) * 1000, 1),
