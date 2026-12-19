@@ -127,7 +127,9 @@ def run_path(model: PathModel, player: PlayerState) -> dict:
                 continue
             if best is None or roi > best[0]:      # strict > keeps leftmost on ties
                 best = (roi, c, n, cost, val, gain, metric)
-        if best is None:
+        # stop when nothing improves the objective any more (the sheet would keep
+        # listing zero-gain rows; they are useless as advice)
+        if best is None or best[0] <= 0:
             break
         roi, c, n, cost, val, gain, metric = best
         lvl_from = levels.get(c.id, 0)
