@@ -229,7 +229,7 @@ STAT_UW_ILM_FINAL_DMG = (base+sub)*(1+vault*5%);  _QTY = FLOOR(base+sub+IF(perk,
 EPD_AOE_CARD_BOOST(has, lvl) = IF(has, 1+INDEX({5%;8%;11%;14%;17%;20%;25%}, lvl), 1)
 ```
 Замечания по телам:
-- В `EP_UW_TOTAL_DAMAGE` Super Tower UW-бонус `st` применяется **дважды** к DW+SM+CL+PS+ILM (внутри и снаружи скобки) и один раз к SLM.
+- В `EP_UW_TOTAL_DAMAGE` Super Tower UW-бонус `st` применяется **дважды** к DW+SM+CL+PS+ILM (внутри и снаружи скобки) и один раз к SLM. Это не ошибка таблицы: в игре бонус Super Tower для Chain Lightning исправляли, а потом откатили обратно, потому что CL стал очень слабым. Двойное применение соответствует текущему поведению игры (как минимум для CL).
 - SL умножает и урон пуль (`ER5` в FJ), и сумму DW+SM+CL+PS+ILM внутри `EP_UW_TOTAL_DAMAGE`; SLM от SL не умножается (у него SL уже внутри через `SLB`).
 - `STAT_CARD_ULTCRIT_DMG` существует, но не используется; на листе CardUC посчитан инлайн.
 
@@ -406,7 +406,7 @@ LAMBDA(line_roi, LET(
 3. **Поведение `EPP_MATRIX`, когда все ROI в строке пустые** (`FILTER` → `#N/A`) — как Sheets распространит ошибку, по формуле не определить.
 4. **Содержимое таблиц** `DVT_*`, `WSValues`, `_IDS` — данные, их нужно выгружать.
 5. **Странности в телах, которые могут быть ошибками** (повторять ли — решать вам):
-   - `EP_UW_TOTAL_DAMAGE`: Super Tower UW-бонус применён дважды к DW+SM+CL+PS+ILM;
+   - ~~`EP_UW_TOTAL_DAMAGE`: Super Tower UW-бонус применён дважды к DW+SM+CL+PS+ILM~~ — не ошибка: так работает игра (исправление для CL откатили), см. выше;
    - `EPD_SUPERTOWER_EFFECTIVE_UWBONUS`: `35%·STB − 1` (а не `35%·(STB−1)`, как в пулевой версии) — при малых STB даёт множитель < 1;
    - `EPD_SUPERTOWER_EFFECTIVE_BONUS`: игнорирует параметр `has_sl`, читает `eDamage!$BG$34` напрямую (на других листах это может быть не тот флаг);
    - `EPD_SHOCKWAVE_DAMAGE`: базовая частота `20−0.15·lvl` против `17−0.15·lvl` в `DVT_WS_VALUE`;

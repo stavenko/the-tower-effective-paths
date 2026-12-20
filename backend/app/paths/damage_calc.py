@@ -1077,7 +1077,10 @@ def edamage(c: Ctx, v: dict, parts: dict | None = None) -> float:
     card_uc = 1 + (au62 + (0.0033 * (1 + ucm_lvl) if ucm_has else 0)) * (dy - 1) if (cards_on and uc_act) else 1
     dl6 = (1 + rel["Ultimate Damage"]) * (1 + g["vault:Ultimate Damage"] * 0.05)
     uw_add = dl6 * fe * ep
-    # EP_UW_TOTAL_DAMAGE: the Super Tower UW bonus (EM) is applied twice -- sheet quirk, kept.
+    # EP_UW_TOTAL_DAMAGE: the Super Tower UW bonus (EM) is applied twice to DW+SM+CL+PS+ILM
+    # (once to SLM). Intentional, not a sheet bug: in the game the Super Tower bonus on
+    # Chain Lightning was "fixed" and then rolled back because CL got much weaker, so the
+    # double application matches current game behaviour (at least for CL). Keep it.
     ff = uw_add * ((es + eu + et + fa + fc) * er * em + ev) * card_uc * em
 
     cf_on = bool(c.ex["dmg_cf_slow"]) and c.uw_owned["Chrono Field"] and not c.uw_disso
