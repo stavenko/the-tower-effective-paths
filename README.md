@@ -94,7 +94,12 @@ Python Workers собирают только `.py`-файлы, поэтому п
 превращает `data/**/*.json` в модули `worker/src/gamedata`. Обе папки
 генерируются при сборке и в git не лежат.
 
-Нужны `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` и `uv`.
+Деплой автоматический: `.github/workflows/deploy.yml` на каждый пуш в `main`
+гоняет тесты и, если они прошли, собирает и деплоит Worker. На пул-реквестах
+запускаются только тесты. Секреты репозитория: `CLOUDFLARE_API_TOKEN`
+(права на Workers и D1) и `CLOUDFLARE_ACCOUNT_ID`.
+
+Вручную (нужны те же переменные окружения и `uv`):
 
 ```bash
 python3 tools/build_worker.py
