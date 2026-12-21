@@ -73,27 +73,54 @@ def labs_section(p: PlayerState) -> list[dict]:
     return rows
 
 
+GROUPS = (("attack", "Атака"), ("defense", "Защита"), ("utility", "Утилиты"))
+
+
+def _catalog_groups(key: str) -> list[tuple[str, str]]:
+    """[(group title, name)] in game order, from the game export catalog."""
+    cat = src("game_export/export_catalog.json")[key]
+    return [(title, n) for gid, title in GROUPS for n in cat.get(gid, []) if n]
+
+
 def workshop_section(p: PlayerState) -> list[dict]:
-    maxes = {r["name"]: r["max_level"] for r in src("workshop/ws_max_levels.json")["workshop"]}
+    # ws_max_levels rows follow game order, but sub-stats carry the sheet's
+    # "Unlock X (N ¢)" labels, so names come from the catalog by position.
+    maxes = [r["max_level"] for r in src("workshop/ws_max_levels.json")["workshop"]]
     vals = src("workshop/ws_values.json")["values"]
     rows = []
-    for name, mx in maxes.items():
+    for (grp, name), mx in zip(_catalog_groups("workshop"), maxes):
         lvl = int(p.workshop.get(name, 0))
-        rows.append({"name": name, "level": lvl, "max_level": mx,
+        rows.append({"grp": grp, "name": name, "level": lvl, "max_level": mx,
                      "value": _at(vals.get(name), lvl), "maxed": lvl >= mx})
     return rows
 
 
 def workshop_plus_section(p: PlayerState) -> list[dict]:
     costs = src("workshop/ws_plus_costs.json")["costs"]
+    grp_of = {n: g for g, n in _catalog_groups("workshop_plus")}
     rows = []
     for name, lst in costs.items():
         lvl = int(p.workshop_plus.get(name, 0))
         nxt = _at(lst, lvl + 1)
-        rows.append({"name": name, "level": lvl, "max_level": len(lst) - 1,
-                     "next_cost": nxt, "maxed": nxt is None,
+        rows.append({"grp": grp_of.get(name, "Утилиты"), "name": name, "level": lvl,
+                     "max_level": len(lst) - 1, "next_cost": nxt, "maxed": nxt is None,
                      "invested": sum(x for x in lst[1:lvl + 1] if isinstance(x, (int, float)))})
     return rows
+
+
+RELIC_ATTACK = {"Damage", "Attack Speed", "Crit Chance", "Crit Factor", "Damage / Meter",
+                "Super Critical Chance", "Super Critical Mult", "Rend Armor Mult",
+                "Ultimate Damage", "Free Attack Upgrade", "Bot Range"}
+RELIC_DEFENSE = {"Health", "Health Regen", "Defense Absolute", "Defense %", "Thorns",
+                 "Knockback Force", "Orb Speed", "Wall Rebuild", "Free Defense Upgrade"}
+
+
+def relics_section(p: PlayerState) -> list[dict]:
+    def grp(k):
+        return "Атака" if k in RELIC_ATTACK else "Защита" if k in RELIC_DEFENSE else "Утилиты"
+    order = {t: i for i, (_, t) in enumerate(GROUPS)}
+    rows = [{"grp": grp(k), "name": k, "value": v} for k, v in relic_totals(p).items() if v]
+    return sorted(rows, key=lambda r: (order[r["grp"]], -r["value"]))
 
 
 def _leveled_groups(groups: dict, state: dict, unit: str) -> list[dict]:
@@ -203,6 +230,7 @@ SECTIONS = [
     ("vault", "Vault", vault_section),
     ("bots", "Боты", bots_section),
     ("guardians", "Стражи", guardians_section),
+    ("relics", "Реликвии", relics_section),
 ]
 
 

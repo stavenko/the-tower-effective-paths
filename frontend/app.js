@@ -146,6 +146,7 @@ const PROFILE_COLS = {
   modules: [["slot", "Слот", "l"], ["name", "Модуль", "l"], ["rarity", "Редкость", "l"], ["level", "Ур."], ["main_stat_per_level", "Стат/ур.", "num"]],
   vault: [["name", "Апгрейд", "l"], ["tree", "Ветка", "l"], ["level", "Ур."], ["max_level", "Макс."], ["value", "Значение", "num"], ["next_cost", "Ключей", "num"]],
   bots: [["group", "Бот", "l"], ["name", "Стат", "l"], ["level", "Ур."], ["value", "Значение", "num"], ["next_cost", "Медалей", "num"]],
+  relics: [["name", "Бонус", "l"], ["value", "Сумма", "pct"]],
   guardians: [["group", "Чип", "l"], ["name", "Стат", "l"], ["level", "Ур."], ["value", "Значение", "num"], ["next_cost", "Битов", "num"]],
 };
 state.section = "labs";
@@ -158,6 +159,7 @@ function cellVal(v, kind) {
   if (v == null || v === "") return "—";
   if (kind === "num") return typeof v === "number" ? fmtNum(v) : esc(v);
   if (kind === "dur") return fmtDur(v);
+  if (kind === "pct") return typeof v === "number" ? "+" + fmtPct(v * 100) : esc(v);
   return esc(v);
 }
 function renderProfile() {
@@ -165,19 +167,23 @@ function renderProfile() {
   const sec = pr.sections.find((s) => s.id === state.section) || pr.sections[0];
   const cols = PROFILE_COLS[sec.id] || Object.keys(sec.rows[0] || {}).map((k) => [k, k]);
   let rows = sec.rows;
-  if (state.onlyOwned) rows = rows.filter((r) => (r.level ?? 0) > 0 || r.slot);
+  if (state.onlyOwned) rows = rows.filter((r) => (r.level ?? 1) > 0 || r.slot);
   const t = pr.totals;
-  const relics = Object.entries(t.relics || {}).map(([k, v]) => `${esc(k)} +${fmtPct(v * 100)}`).join(", ") || "—";
+  const tr = (r) => `<tr class="${r.maxed ? "na" : ""}">${cols.map(([f, , k]) => `<td class="${k === "l" ? "l" : ""}">${cellVal(r[f], k)}</td>`).join("")}</tr>`;
+  let body = "", grp = null;
+  for (const r of rows) {
+    if (r.grp && r.grp !== grp) { grp = r.grp; body += `<tr class="grp"><td class="l" colspan="${cols.length}">${esc(grp)}</td></tr>`; }
+    body += tr(r);
+  }
   $("#view").innerHTML = `
     <div class="summary">
       <div>Скидка на лабы<b>${fmtPct(t.lab_coin_discount * 100)}</b></div>
       <div>Скорость лаб<b>x${t.lab_speed_multiplier.toFixed(2)}</b></div>
-      <div>Реликвии<b style="font-size:13px">${relics}</b></div>
     </div>
     <label class="desc"><input type="checkbox" id="owned" ${state.onlyOwned ? "checked" : ""}> только прокачанное</label>
     ${sec.error ? `<p class="status error">${esc(sec.error)}</p>` : ""}
     <div class="tablewrap">${rows.length ? `<table><thead><tr>${cols.map(([, h, k]) => `<th class="${k === "l" ? "l" : ""}">${h}</th>`).join("")}</tr></thead>
-    <tbody>${rows.map((r) => `<tr class="${r.maxed ? "na" : ""}">${cols.map(([f, , k]) => `<td class="${k === "l" ? "l" : ""}">${cellVal(r[f], k)}</td>`).join("")}</tr>`).join("")}</tbody></table>`
+    <tbody>${body}</tbody></table>`
     : `<p class="empty">Здесь пока ничего не прокачано.</p>`}</div>`;
 }
 
