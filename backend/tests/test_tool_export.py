@@ -49,6 +49,12 @@ def _export(**over):
         "ModuleEquipped": [None, None, {"InfoIndex": 0, "CurrentRarity": 10, "Level": 0, "Effects": []}, None],
         "SlotLevels": [0, 0, 141, 0],
         "Vault": {"UnlockedGroups": [100], "UpgradesLevel": {}},
+        "BattleHistory": [
+            {"Tier": 2, "IsTournament": False, "RealTime": 7200.0, "CoinsEarned": 2e12},
+            {"Tier": 2, "IsTournament": False, "RealTime": 3600.0, "CoinsEarned": 1e12},
+            {"Tier": 2, "IsTournament": False, "RealTime": 60.0, "CoinsEarned": 9e15},     # too short
+            {"Tier": 3, "IsTournament": False, "RealTime": 3600.0, "CoinsEarned": 9e15},   # other tier
+        ],
     }
     d.update(over)
     return d
@@ -79,6 +85,7 @@ def test_export_fields():
     assert p.player["tier"] == 3 and p.player["farming_tier"] == 2 and p.player["wave"] == 5000
     assert p.player["dissonant_pbs"]["Attack"][:2] == [5000.0, 4000.0]
     assert p.settings.lab_speedup == 4.0
+    assert p.settings.coin_per_hour == pytest.approx(1e12)
     assert p.modules["generator"]["level"] == 141 and p.modules["generator"]["rarity"] == "Ancestral"
 
 

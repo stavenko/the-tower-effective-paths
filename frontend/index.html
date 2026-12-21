@@ -23,20 +23,29 @@
   <details class="settings">
     <summary>Настройки расчёта</summary>
     <form id="settings">
-      <label>Монет в час <input name="coin_per_hour" type="number" min="1" step="any"></label>
-      <label>Ускорение лаб <input name="lab_speedup" type="number" min="1" step="0.5"></label>
-      <label>Стоимость шага
-        <select name="cost_mode">
-          <option value="D+FT">Время лабы + фарм</option>
-          <option value="Max(D,FT)">Максимум из двух</option>
-          <option value="DO">Только время лабы</option>
-          <option value="FTO">Только фарм монет</option>
-        </select>
-      </label>
-      <label>Шагов в пути <input name="steps" type="number" min="1" max="300"></label>
-      <label>Макс. уровней на апгрейд <input name="max_levels_per_upgrade" type="number" min="0" max="300" placeholder="как в таблице"></label>
-      <label class="check"><input name="regen_include_wall" type="checkbox"> Реген: учитывать стену</label>
-      <label class="check"><input name="hp_include_wall" type="checkbox"> Здоровье: учитывать стену</label>
+      <fieldset>
+        <legend>Общие</legend>
+        <label>Монет в час <input name="coin_per_hour" type="number" min="1" step="any"></label>
+        <label>Ускорение лаб <input name="lab_speedup" type="number" min="1" step="0.5"></label>
+        <label>Стоимость шага
+          <select name="cost_mode">
+            <option value="D+FT">Время лабы + фарм</option>
+            <option value="Max(D,FT)">Максимум из двух</option>
+            <option value="DO">Только время лабы</option>
+            <option value="FTO">Только фарм монет</option>
+          </select>
+        </label>
+        <label>Шагов в пути <input name="steps" type="number" min="1" max="300"></label>
+        <label>Макс. уровней на апгрейд <input name="max_levels_per_upgrade" type="number" min="0" max="300" placeholder="как в таблице"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Здоровье</legend>
+        <label class="check"><input name="hp_include_wall" type="checkbox"> Учитывать стену (Wall Health)</label>
+      </fieldset>
+      <fieldset>
+        <legend>Реген</legend>
+        <label class="check"><input name="regen_include_wall" type="checkbox"> Учитывать стену: без неё путь пустой</label>
+      </fieldset>
       <button type="submit">Пересчитать</button>
     </form>
   </details>

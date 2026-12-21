@@ -16,14 +16,24 @@ function fmtNum(x) {
   for (const [v, s] of suf) if (a >= v) return (x / v).toFixed(2).replace(/\.?0+$/, "") + s;
   return a >= 100 ? x.toFixed(0) : a >= 1 ? x.toFixed(2).replace(/\.?0+$/, "") : x.toPrecision(3);
 }
-function fmtDur(sec) {
-  if (!sec) return "—";
-  let s = Math.round(sec);
-  const d = Math.floor(s / 86400); s %= 86400;
-  const h = Math.floor(s / 3600); s %= 3600;
-  const m = Math.floor(s / 60);
-  return d ? `${d}д ${h}ч` : h ? `${h}ч ${m}м` : `${m}м`;
+// days -> "1г 2мес 1нед 3д" (year = 365 d, month = 30 d, week = 7 d); < 1 day -> hours/minutes
+function fmtDays(days) {
+  if (days == null || !isFinite(days)) return "—";
+  if (days <= 0) return "0";
+  if (days < 1) {
+    const m = Math.round(days * 1440);
+    return m >= 60 ? `${Math.floor(m / 60)}ч ${m % 60}м` : `${Math.max(m, 1)}м`;
+  }
+  if (days >= 365 * 1000) return `≈${fmtNum(days / 365)} лет`;
+  let d = Math.round(days);
+  const parts = [];
+  for (const [n, u] of [[365, "г"], [30, "мес"], [7, "нед"], [1, "д"]]) {
+    const k = Math.floor(d / n); d -= k * n;
+    if (k) parts.push(k + u);
+  }
+  return parts.slice(0, 3).join(" ");
 }
+function fmtDur(sec) { return sec ? fmtDays(sec / 86400) : "—"; }
 function fmtPct(x) { return x == null || !isFinite(x) ? "—" : (x >= 0.01 || x === 0 ? x.toFixed(2) : x.toPrecision(2)) + "%"; }
 function costText(c, unit) {
   if (!c) return "—";
@@ -77,7 +87,7 @@ function renderView() {
   if (p.error) { v.innerHTML = `<p class="status error">Ошибка расчёта: ${esc(p.error)}</p>`; return; }
   const last = p.steps[p.steps.length - 1];
   const total = last ? last.cumulative : null;
-  const totalCost = !total ? "—" : p.unit === "days" ? `${total.days.toFixed(1)} дн. · ${fmtNum(total.coins)} монет`
+  const totalCost = !total ? "—" : p.unit === "days" ? `${fmtDays(total.days)} · ${fmtNum(total.coins)} монет`
     : costText(total, p.unit);
   v.innerHTML = `
     <p class="desc">${esc(p.description || "")}</p>
@@ -98,17 +108,17 @@ function pathTable(p) {
   const timeCols = p.unit === "days";
   return `<table><thead><tr>
     <th>#</th><th class="l">Апгрейд</th><th>Уровень</th><th>Цена</th>
-    ${timeCols ? "<th>Время лабы</th><th>Шаг, дн.</th>" : ""}
+    ${timeCols ? "<th>Время лабы</th><th>Шаг</th>" : ""}
     <th>Прирост</th><th>ROI</th><th>Итого</th><th class="l">Для чего</th>
   </tr></thead><tbody>${p.steps.map((s, i) => `<tr>
     <td>${i + 1}</td>
     <td class="l">${esc(s.name)} <small>${esc(KIND[s.kind] ?? s.kind)}</small></td>
     <td>${s.level_from} → ${s.level_to}</td>
     <td>${costText(s.cost, p.unit)}</td>
-    ${timeCols ? `<td>${fmtDur(s.duration_s)}</td><td>${s.metric.toFixed(2)}</td>` : ""}
+    ${timeCols ? `<td>${fmtDur(s.duration_s)}</td><td>${fmtDays(s.metric)}</td>` : ""}
     <td class="gain">+${fmtPct(s.gain_pct)}</td>
     <td>${fmtNum(s.roi * 100)}%/${UNIT[p.unit] ?? ""}</td>
-    <td>${timeCols ? s.cumulative.days.toFixed(1) + " дн." : costText(s.cumulative, p.unit)}</td>
+    <td>${timeCols ? fmtDays(s.cumulative.days) : costText(s.cumulative, p.unit)}</td>
     <td class="purpose">${esc(s.purpose)}</td></tr>`).join("")}</tbody></table>`;
 }
 

@@ -232,6 +232,19 @@ def _player(d: dict) -> dict:
             "tier_pbs": tier_pbs, "dissonant_pbs": disso}
 
 
+def _coins_per_hour(d: dict, farming_tier: int) -> float | None:
+    """Coins per real hour over the BattleHistory runs (not tournaments, at least
+    an hour long) at the farming tier; any tier when none is there."""
+    runs = [b for b in _list(d, "BattleHistory") if isinstance(b, dict) and not b.get("IsTournament")
+            and isinstance(b.get("RealTime"), (int, float)) and b["RealTime"] >= 3600
+            and isinstance(b.get("CoinsEarned"), (int, float))]
+    pick = [b for b in runs if _int(b.get("Tier")) == farming_tier] or runs
+    secs = sum(b["RealTime"] for b in pick)
+    if not pick or secs <= 0:
+        return None
+    return sum(b["CoinsEarned"] for b in pick) / secs * 3600
+
+
 def _lab_speedup(d: dict) -> float | None:
     speeds = [float(s) for s in _list(d, "LabSpeedUpSpeed") if isinstance(s, (int, float)) and s >= 1]
     if not speeds:
@@ -247,6 +260,10 @@ def parse_tool_export(obj: dict) -> PlayerState:
     sp = _lab_speedup(obj)
     if sp:
         settings.lab_speedup = sp
+    player = _player(obj)
+    cph = _coins_per_hour(obj, player["farming_tier"])
+    if cph and cph > 0:
+        settings.coin_per_hour = round(cph)
     # eRegen!AR21 "Wall Health": on when the player owns the wall (Wall Health WS bought)
     settings.extra["regen_include_wall"] = ws.get("Wall Health", 0) > 0
     p = {
@@ -262,7 +279,7 @@ def parse_tool_export(obj: dict) -> PlayerState:
         "vault": _vault(obj, c),
         "bots": _bots(obj, c),
         "guardians": _guardians(obj, c),
-        "player": _player(obj),
+        "player": player,
         "settings": settings.__dict__,
     }
     return PlayerState.from_dict(p)
