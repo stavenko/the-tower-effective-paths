@@ -305,8 +305,9 @@ function renderBotCd(c) {
     const cdMin = m.levels[m.levels.length - 1].value - labMax;
     const target = Math.max(cdMin, Math.min(cdNow, state.targets.bot_cd[b.bot] ?? cdNow - 10));
     const rows = botCdRows(b, target);
-    // best path (player's rule): two medal upgrades, the rest by the lab
-    const bestRow = rows.find((r) => r.medal_level === m.level + 2) || rows[rows.length - 1];
+    // best path (player's rule): per every 10 s of cooldown, two medal upgrades and the rest by the lab
+    const k = Math.floor((cdNow - target) / 5);
+    const bestRow = rows.find((r) => r.medal_level === m.level + k) || rows[rows.length - 1];
     return `<h3>${esc(b.bot)}${b.unlocked ? "" : " · не открыт"}</h3>
       <p class="desc">Сейчас КД <b>${cdNow} с</b>: медали ур. ${m.level} (${lvAt(m, m.level)?.value ?? "—"} с) − лаба «${esc(b.lab)}» ур. ${b.lab_level}/${labMax}.
         Минимум ${cdMin} с. Цель:
@@ -319,7 +320,7 @@ function renderBotCd(c) {
   }).join("");
   $("#view").innerHTML = `
     <div class="summary"><div>Медалей есть<b>${medals != null ? fmtNum(medals) : "—"}</b></div></div>
-    <p class="desc">КД бота = значение медального апгрейда Cooldown − 1 с за каждый уровень лабы. Задай цель — в таблице все способы её достичь, ★ — лучший: два апгрейда за медали, остальное лабой.
+    <p class="desc">КД бота = значение медального апгрейда Cooldown − 1 с за каждый уровень лабы. Задай цель — в таблице все способы её достичь, ★ — лучший: на каждые 10 с два апгрейда за медали, остальное лабой.
       чем больше медалей, тем меньше лаб (монеты и время с твоей скидкой и ускорением).
       <label><input type="checkbox" id="showlocked" ${state.showLocked ? "checked" : ""}> показывать неоткрытых</label></p>
     ${cards || `<p class="empty">Нет открытых ботов.</p>`}`;
