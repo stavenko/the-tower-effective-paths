@@ -204,6 +204,11 @@ state.showLocked = false;
 
 const rowKey = (r) => `${r.group}|${r.name}`;
 function lvAt(r, level) { return r.levels.find((x) => x.level === level); }
+function investedTo(r, level) {
+  let c = 0;
+  for (const x of r.levels) if (x.level <= level) c += x.cost;
+  return c;
+}
 function costTo(r, target) {
   let c = 0;
   for (const x of r.levels) if (x.level > r.level && x.level <= target) c += x.cost;
@@ -231,12 +236,13 @@ function renderCalc() {
   const tg = state.targets[kind];
   let body = "", grp = null;
   for (const r of rows) {
-    if (r.group !== grp) { grp = r.group; body += `<tr class="grp"><td class="l" colspan="6">${esc(grp)}${r.unlocked ? "" : " · не открыто"}</td></tr>`; }
+    if (r.group !== grp) { grp = r.group; body += `<tr class="grp"><td class="l" colspan="7">${esc(grp)}${r.unlocked ? "" : " · не открыто"}</td></tr>`; }
     const k = rowKey(r), t = tg[k] ?? r.level;
-    const now = lvAt(r, r.level), to = lvAt(r, t);
-    body += `<tr class="${r.level >= r.max_level ? "na" : ""}"><td class="l">${esc(r.name)}</td><td>${r.level}</td>
-      <td><select class="tgt" data-k="${esc(k)}">${levelOptions(r, t)}</select></td>
-      <td>${fmtVal(now?.value)}</td><td data-v="${esc(k)}">${t > r.level ? fmtVal(to?.value) : "—"}</td>
+    const to = lvAt(r, t);
+    body += `<tr class="${r.level >= r.max_level ? "na" : ""}"><td class="l">${esc(r.name)}</td>
+      <td class="sep">${r.level}</td><td>${fmtVal(lvAt(r, r.level)?.value)}</td><td>${fmtFull(investedTo(r, r.level))}</td>
+      <td class="sep"><select class="tgt" data-k="${esc(k)}">${levelOptions(r, t)}</select></td>
+      <td data-v="${esc(k)}">${t > r.level ? fmtVal(to?.value) : "—"}</td>
       <td data-c="${esc(k)}">${t > r.level ? fmtFull(costTo(r, t)) : "—"}</td></tr>`;
   }
   v.innerHTML = `
@@ -245,12 +251,15 @@ function renderCalc() {
       <div>Нужно на цели<b id="c-need">0</b></div>
       <div>Останется<b id="c-left">—</b></div>
     </div>
-    <p class="desc">Выбери целевой уровень у статов: калькулятор сложит цену всех уровней до цели.
+    <p class="desc">Выбери целевой уровень: калькулятор сложит цену всех уровней до цели.
       <button type="button" class="mini" data-calc="max">Всё до макс.</button>
       <button type="button" class="mini" data-calc="reset">Сбросить</button>
       <label><input type="checkbox" id="showlocked" ${state.showLocked ? "checked" : ""}> показывать неоткрытые</label></p>
-    <div class="tablewrap"><table><thead><tr><th class="l">Стат</th><th>Ур.</th><th>Цель</th><th>Сейчас</th><th>На цели</th><th>${unitTitle}</th></tr></thead>
-    <tbody>${body}</tbody></table></div>`;
+    <div class="tablewrap compact"><table><thead>
+      <tr><th class="l" rowspan="2">Стат</th><th class="sep c" colspan="3">Сейчас</th><th class="sep c" colspan="3">Цель</th></tr>
+      <tr><th class="sep">Ур.</th><th>Значение</th><th>${unitTitle}</th><th class="sep">Ур.</th><th>Значение</th><th>${unitTitle}</th></tr></thead>
+    <tbody>${body}</tbody>
+    <tfoot><tr><td class="l">Сумма</td><td class="sep"></td><td></td><td id="c-inv">0</td><td class="sep"></td><td></td><td id="c-need2">0</td></tr></tfoot></table></div>`;
   calcTotals();
 }
 
@@ -263,7 +272,11 @@ function calcTotals() {
     if (t > r.level) need += costTo(r, t);
   }
   const have = (c.currency || {})[cur];
+  let inv = 0;
+  for (const r of c[kind]) if (state.showLocked || r.unlocked) inv += investedTo(r, r.level);
   $("#c-need").textContent = fmtFull(need);
+  $("#c-need2").textContent = fmtFull(need);
+  $("#c-inv").textContent = fmtFull(inv);
   const left = $("#c-left");
   left.textContent = have != null ? fmtFull(have - need) : "—";
   left.className = have != null && have - need < 0 ? "neg" : "";
