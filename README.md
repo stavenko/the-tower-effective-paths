@@ -48,7 +48,7 @@ cd backend && python3 -m pytest -q
 ```
 backend/app/
   player.py        состояние игрока (PlayerState): единая схема для всех путей
-  parsers/         файл игрока -> PlayerState (парсер файла игры ещё не сделан)
+  parsers/         файл игрока -> PlayerState (tool_export.json игры или JSON приложения)
   engine.py        общий жадный движок путей
   paths/           пути: econ*.py, hp*.py, damage*.py
   profile.py       профиль игрока
@@ -61,11 +61,22 @@ docs/analysis/     разбор формул таблицы и тела всех
 tools/             скрипты выгрузки таблиц из xlsx
 ```
 
-## Парсер файла игры
+## Файл игрока
 
-Пока не сделан: нужен образец файла. Любой парсер должен вернуть
-`PlayerState` (схема описана в `backend/app/player.py`), всё остальное
-считается из него.
+Сайт принимает официальный экспорт игры `tool_export.json`. Как его получить:
+в игре 5 раз тапнуть по своему Player ID, затем Settings → Toggles →
+External Tools Export → Manual Export. На Android файл лежит в
+`Android/data/com.TechTreeGames.TheTower/files/`.
+
+Парсер (`backend/app/parsers/tool_export.py`) читает из экспорта лабы,
+мастерскую и WS+, UW и UW+, карты, модули, ботов, гардиан-чипы, реликвии,
+темы, vault, рекорды волн по тирам и dissonant-рекорды. Номера в экспорте
+сопоставлены с именами по `data/sources/game_export/export_catalog.json`
+(см. `data/sources/CATALOG.md`). Зашифрованное сохранение `playerInfo.dat`
+не читается.
+
+Также принимается JSON состояния игрока (схема описана в
+`backend/app/player.py`), например `examples/player.full.json`.
 
 ## Данные
 

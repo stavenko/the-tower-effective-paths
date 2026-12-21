@@ -1,0 +1,4712 @@
+{
+ "name": "Позиции официального JSON-экспорта игры (tool_export.json) -> имена приложения",
+ "source": {
+  "sdk": "https://github.com/TmRxJD/TheTowerSDK (MIT, Copyright (c) 2026 TmRxJD)",
+  "catalog_revision": "2026-06-05T23:44:46.478Z",
+  "tool": "tools/extract_export_catalog.py"
+ },
+ "labs": [
+  "Damage",
+  "Attack Speed",
+  "Critical Factor",
+  "Range",
+  "Damage / Meter",
+  "Super Crit Chance",
+  "Super Crit Multi",
+  null,
+  null,
+  null,
+  "Health",
+  "Health Regen",
+  "Defense Absolute",
+  "Defense %",
+  "Orbs Speed",
+  "Land Mine Damage",
+  "Land Mine Decay",
+  "Shockwave Size",
+  "Orb Boss Hit",
+  "Recovery Package Amount",
+  "Cash Bonus",
+  "Cash / Wave",
+  "Coins / Kill Bonus",
+  "Coins / Wave",
+  "Interest",
+  "Max Interest",
+  "Package After Boss",
+  null,
+  null,
+  null,
+  "Game Speed",
+  "Starting Cash",
+  "Workshop Attack Discount",
+  "Workshop Defense Discount",
+  "Workshop Utility Discount",
+  "Labs Coin Discount",
+  "Labs Speed",
+  "Buy Multiplier",
+  "More Round Stats",
+  "Target Priority",
+  "Presets",
+  "Workshop Respec",
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  "Missile Despawn Time",
+  "Missiles Explosion",
+  "Missile Radius",
+  "Chrono Field Duration",
+  "Chrono Field Damage Reduction",
+  "Chrono Field Reduction %",
+  "Swamp Radius",
+  "Swamp Stun",
+  "Swamp Stun Chance",
+  "Swamp Stun Time",
+  "Golden Tower Bonus",
+  "Golden Tower Duration",
+  "Chain Lightning Shock",
+  "Shock Chance",
+  "Shock Multiplier",
+  "Death Wave Health",
+  "Death Wave Coin bonus",
+  "Inner Mine Blast Radius",
+  "Inner Mine Rotation Speed",
+  "Chrono Field Range",
+  "Second Wind Blast",
+  "Double Death Ray",
+  "Extra Orb Adjuster",
+  "Extra Extra Orbs",
+  "Energy Shield Extra Hit",
+  "Super Tower Bonus",
+  null,
+  null,
+  null,
+  null,
+  "Unlock Perks",
+  "Waves Required",
+  "Auto Pick Perks",
+  "Standard Perks Bonus",
+  "Perk Option Quantity",
+  "First Perk Choice",
+  "First Trade-off Choice",
+  "Ban Perks",
+  "Improve Trade-off Perks",
+  null,
+  "Missile Amplifier",
+  "Missile Barrage",
+  "Missile Barrage Quantity",
+  "Inner Mine Stun",
+  "Black Hole Damage",
+  "Extra Black Hole",
+  "Black Hole Coin Bonus",
+  "Spotlight Coin Bonus",
+  "Spotlight Missiles",
+  "Black Hole ignore Protector",
+  "Recovery Package Max",
+  "Recovery Package Chance",
+  "Flame Bot - Cooldown",
+  "Thunder Bot - Cooldown",
+  "Gold Bot - Cooldown",
+  "Amp Bot - Cooldown",
+  "Flame Bot - Burn Stack",
+  "Thunder Bot - Linger Time",
+  "Gold Bot - Duration",
+  "Amp Bot - Duration",
+  "Basic Enemy Health",
+  "Basic Enemy Attack",
+  "Fast Enemy Health",
+  "Fast Enemy Attack",
+  "Fast Enemy Speed",
+  "Tank Enemy Health",
+  "Tank Enemy Attack",
+  "Ranged Enemy Health",
+  "Ranged Enemy Attack",
+  "Boss Health",
+  "Boss Attack",
+  "Protector Health",
+  "Protector Radius",
+  "Protector Damage Reduction",
+  "Enemy Attack Level Skip",
+  "Enemy Health Level Skip",
+  "Wall Health",
+  "Wall Rebuild",
+  "Wall Regen",
+  "Wall Thorns",
+  "Wall Invincibility",
+  "Max Rend Armor Multiplier",
+  "Light Speed Shots",
+  "Black Hole Disable Ranged Enemies",
+  "Common Drop Chance",
+  "Cannon Stats",
+  "Armor Stats",
+  "Generator Stats",
+  "Core Stats",
+  "Reroll Shards",
+  "Daily Mission shards",
+  "Module Shards Cost",
+  "Module Coin Cost",
+  "Rare Drop Chance",
+  "Wall Fortification",
+  "Recharge Second Wind",
+  "Recharge Demon Mode",
+  "Recharge Missile Barrage",
+  "Reroll Daily Mission",
+  "Recharge Nuke",
+  "Workshop Enhancements",
+  "Unmerge Module",
+  "Shatter Shards",
+  "Auto Pick Ranking",
+  "Enhancement Attack - Coin Discount",
+  "Enhancement Defense - Coin Discount",
+  "Swamp Rend",
+  "Swamp Rend - Additional Enemies",
+  "Chain Thunder",
+  "Lightning Amplifier - Scatter",
+  "Damage Mastery",
+  "Attack Speed Mastery",
+  "Health Mastery",
+  "Health Regen Mastery",
+  "Range Mastery",
+  "Cash Mastery",
+  "Coins Mastery",
+  "Slow Aura Mastery",
+  "Critical Chance Mastery",
+  "Enemy Balance Mastery",
+  "Extra Defense Mastery",
+  "Fortress Mastery",
+  "Free Upgrades Mastery",
+  "Extra Orb Mastery",
+  "Plasma Cannon Mastery",
+  "Critical Coin Mastery",
+  "Wave Skip Mastery",
+  "Intro Sprint Mastery",
+  "Land Mine Stun Mastery",
+  "Recovery Package Chance Mastery",
+  "Death Ray Mastery",
+  "Energy Net Mastery",
+  "Super Tower Mastery",
+  "Second Wind Mastery",
+  "Demon Mode Mastery",
+  "Energy Shield Mastery",
+  "Wave Accelerator Mastery",
+  "Berserker Mastery",
+  "Ultimate Crit Mastery",
+  "Nuke Mastery",
+  "Death Wave Cells Bonus",
+  "Death Wave Damage Amplifier",
+  "Death Wave Armor Stripping",
+  "Garlic Thorns",
+  "Cannon Effect Bans",
+  "Armor Effect Bans",
+  "Generator Effect Bans",
+  "Core Effect Bans",
+  "Inner Land Mine - Chrono Jump",
+  "Battle Condition Reduction",
+  "Area of Effect Mastery",
+  "Knockback Resistance",
+  "Thorns Resistance",
+  "Orb Resistance",
+  "Plasma Cannon Resistance",
+  "Death Ray Resistance",
+  "Ultimate Weapon Durations",
+  "Death Defy Down",
+  "Energy Shields Down",
+  "Enemy Level Skip Reduction",
+  "Fast's Ultimate",
+  "Ranged Ultimate",
+  "Boss's Ultimate",
+  "Basic's Ultimate",
+  "Tank's Ultimate",
+  "Protector's Ultimate",
+  "Armored Enemies",
+  "Enemy Speed",
+  "More Enemies",
+  "Enemy Attack Speed",
+  "Ray Enemy Attack",
+  "Ray Enemy Health",
+  "Vampire Enemy Attack",
+  "Vampire Enemy Health",
+  "Scatter Enemy Attack",
+  "Scatter Enemy Health",
+  "Ranged Enemy Range",
+  "Enhancement Utility - Coin Discount",
+  "Bot Bot - Cooldown",
+  "Bot Bot - Duration",
+  "Assist Module Substats - Cannon",
+  "Assist Module Substats - Armor",
+  "Assist Module Substats - Generator",
+  "Assist Module Substats - Core",
+  "Assist Module Bonus - Cannon",
+  "Assist Module Bonus - Armor",
+  "Assist Module Bonus - Generator",
+  "Assist Module Bonus - Core",
+  "Dissonant Echo - Utility",
+  "Dissonant Echo - Attack",
+  "Dissonant Echo - Defense",
+  "Dissonant Echo - Ultimate Weapons",
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  "Cells Mastery",
+  "Global Presets",
+  "Primary Module Bonus - Cannon",
+  "Primary Module Bonus - Armor",
+  "Primary Module Bonus - Generator",
+  "Primary Module Bonus - Core",
+  null,
+  null,
+  null
+ ],
+ "workshop": {
+  "attack": [
+   "Damage",
+   "Attack Speed",
+   "Critical Chance",
+   "Critical Factor",
+   "Range",
+   "Damage / Meter",
+   "Multishot Chance",
+   "Multishot Targets",
+   "Rapid Fire Chance",
+   "Rapid Fire Duration",
+   "Bounce Shot Chance",
+   "Bounce Shot Targets",
+   "Bounce Shot Range",
+   "Super Critical Chance",
+   "Super Critical Mult",
+   "Rend Armor Chance",
+   "Rend Armor Mult",
+   null,
+   null,
+   null
+  ],
+  "defense": [
+   "Health",
+   "Health Regen",
+   "Defense %",
+   "Defense Absolute",
+   "Thorn Damage",
+   "Lifesteal",
+   "Knockback Chance",
+   "Knockback Force",
+   "Orb Speed",
+   "Orbs",
+   "Shockwave Size",
+   "Shockwave Frequency",
+   "Land Mine Chance",
+   "Land Mine Damage",
+   "Land Mine Radius",
+   "Death Defy",
+   "Wall Health",
+   "Wall Rebuild",
+   null,
+   null
+  ],
+  "utility": [
+   "Cash Bonus",
+   "Cash / Wave",
+   "Coin / Kill Bonus",
+   "Coins / Wave",
+   "Free Attack Upgrade",
+   "Free Defense Upgrade",
+   "Free Utility Upgrade",
+   "Interest / Wave",
+   "Recovery Amount",
+   "Max Recovery",
+   "Package Chance",
+   "Enemy Attack Level Skip",
+   "Enemy Health Level Skip",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ "workshop_plus": {
+  "attack": [
+   "Damage",
+   "Rend Armor",
+   "Critical Factor",
+   "Damage/Meter",
+   "Super Crit Mult",
+   "Attack Speed",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "defense": [
+   "Health",
+   "Health Regen",
+   "Defense Absolute",
+   "Land Mine Damage",
+   "Wall Health",
+   "Orb Size",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "utility": [
+   "Cash Bonus",
+   "Coin Bonus",
+   "Cells / Kill Bonus",
+   "Free Upgrades",
+   "Recovery Package",
+   "Enemy Level Skips",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ "uws": [
+  {
+   "name": "Chain Lightning",
+   "stats": [
+    "Damage",
+    "Quantity",
+    "Chance"
+   ],
+   "plus": "Smite"
+  },
+  {
+   "name": "Smart Missiles",
+   "stats": [
+    "Damage",
+    "Quantity",
+    "Cooldown"
+   ],
+   "plus": "Cover Fire"
+  },
+  {
+   "name": "Death Wave",
+   "stats": [
+    "Damage",
+    "Quantity",
+    "Cooldown"
+   ],
+   "plus": "Kill Wall"
+  },
+  {
+   "name": "Chrono Field",
+   "stats": [
+    "Duration",
+    "Speed Reduction",
+    "Cooldown"
+   ],
+   "plus": "Chrono Loop"
+  },
+  {
+   "name": "Inner Land Mines",
+   "stats": [
+    "Damage",
+    "Quantity",
+    "Cooldown"
+   ],
+   "plus": "Charged Mines"
+  },
+  {
+   "name": "Golden Tower",
+   "stats": [
+    "Multiplier",
+    "Duration",
+    "Cooldown"
+   ],
+   "plus": "Golden Combo"
+  },
+  {
+   "name": "Poison Swamp",
+   "stats": [
+    "Damage",
+    "Duration",
+    "Cooldown"
+   ],
+   "plus": "Death Creep"
+  },
+  {
+   "name": "Black Hole",
+   "stats": [
+    "Size",
+    "Duration",
+    "Cooldown"
+   ],
+   "plus": "Consume"
+  },
+  {
+   "name": "Spotlight",
+   "stats": [
+    "Multiplier",
+    "Angle",
+    "Quantity"
+   ],
+   "plus": "Light Range"
+  },
+  {
+   "name": "The Dome",
+   "stats": [
+    "Block",
+    "Amplification",
+    "Cooldown"
+   ],
+   "plus": "Preservation"
+  }
+ ],
+ "cards": [
+  "Damage",
+  "Attack Speed",
+  "Health",
+  "Health Regen",
+  "Range",
+  "Cash",
+  "Coins",
+  "Slow Aura",
+  null,
+  null,
+  "Critical Chance",
+  "Enemy Balance",
+  "Extra Defense",
+  "Fortress",
+  null,
+  "Free Upgrades",
+  "Extra Orb",
+  null,
+  "Plasma Cannon",
+  "Critical Coin",
+  "Wave Skip",
+  "Intro Sprint",
+  "Land Mine Stun",
+  "Recovery Package Chance",
+  null,
+  "Death Ray",
+  "Energy Net",
+  "Super Tower",
+  "Second Wind",
+  "Demon Mode",
+  "Energy Shield",
+  "Wave Accelerator",
+  "Berserker",
+  "Ultimate Crit",
+  "Nuke",
+  "Area of Effect",
+  null,
+  "Cells",
+  null,
+  null
+ ],
+ "bots": [
+  {
+   "name": "Flame Bot",
+   "presets_key": "FlameBotPresets",
+   "stats": [
+    "Damage R.",
+    "Cooldown",
+    "Damage",
+    "Range"
+   ],
+   "plus": "Wildfire"
+  },
+  {
+   "name": "Thunder Bot",
+   "presets_key": "ThunderBotPresets",
+   "stats": [
+    "Duration",
+    "Cooldown",
+    "Linger",
+    "Range"
+   ],
+   "plus": "Titan Shock"
+  },
+  {
+   "name": "Golden Bot",
+   "presets_key": "GoldenBotPresets",
+   "stats": [
+    "Duration",
+    "Cooldown",
+    "Bonus",
+    "Range"
+   ],
+   "plus": "Bonus Cell"
+  },
+  {
+   "name": "Amplify Bot",
+   "presets_key": "AmplifyBotPresets",
+   "stats": [
+    "Duration",
+    "Cooldown",
+    "Bonus",
+    "Range"
+   ],
+   "plus": "Echoing Shot"
+  },
+  {
+   "name": "Bot Bot",
+   "presets_key": "BotBotPresets",
+   "stats": [
+    "Duration",
+    "Cooldown",
+    "Bonus",
+    "Range"
+   ],
+   "plus": "Maximum Power"
+  }
+ ],
+ "bot_save_order": "save Levels = [secondary, range, cooldown, primary]; display = [primary, cooldown, secondary, range]",
+ "guardians": [
+  {
+   "name": "Bounty",
+   "stats": [
+    "Multiplier",
+    "Cooldown",
+    "Targets"
+   ],
+   "in_paths": true
+  },
+  {
+   "name": "Catch",
+   "stats": [
+    "Chance",
+    "Recharge",
+    "Charges"
+   ],
+   "in_paths": false
+  },
+  {
+   "name": "Attack",
+   "stats": [
+    "Percentage",
+    "Cooldown",
+    "Targets"
+   ],
+   "in_paths": true
+  },
+  {
+   "name": "Scare",
+   "stats": [
+    "Duration",
+    "Cooldown",
+    "Targets"
+   ],
+   "in_paths": false
+  },
+  {
+   "name": "Rush",
+   "stats": [
+    "Rate",
+    "Cooldown",
+    "Duration"
+   ],
+   "in_paths": false
+  },
+  {
+   "name": "Ally",
+   "stats": [
+    "Recovery Amount",
+    "Max Recovery",
+    "Cooldown"
+   ],
+   "in_paths": true
+  },
+  {
+   "name": "Fetch",
+   "stats": [
+    "Cooldown",
+    "Find Chance",
+    "Double Find Chance"
+   ],
+   "in_paths": true
+  },
+  {
+   "name": "Summon",
+   "stats": [
+    "Cooldown",
+    "Duration",
+    "Cash Bonus"
+   ],
+   "in_paths": true
+  },
+  {
+   "name": "Scout",
+   "stats": [
+    "Cooldown",
+    "Range Bonus",
+    "Duration"
+   ],
+   "in_paths": true
+  }
+ ],
+ "relics": [
+  {
+   "name": "No Spoon",
+   "bonus_type": "Defense Absolute",
+   "value": 0.02
+  },
+  {
+   "name": "Red Pill",
+   "bonus_type": "Health",
+   "value": 0.05
+  },
+  {
+   "name": "Copper Badge",
+   "bonus_type": "Damage",
+   "value": 0.03
+  },
+  {
+   "name": "Silver Badge",
+   "bonus_type": "Coins",
+   "value": 0.05
+  },
+  {
+   "name": "Gold Badge",
+   "bonus_type": "Crit Factor",
+   "value": 0.05
+  },
+  {
+   "name": "Platinum Badge",
+   "bonus_type": "Lab Speed",
+   "value": 0.04
+  },
+  {
+   "name": "Champion Badge",
+   "bonus_type": "Damage / Meter",
+   "value": 0.1
+  },
+  {
+   "name": "Tower Master",
+   "bonus_type": "Health",
+   "value": 0.1
+  },
+  {
+   "name": "T: I Flux",
+   "bonus_type": "Coins",
+   "value": 0.02
+  },
+  {
+   "name": "T: II Lumin",
+   "bonus_type": "Lab Speed",
+   "value": 0.015
+  },
+  {
+   "name": "T: III Pulse",
+   "bonus_type": "Crit Factor",
+   "value": 0.02
+  },
+  {
+   "name": "T: IV Harmonic",
+   "bonus_type": "Damage",
+   "value": 0.02
+  },
+  {
+   "name": "T: V Ether",
+   "bonus_type": "Health",
+   "value": 0.02
+  },
+  {
+   "name": "T: VI Nova",
+   "bonus_type": "Defense Absolute",
+   "value": 0.05
+  },
+  {
+   "name": "T: VII Aether",
+   "bonus_type": "Coins",
+   "value": 0.05
+  },
+  {
+   "name": "T: VIII Graviton",
+   "bonus_type": "Damage / Meter",
+   "value": 0.05
+  },
+  {
+   "name": "T: IX Fusion",
+   "bonus_type": "Health",
+   "value": 0.05
+  },
+  {
+   "name": "T: X Plasma",
+   "bonus_type": "Damage / Meter",
+   "value": 0.05
+  },
+  {
+   "name": "T: XI Resonance",
+   "bonus_type": "Defense Absolute",
+   "value": 0.1
+  },
+  {
+   "name": "T: XII Chrono",
+   "bonus_type": "Lab Speed",
+   "value": 0.1
+  },
+  {
+   "name": "T: XIII Hyper",
+   "bonus_type": "Coins",
+   "value": 0.1
+  },
+  {
+   "name": "T: XIV Arcane",
+   "bonus_type": "Damage",
+   "value": 0.1
+  },
+  {
+   "name": "T: XV Celestial",
+   "bonus_type": "Crit Factor",
+   "value": 0.1
+  },
+  {
+   "name": "1st Tower Anniversary",
+   "bonus_type": "Damage",
+   "value": 0.02
+  },
+  {
+   "name": "2nd Tower Anniversary",
+   "bonus_type": "Crit Factor",
+   "value": 0.02
+  },
+  {
+   "name": "3rd Tower Anniversary",
+   "bonus_type": "Damage / Meter",
+   "value": 0.02
+  },
+  {
+   "name": "Dreamcatcher",
+   "bonus_type": "Coins",
+   "value": 0.02
+  },
+  {
+   "name": "Spirit Wolf",
+   "bonus_type": "Crit Factor",
+   "value": 0.05
+  },
+  {
+   "name": "Bacteriophage",
+   "bonus_type": "Damage",
+   "value": 0.02
+  },
+  {
+   "name": "Neuron",
+   "bonus_type": "Health",
+   "value": 0.05
+  },
+  {
+   "name": "Ionized Plasma",
+   "bonus_type": "Defense Absolute",
+   "value": 0.02
+  },
+  {
+   "name": "Plasma Arc",
+   "bonus_type": "Lab Speed",
+   "value": 0.04
+  },
+  {
+   "name": "Honey Drop",
+   "bonus_type": "Damage",
+   "value": 0.02
+  },
+  {
+   "name": "Stinger",
+   "bonus_type": "Crit Factor",
+   "value": 0.05
+  },
+  {
+   "name": "Aurora Vortex",
+   "bonus_type": "Health",
+   "value": 0.02
+  },
+  {
+   "name": "Contained Ions",
+   "bonus_type": "Defense Absolute",
+   "value": 0.05
+  },
+  {
+   "name": "Alien Head",
+   "bonus_type": "Coins",
+   "value": 0.02
+  },
+  {
+   "name": "Alien Warp Drive",
+   "bonus_type": "Damage / Meter",
+   "value": 0.05
+  },
+  {
+   "name": "Ancient Tome",
+   "bonus_type": "Lab Speed",
+   "value": 0.015
+  },
+  {
+   "name": "Space Sundial",
+   "bonus_type": "Damage",
+   "value": 0.05
+  },
+  {
+   "name": "Spooky Bat",
+   "bonus_type": "Crit Factor",
+   "value": 0.02
+  },
+  {
+   "name": "Man Skull",
+   "bonus_type": "Health",
+   "value": 0.05
+  },
+  {
+   "name": "Cherry",
+   "bonus_type": "Defense Absolute",
+   "value": 0.02
+  },
+  {
+   "name": "Sakura Lantern",
+   "bonus_type": "Coins",
+   "value": 0.05
+  },
+  {
+   "name": "Tower Latte",
+   "bonus_type": "Damage / Meter",
+   "value": 0.02
+  },
+  {
+   "name": "Pumpkin",
+   "bonus_type": "Lab Speed",
+   "value": 0.04
+  },
+  {
+   "name": "Game Joystick",
+   "bonus_type": "Damage",
+   "value": 0.02
+  },
+  {
+   "name": "Controller",
+   "bonus_type": "Crit Factor",
+   "value": 0.05
+  },
+  {
+   "name": "Firework",
+   "bonus_type": "Health",
+   "value": 0.02
+  },
+  {
+   "name": "Cheers",
+   "bonus_type": "Defense Absolute",
+   "value": 0.05
+  },
+  {
+   "name": "Palm Tree",
+   "bonus_type": "Lab Speed",
+   "value": 0.02
+  },
+  {
+   "name": "Pixel Cube Heart",
+   "bonus_type": "Health",
+   "value": 0.05
+  },
+  {
+   "name": "Dark Sight",
+   "bonus_type": "Damage / Meter",
+   "value": 0.02
+  },
+  {
+   "name": "Creepy Smile",
+   "bonus_type": "Damage",
+   "value": 0.05
+  },
+  {
+   "name": "Submarine",
+   "bonus_type": "Crit Factor",
+   "value": 0.02
+  },
+  {
+   "name": "The Kraken",
+   "bonus_type": "Defense Absolute",
+   "value": 0.05
+  },
+  {
+   "name": "Warp Gate",
+   "bonus_type": "Coins",
+   "value": 0.02
+  },
+  {
+   "name": "Star Ship",
+   "bonus_type": "Lab Speed",
+   "value": 0.04
+  },
+  {
+   "name": "Barnacle",
+   "bonus_type": "Health",
+   "value": 0.02
+  },
+  {
+   "name": "Wave",
+   "bonus_type": "Crit Factor",
+   "value": 0.05
+  },
+  {
+   "name": "Pizza",
+   "bonus_type": "Damage",
+   "value": 0.02
+  },
+  {
+   "name": "Illuminati",
+   "bonus_type": "Defense Absolute",
+   "value": 0.05
+  },
+  {
+   "name": "Refraction Array",
+   "bonus_type": "Coins",
+   "value": 0.02
+  },
+  {
+   "name": "Prismatic Shard",
+   "bonus_type": "Damage / Meter",
+   "value": 0.05
+  },
+  {
+   "name": "Cobweb",
+   "bonus_type": "Health",
+   "value": 0.02
+  },
+  {
+   "name": "The Fly",
+   "bonus_type": "Defense Absolute",
+   "value": 0.05
+  },
+  {
+   "name": "Clip Ons",
+   "bonus_type": "Crit Factor",
+   "value": 0.02
+  },
+  {
+   "name": "Code Stream",
+   "bonus_type": "Damage",
+   "value": 0.05
+  },
+  {
+   "name": "Summit Starlight",
+   "bonus_type": "Lab Speed",
+   "value": 0.02
+  },
+  {
+   "name": "Mountain Goat",
+   "bonus_type": "Health",
+   "value": 0.05
+  },
+  {
+   "name": "Hook",
+   "bonus_type": "Damage / Meter",
+   "value": 0.02
+  },
+  {
+   "name": "Fish",
+   "bonus_type": "Defense Absolute",
+   "value": 0.05
+  },
+  {
+   "name": "Gale Winds",
+   "bonus_type": "Coins",
+   "value": 0.02
+  },
+  {
+   "name": "Flying House",
+   "bonus_type": "Damage",
+   "value": 0.05
+  },
+  {
+   "name": "Rain Jacket",
+   "bonus_type": "Health",
+   "value": 0.02
+  },
+  {
+   "name": "Cloud Lightning",
+   "bonus_type": "Crit Factor",
+   "value": 0.05
+  },
+  {
+   "name": "Rabies",
+   "bonus_type": "Lab Speed",
+   "value": 0.02
+  },
+  {
+   "name": "Outbreak",
+   "bonus_type": "Defense Absolute",
+   "value": 0.05
+  },
+  {
+   "name": "Anubis",
+   "bonus_type": "Coins",
+   "value": 0.02
+  },
+  {
+   "name": "Sphinx",
+   "bonus_type": "Damage",
+   "value": 0.05
+  },
+  {
+   "name": "4th Tower Anniversary",
+   "bonus_type": "Health",
+   "value": 0.02
+  },
+  {
+   "name": "5th Tower Anniversary",
+   "bonus_type": "Crit Factor",
+   "value": 0.02
+  },
+  {
+   "name": "6th Tower Anniversary",
+   "bonus_type": "Damage / Meter",
+   "value": 0.02
+  },
+  {
+   "name": "Remote Control",
+   "bonus_type": "Damage / Meter",
+   "value": 0.02
+  },
+  {
+   "name": "Cathode Ray Tube",
+   "bonus_type": "Coins",
+   "value": 0.05
+  },
+  {
+   "name": "T: XVI Quantum",
+   "bonus_type": "Health",
+   "value": 0.1
+  },
+  {
+   "name": "T: XVII Nebula",
+   "bonus_type": "Damage / Meter",
+   "value": 0.1
+  },
+  {
+   "name": "T: XVIII Singularity",
+   "bonus_type": "Lab Speed",
+   "value": 0.1
+  },
+  {
+   "name": "Comet",
+   "bonus_type": "Damage",
+   "value": 0.02
+  },
+  {
+   "name": "Planetary Rings",
+   "bonus_type": "Crit Factor",
+   "value": 0.05
+  },
+  {
+   "name": "Lava Flow",
+   "bonus_type": "Health",
+   "value": 0.02
+  },
+  {
+   "name": "Ash Cloud",
+   "bonus_type": "Defense Absolute",
+   "value": 0.05
+  },
+  {
+   "name": "Cassette",
+   "bonus_type": "Coins",
+   "value": 0.02
+  },
+  {
+   "name": "Neon Sunglasses",
+   "bonus_type": "Damage / Meter",
+   "value": 0.05
+  },
+  {
+   "name": "Tea Ceremony",
+   "bonus_type": "Health",
+   "value": 0.02
+  },
+  {
+   "name": "Kimono",
+   "bonus_type": "Coins",
+   "value": 0.05
+  },
+  {
+   "name": "Acorn",
+   "bonus_type": "Damage / Meter",
+   "value": 0.02
+  },
+  {
+   "name": "Scarf",
+   "bonus_type": "Defense Absolute",
+   "value": 0.05
+  },
+  {
+   "name": "Cauldron",
+   "bonus_type": "Lab Speed",
+   "value": 0.02
+  },
+  {
+   "name": "Witch Hat",
+   "bonus_type": "Damage",
+   "value": 0.05
+  },
+  {
+   "name": "Abduction Room",
+   "bonus_type": "Health",
+   "value": 0.02
+  },
+  {
+   "name": "Crop Circle",
+   "bonus_type": "Crit Factor",
+   "value": 0.05
+  },
+  {
+   "name": "Legend Badge",
+   "bonus_type": "Crit Factor",
+   "value": 0.1
+  },
+  {
+   "name": "Icicle",
+   "bonus_type": "Damage",
+   "value": 0.02
+  },
+  {
+   "name": "Sleigh Bell",
+   "bonus_type": "Health",
+   "value": 0.05
+  },
+  {
+   "name": "Koi Fish",
+   "bonus_type": "Lab Speed",
+   "value": 0.02
+  },
+  {
+   "name": "Bonsai Tree",
+   "bonus_type": "Coins",
+   "value": 0.05
+  },
+  {
+   "name": "Power Glove",
+   "bonus_type": "Damage",
+   "value": 0.02
+  },
+  {
+   "name": "Arcade Token",
+   "bonus_type": "Bot Range",
+   "value": 2
+  },
+  {
+   "name": "Lunar Cat Paw",
+   "bonus_type": "Crit Chance",
+   "value": 0.01
+  },
+  {
+   "name": "Pet Cat",
+   "bonus_type": "Attack Speed",
+   "value": 0.02
+  },
+  {
+   "name": "Confetti Ball",
+   "bonus_type": "Free Attack Upgrade",
+   "value": 0.01
+  },
+  {
+   "name": "Party Mask",
+   "bonus_type": "Ultimate Damage",
+   "value": 0.05
+  },
+  {
+   "name": "Falling Apple",
+   "bonus_type": "Free Defense Upgrade",
+   "value": 0.01
+  },
+  {
+   "name": "3 Body Solution",
+   "bonus_type": "Super Critical Chance",
+   "value": 0.02
+  },
+  {
+   "name": "Coral Crown",
+   "bonus_type": "Health Regen",
+   "value": 0.02
+  },
+  {
+   "name": "Angler Fish",
+   "bonus_type": "Thorns",
+   "value": 0.02
+  },
+  {
+   "name": "Haunted Mirror",
+   "bonus_type": "Wall Rebuild",
+   "value": 2
+  },
+  {
+   "name": "Shadow Puppet",
+   "bonus_type": "Super Critical Mult",
+   "value": 0.05
+  },
+  {
+   "name": "Temporal Rift",
+   "bonus_type": "Cash",
+   "value": 0.02
+  },
+  {
+   "name": "Dream Clock",
+   "bonus_type": "Orb Speed",
+   "value": 0.05
+  },
+  {
+   "name": "Pulsar Core",
+   "bonus_type": "Recovery Amount",
+   "value": 0.02
+  },
+  {
+   "name": "Light Speedometer",
+   "bonus_type": "Enemy Attack Level Skip",
+   "value": 0.02
+  },
+  {
+   "name": "UFO Beam",
+   "bonus_type": "Knockback Force",
+   "value": 0.02
+  },
+  {
+   "name": "Alien Egg",
+   "bonus_type": "Enemy Health Level Skip",
+   "value": 0.02
+  },
+  {
+   "name": "Hourglass",
+   "bonus_type": "Coins",
+   "value": 0.02
+  },
+  {
+   "name": "Time Compass",
+   "bonus_type": "Attack Speed",
+   "value": 0.02
+  },
+  {
+   "name": "Whispering Web",
+   "bonus_type": "Free Defense Upgrade",
+   "value": 0.01
+  },
+  {
+   "name": "Cursed Candle",
+   "bonus_type": "Super Critical Chance",
+   "value": 0.02
+  },
+  {
+   "name": "Quantum Drive",
+   "bonus_type": "Bot Range",
+   "value": 1
+  },
+  {
+   "name": "Photon Blade",
+   "bonus_type": "Damage",
+   "value": 0.05
+  },
+  {
+   "name": "Abduction Signal",
+   "bonus_type": "Crit Factor",
+   "value": 0.02
+  },
+  {
+   "name": "Monolith",
+   "bonus_type": "Ultimate Damage",
+   "value": 0.05
+  },
+  {
+   "name": "Throne",
+   "bonus_type": "Health",
+   "value": 0.02
+  },
+  {
+   "name": "Crown",
+   "bonus_type": "Crit Factor",
+   "value": 0.05
+  },
+  {
+   "name": "Bloom Burst",
+   "bonus_type": "Cash",
+   "value": 0.02
+  },
+  {
+   "name": "Candy Core",
+   "bonus_type": "Damage",
+   "value": 0.05
+  },
+  {
+   "name": "Mystic Bunny",
+   "bonus_type": "Coins",
+   "value": 0.02
+  },
+  {
+   "name": "Magic Egg",
+   "bonus_type": "Free Attack Upgrade",
+   "value": 0.02
+  },
+  {
+   "name": "Infinite Ruler",
+   "bonus_type": "Free Utility Upgrade",
+   "value": 0.01
+  },
+  {
+   "name": "Do While True",
+   "bonus_type": "Orb Speed",
+   "value": 0.05
+  },
+  {
+   "name": "Pi Seal",
+   "bonus_type": "Lab Speed",
+   "value": 0.02
+  },
+  {
+   "name": "Psychohistorian Brain",
+   "bonus_type": "Super Critical Chance",
+   "value": 0.02
+  },
+  {
+   "name": "Fancy Wires",
+   "bonus_type": "Health Regen",
+   "value": 0.02
+  },
+  {
+   "name": "Mech Head",
+   "bonus_type": "Bot Range",
+   "value": 2
+  },
+  {
+   "name": "Safe Path",
+   "bonus_type": "Damage",
+   "value": 0.02
+  },
+  {
+   "name": "Shining Light",
+   "bonus_type": "Crit Chance",
+   "value": 0.01
+  },
+  {
+   "name": "Eternal Quest",
+   "bonus_type": "Health",
+   "value": 0.05
+  },
+  {
+   "name": "Nature's Wrath",
+   "bonus_type": "Orb Speed",
+   "value": 0.05
+  },
+  {
+   "name": "Rlyeh",
+   "bonus_type": "Free Attack Upgrade",
+   "value": 0.01
+  },
+  {
+   "name": "Madness Induced",
+   "bonus_type": "Crit Factor",
+   "value": 0.02
+  },
+  {
+   "name": "Cosmic Freedom",
+   "bonus_type": "Health Regen",
+   "value": 0.05
+  },
+  {
+   "name": "Omniscience",
+   "bonus_type": "Cash",
+   "value": 0.05
+  },
+  {
+   "name": "Honey Jar",
+   "bonus_type": "Attack Speed",
+   "value": 0.01
+  },
+  {
+   "name": "Heavenly Sweet",
+   "bonus_type": "Health",
+   "value": 0.02
+  },
+  {
+   "name": "Honey Society",
+   "bonus_type": "Knockback Force",
+   "value": 0.05
+  },
+  {
+   "name": "The Queen",
+   "bonus_type": "Coins",
+   "value": 0.05
+  },
+  {
+   "name": "Duck",
+   "bonus_type": "Ultimate Damage",
+   "value": 0.02
+  },
+  {
+   "name": "Grass",
+   "bonus_type": "Free Defense Upgrade",
+   "value": 0.01
+  },
+  {
+   "name": "Wind",
+   "bonus_type": "Damage / Meter",
+   "value": 0.05
+  },
+  {
+   "name": "Lilies",
+   "bonus_type": "Recovery Amount",
+   "value": 0.05
+  },
+  {
+   "name": "Plasma Globe",
+   "bonus_type": "Bot Range",
+   "value": 1
+  },
+  {
+   "name": "Plasma Vortex",
+   "bonus_type": "Damage",
+   "value": 0.02
+  },
+  {
+   "name": "Plasma Cell",
+   "bonus_type": "Crit Chance",
+   "value": 0.02
+  },
+  {
+   "name": "Plasma Chamber",
+   "bonus_type": "Health",
+   "value": 0.05
+  },
+  {
+   "name": "Floppy Disc",
+   "bonus_type": "Free Utility Upgrade",
+   "value": 0.01
+  },
+  {
+   "name": "Magic Cube",
+   "bonus_type": "Crit Factor",
+   "value": 0.02
+  },
+  {
+   "name": "Retro Camera",
+   "bonus_type": "Health Regen",
+   "value": 0.05
+  },
+  {
+   "name": "Night City",
+   "bonus_type": "Cash",
+   "value": 0.05
+  },
+  {
+   "name": "Fisherman Set",
+   "bonus_type": "Defense Absolute",
+   "value": 0.02
+  },
+  {
+   "name": "Sunset Boat",
+   "bonus_type": "Attack Speed",
+   "value": 0.01
+  },
+  {
+   "name": "Good Catch",
+   "bonus_type": "Thorns",
+   "value": 0.02
+  },
+  {
+   "name": "River Of Plenty",
+   "bonus_type": "Coins",
+   "value": 0.05
+  },
+  {
+   "name": "Model Training",
+   "bonus_type": "Orb Speed",
+   "value": 0.02
+  },
+  {
+   "name": "Gnosis",
+   "bonus_type": "Free Defense Upgrade",
+   "value": 0.01
+  },
+  {
+   "name": "Tower Agent",
+   "bonus_type": "Damage / Meter",
+   "value": 0.05
+  },
+  {
+   "name": "Fake Reality",
+   "bonus_type": "Ultimate Damage",
+   "value": 0.05
+  },
+  {
+   "name": "Breaking News",
+   "bonus_type": "Bot Range",
+   "value": 1
+  },
+  {
+   "name": "Globalization",
+   "bonus_type": "Damage",
+   "value": 0.02
+  },
+  {
+   "name": "No Signal",
+   "bonus_type": "Crit Chance",
+   "value": 0.02
+  },
+  {
+   "name": "Antenna",
+   "bonus_type": "Health",
+   "value": 0.05
+  },
+  {
+   "name": "Brunch",
+   "bonus_type": "Knockback Force",
+   "value": 0.02
+  },
+  {
+   "name": "Dry leaves",
+   "bonus_type": "Free Attack Upgrade",
+   "value": 0.01
+  },
+  {
+   "name": "Glowing Mushrooms",
+   "bonus_type": "Thorns",
+   "value": 0.02
+  },
+  {
+   "name": "Warm Clothes",
+   "bonus_type": "Lab Speed",
+   "value": 0.04
+  },
+  {
+   "name": "Let's Mix",
+   "bonus_type": "Coins",
+   "value": 0.02
+  },
+  {
+   "name": "Night Life",
+   "bonus_type": "Attack Speed",
+   "value": 0.02
+  },
+  {
+   "name": "T: XIX Atomic",
+   "bonus_type": "Damage",
+   "value": 0.1
+  },
+  {
+   "name": "T: XX Cyber",
+   "bonus_type": "Ultimate Damage",
+   "value": 0.08
+  },
+  {
+   "name": "T: XXI Eclipse",
+   "bonus_type": "Lab Speed",
+   "value": 0.1
+  },
+  {
+   "name": "World Domination",
+   "bonus_type": "Health",
+   "value": 0.02
+  },
+  {
+   "name": "Brave Heroes",
+   "bonus_type": "Crit Factor",
+   "value": 0.05
+  },
+  {
+   "name": "Vr",
+   "bonus_type": "Thorns",
+   "value": 0.01
+  },
+  {
+   "name": "Holographic Ads",
+   "bonus_type": "Lab Speed",
+   "value": 0.02
+  },
+  {
+   "name": "Tech Weapon",
+   "bonus_type": "Recovery Amount",
+   "value": 0.05
+  },
+  {
+   "name": "Cybernetics",
+   "bonus_type": "Crit Chance",
+   "value": 0.02
+  },
+  {
+   "name": "Explorer's Helmet",
+   "bonus_type": "Health",
+   "value": 0.02
+  },
+  {
+   "name": "Miner's Tools",
+   "bonus_type": "Defense %",
+   "value": 0.01
+  },
+  {
+   "name": "Crystals Bag",
+   "bonus_type": "Knockback Force",
+   "value": 0.05
+  },
+  {
+   "name": "Full Minecart",
+   "bonus_type": "Bot Range",
+   "value": 2
+  },
+  {
+   "name": "Happiness Balloons",
+   "bonus_type": "Defense Absolute",
+   "value": 0.02
+  },
+  {
+   "name": "Delicious Food",
+   "bonus_type": "Cash",
+   "value": 0.02
+  },
+  {
+   "name": "Amazing Prizes",
+   "bonus_type": "Thorns",
+   "value": 0.02
+  },
+  {
+   "name": "Carousel Of Joy",
+   "bonus_type": "Coins",
+   "value": 0.05
+  },
+  {
+   "name": "Bouquet",
+   "bonus_type": "Health",
+   "value": 0.02
+  },
+  {
+   "name": "Love Letter",
+   "bonus_type": "Damage / Meter",
+   "value": 0.02
+  },
+  {
+   "name": "Lovely Gift",
+   "bonus_type": "Knockback Force",
+   "value": 0.05
+  },
+  {
+   "name": "Pierced Heart",
+   "bonus_type": "Ultimate Damage",
+   "value": 0.05
+  },
+  {
+   "name": "Good Hunting",
+   "bonus_type": "Cash",
+   "value": 0.02
+  },
+  {
+   "name": "Spider Vision",
+   "bonus_type": "Orb Speed",
+   "value": 0.02
+  },
+  {
+   "name": "Spider Poison",
+   "bonus_type": "Ultimate Damage",
+   "value": 0.05
+  },
+  {
+   "name": "Spider Forest",
+   "bonus_type": "Crit Factor",
+   "value": 0.05
+  },
+  {
+   "name": "Pinball",
+   "bonus_type": "Defense Absolute",
+   "value": 0.02
+  },
+  {
+   "name": "To Infinity",
+   "bonus_type": "Health Regen",
+   "value": 0.02
+  },
+  {
+   "name": "Let's Play",
+   "bonus_type": "Damage",
+   "value": 0.05
+  },
+  {
+   "name": "Enemies",
+   "bonus_type": "Coins",
+   "value": 0.05
+  },
+  {
+   "name": "Snow Globe",
+   "bonus_type": "Recovery Amount",
+   "value": 0.02
+  },
+  {
+   "name": "Winter Gloves",
+   "bonus_type": "Thorns",
+   "value": 0.01
+  },
+  {
+   "name": "Snowflake",
+   "bonus_type": "Damage / Meter",
+   "value": 0.05
+  },
+  {
+   "name": "Christmas Wreath",
+   "bonus_type": "Damage",
+   "value": 0.05
+  },
+  {
+   "name": "Party Popper",
+   "bonus_type": "Free Attack Upgrade",
+   "value": 0.01
+  },
+  {
+   "name": "Champagne",
+   "bonus_type": "Attack Speed",
+   "value": 0.01
+  },
+  {
+   "name": "Firework Rocket",
+   "bonus_type": "Free Utility Upgrade",
+   "value": 0.02
+  },
+  {
+   "name": "Gift box",
+   "bonus_type": "Lab Speed",
+   "value": 0.04
+  },
+  {
+   "name": "Sky's Curtains",
+   "bonus_type": "Free Defense Upgrade",
+   "value": 0.01
+  },
+  {
+   "name": "Solar Flare",
+   "bonus_type": "Crit Chance",
+   "value": 0.01
+  },
+  {
+   "name": "Northern Mountains",
+   "bonus_type": "Defense %",
+   "value": 0.02
+  },
+  {
+   "name": "Cosmic Impact",
+   "bonus_type": "Orb Speed",
+   "value": 0.05
+  },
+  {
+   "name": "Sudden Attack",
+   "bonus_type": "Health Regen",
+   "value": 0.02
+  },
+  {
+   "name": "Alien Experiment",
+   "bonus_type": "Bot Range",
+   "value": 1
+  },
+  {
+   "name": "Crop Circles",
+   "bonus_type": "Knockback Force",
+   "value": 0.05
+  },
+  {
+   "name": "Alien Implants",
+   "bonus_type": "Ultimate Damage",
+   "value": 0.05
+  },
+  {
+   "name": "Blood Monster",
+   "bonus_type": "Defense %",
+   "value": 0.01
+  },
+  {
+   "name": "Glimpse of Despair",
+   "bonus_type": "Crit Factor",
+   "value": 0.05
+  },
+  {
+   "name": "Star Path",
+   "bonus_type": "Free Attack Upgrade",
+   "value": 0.02
+  },
+  {
+   "name": "Star Planet",
+   "bonus_type": "Health Regen",
+   "value": 0.05
+  },
+  {
+   "name": "Ancient Times",
+   "bonus_type": "Defense Absolute",
+   "value": 0.02
+  },
+  {
+   "name": "Space Distortion",
+   "bonus_type": "Attack Speed",
+   "value": 0.01
+  },
+  {
+   "name": "Clock Tower",
+   "bonus_type": "Cash",
+   "value": 0.05
+  },
+  {
+   "name": "Time Travel",
+   "bonus_type": "Crit Chance",
+   "value": 0.02
+  },
+  {
+   "name": "Lighthouse",
+   "bonus_type": "Recovery Amount",
+   "value": 0.02
+  },
+  {
+   "name": "Night Shark",
+   "bonus_type": "Cash",
+   "value": 0.02
+  },
+  {
+   "name": "Sailing At Night",
+   "bonus_type": "Health",
+   "value": 0.05
+  },
+  {
+   "name": "Moonlight",
+   "bonus_type": "Crit Factor",
+   "value": 0.05
+  },
+  {
+   "name": "Festival Lanterns",
+   "bonus_type": "Knockback Force",
+   "value": 0.02
+  },
+  {
+   "name": "Ramen",
+   "bonus_type": "Free Utility Upgrade",
+   "value": 0.01
+  },
+  {
+   "name": "Forest Temple",
+   "bonus_type": "Thorns",
+   "value": 0.02
+  },
+  {
+   "name": "Tori",
+   "bonus_type": "Orb Speed",
+   "value": 0.05
+  },
+  {
+   "name": "Broken Security",
+   "bonus_type": "Health Regen",
+   "value": 0.02
+  },
+  {
+   "name": "Research Object",
+   "bonus_type": "Damage",
+   "value": 0.02
+  },
+  {
+   "name": "Digital Disaster",
+   "bonus_type": "Free Defense Upgrade",
+   "value": 0.02
+  },
+  {
+   "name": "Instability",
+   "bonus_type": "Damage / Meter",
+   "value": 0.05
+  },
+  {
+   "name": "Elemental Explosion",
+   "bonus_type": "Rend Armor Mult",
+   "value": 0.02
+  },
+  {
+   "name": "Quasar",
+   "bonus_type": "Health",
+   "value": 0.05
+  },
+  {
+   "name": "Perfect Catch",
+   "bonus_type": "Free Utility Upgrade",
+   "value": 0.01
+  },
+  {
+   "name": "Collector's Spirit",
+   "bonus_type": "Damage",
+   "value": 0.05
+  },
+  {
+   "name": "Nature's Fury",
+   "bonus_type": "Defense %",
+   "value": 0.01
+  },
+  {
+   "name": "Natural Fire",
+   "bonus_type": "Health Regen",
+   "value": 0.05
+  },
+  {
+   "name": "Big Tornado",
+   "bonus_type": "Damage / Meter",
+   "value": 0.02
+  },
+  {
+   "name": "Storm Planet",
+   "bonus_type": "Lab Speed",
+   "value": 0.04
+  },
+  {
+   "name": "Synapse",
+   "bonus_type": "Knockback Force",
+   "value": 0.02
+  },
+  {
+   "name": "Brain Net",
+   "bonus_type": "Free Utility Upgrade",
+   "value": 0.02
+  },
+  {
+   "name": "Neural Network",
+   "bonus_type": "Coins",
+   "value": 0.02
+  },
+  {
+   "name": "Body Control",
+   "bonus_type": "Ultimate Damage",
+   "value": 0.05
+  },
+  {
+   "name": "Viral Infection",
+   "bonus_type": "Health",
+   "value": 0.02
+  },
+  {
+   "name": "Personal Care",
+   "bonus_type": "Free Defense Upgrade",
+   "value": 0.02
+  },
+  {
+   "name": "Immunization",
+   "bonus_type": "Crit Chance",
+   "value": 0.01
+  },
+  {
+   "name": "Global Threat",
+   "bonus_type": "Crit Factor",
+   "value": 0.05
+  },
+  {
+   "name": "Magma River",
+   "bonus_type": "Cash",
+   "value": 0.02
+  },
+  {
+   "name": "New Island",
+   "bonus_type": "Free Attack Upgrade",
+   "value": 0.02
+  },
+  {
+   "name": "Obsidian",
+   "bonus_type": "Attack Speed",
+   "value": 0.01
+  },
+  {
+   "name": "Geological Activity",
+   "bonus_type": "Damage",
+   "value": 0.05
+  },
+  {
+   "name": "Magic Cards",
+   "bonus_type": "Free Utility Upgrade",
+   "value": 0.01
+  },
+  {
+   "name": "Dangerous Tricks",
+   "bonus_type": "Attack Speed",
+   "value": 0.02
+  },
+  {
+   "name": "Big Party",
+   "bonus_type": "Attack Speed",
+   "value": 0.01
+  },
+  {
+   "name": "Celebration",
+   "bonus_type": "Damage",
+   "value": 0.05
+  },
+  {
+   "name": "Mining Drone",
+   "bonus_type": "Free Attack Upgrade",
+   "value": 0.01
+  },
+  {
+   "name": "Meteor Impact",
+   "bonus_type": "Damage / Meter",
+   "value": 0.05
+  },
+  {
+   "name": "Precious Minerals",
+   "bonus_type": "Crit Factor",
+   "value": 0.02
+  },
+  {
+   "name": "Asteroid Belt",
+   "bonus_type": "Health Regen",
+   "value": 0.05
+  },
+  {
+   "name": "Prismatic Star",
+   "bonus_type": "Recovery Amount",
+   "value": 0.02
+  },
+  {
+   "name": "Rainbow",
+   "bonus_type": "Knockback Force",
+   "value": 0.05
+  },
+  {
+   "name": "Light Spectrum",
+   "bonus_type": "Thorns",
+   "value": 0.01
+  },
+  {
+   "name": "Light Scattering",
+   "bonus_type": "Attack Speed",
+   "value": 0.02
+  },
+  {
+   "name": "Flying Object",
+   "bonus_type": "Free Utility Upgrade",
+   "value": 0.01
+  },
+  {
+   "name": "Space Nebula",
+   "bonus_type": "Free Defense Upgrade",
+   "value": 0.02
+  },
+  {
+   "name": "Binary System",
+   "bonus_type": "Orb Speed",
+   "value": 0.02
+  },
+  {
+   "name": "Rogue Planet",
+   "bonus_type": "Crit Chance",
+   "value": 0.02
+  },
+  {
+   "name": "Ancient Footprint",
+   "bonus_type": "Health",
+   "value": 0.02
+  },
+  {
+   "name": "Hunter's Realm",
+   "bonus_type": "Damage",
+   "value": 0.05
+  },
+  {
+   "name": "Spiral Nautilus",
+   "bonus_type": "Free Attack Upgrade",
+   "value": 0.01
+  },
+  {
+   "name": "Tyrant's Skull",
+   "bonus_type": "Lab Speed",
+   "value": 0.04
+  },
+  {
+   "name": "Ancient Art",
+   "bonus_type": "Cash",
+   "value": 0.02
+  },
+  {
+   "name": "Ancient Knowledge",
+   "bonus_type": "Crit Chance",
+   "value": 0.02
+  },
+  {
+   "name": "Ancient Writing",
+   "bonus_type": "Attack Speed",
+   "value": 0.01
+  },
+  {
+   "name": "Grand Pyramid",
+   "bonus_type": "Ultimate Damage",
+   "value": 0.05
+  },
+  {
+   "name": "Starlight Yarn",
+   "bonus_type": "Defense Absolute",
+   "value": 0.02
+  },
+  {
+   "name": "Galactic Beverage",
+   "bonus_type": "Crit Factor",
+   "value": 0.05
+  },
+  {
+   "name": "Cat Tome",
+   "bonus_type": "Health Regen",
+   "value": 0.02
+  },
+  {
+   "name": "Celestial Fishbones",
+   "bonus_type": "Coins",
+   "value": 0.05
+  },
+  {
+   "name": "T: XXII Vortex",
+   "bonus_type": "Health",
+   "value": 0.1
+  },
+  {
+   "name": "T: XXIII Stellar",
+   "bonus_type": "Coins",
+   "value": 0.1
+  },
+  {
+   "name": "T: XXIV Cosmic",
+   "bonus_type": "Damage",
+   "value": 0.1
+  },
+  {
+   "name": "Manta Ray",
+   "bonus_type": "Attack Speed",
+   "value": 0.01
+  },
+  {
+   "name": "Pearl Shell",
+   "bonus_type": "Free Attack Upgrade",
+   "value": 0.02
+  },
+  {
+   "name": "Mining Drone",
+   "bonus_type": "Free Attack Upgrade",
+   "value": 0.01
+  },
+  {
+   "name": "Meteor Impact",
+   "bonus_type": "Damage / Meter",
+   "value": 0.05
+  },
+  {
+   "name": "Precious Minerals",
+   "bonus_type": "Crit Factor",
+   "value": 0.02
+  },
+  {
+   "name": "Asteroid Belt",
+   "bonus_type": "Health Regen",
+   "value": 0.05
+  },
+  {
+   "name": "Prismatic Star",
+   "bonus_type": "Recovery Amount",
+   "value": 0.02
+  },
+  {
+   "name": "Rainbow",
+   "bonus_type": "Knockback Force",
+   "value": 0.05
+  },
+  {
+   "name": "Light Spectrum",
+   "bonus_type": "Thorns",
+   "value": 0.01
+  },
+  {
+   "name": "Light Scattering",
+   "bonus_type": "Attack Speed",
+   "value": 0.02
+  },
+  {
+   "name": "Flying Object",
+   "bonus_type": "Free Utility Upgrade",
+   "value": 0.01
+  },
+  {
+   "name": "Space Nebula",
+   "bonus_type": "Free Defense Upgrade",
+   "value": 0.02
+  },
+  {
+   "name": "Binary System",
+   "bonus_type": "Orb Speed",
+   "value": 0.02
+  },
+  {
+   "name": "Rogue Planet",
+   "bonus_type": "Crit Chance",
+   "value": 0.02
+  },
+  {
+   "name": "Ancient Footprint",
+   "bonus_type": "Health",
+   "value": 0.02
+  },
+  {
+   "name": "Hunter's Realm",
+   "bonus_type": "Damage",
+   "value": 0.05
+  },
+  {
+   "name": "Spiral Nautilus",
+   "bonus_type": "Free Attack Upgrade",
+   "value": 0.01
+  },
+  {
+   "name": "Tyrant's Skull",
+   "bonus_type": "Lab Speed",
+   "value": 0.04
+  },
+  {
+   "name": "Ancient Art",
+   "bonus_type": "Cash",
+   "value": 0.02
+  },
+  {
+   "name": "Ancient Knowledge",
+   "bonus_type": "Crit Chance",
+   "value": 0.02
+  },
+  {
+   "name": "Ancient Writing",
+   "bonus_type": "Attack Speed",
+   "value": 0.01
+  },
+  {
+   "name": "Grand Pyramid",
+   "bonus_type": "Ultimate Damage",
+   "value": 0.05
+  },
+  {
+   "name": "Starlight Yarn",
+   "bonus_type": "Defense Absolute",
+   "value": 0.02
+  },
+  {
+   "name": "Galactic Beverage",
+   "bonus_type": "Crit Factor",
+   "value": 0.05
+  },
+  {
+   "name": "Cat Tome",
+   "bonus_type": "Health Regen",
+   "value": 0.02
+  },
+  {
+   "name": "Celestial Fishbones",
+   "bonus_type": "Coins",
+   "value": 0.05
+  },
+  {
+   "name": "T: XXII Vortex",
+   "bonus_type": "Health",
+   "value": 0.1
+  },
+  {
+   "name": "T: XXIII Stellar",
+   "bonus_type": "Coins",
+   "value": 0.1
+  },
+  {
+   "name": "T: XXIV Cosmic",
+   "bonus_type": "Damage",
+   "value": 0.1
+  },
+  {
+   "name": "Manta Ray",
+   "bonus_type": "Attack Speed",
+   "value": 0.01
+  },
+  {
+   "name": "Pearl Shell",
+   "bonus_type": "Free Attack Upgrade",
+   "value": 0.02
+  }
+ ],
+ "module_slots": [
+  "cannon",
+  "armor",
+  "generator",
+  "core"
+ ],
+ "module_rarities": [
+  "Common",
+  "Rare",
+  "Rare +",
+  "Epic",
+  "Epic +",
+  "Legendary",
+  "Legendary +",
+  "Mythic",
+  "Mythic +",
+  "Ancestral",
+  "Ancestral 1*",
+  "Ancestral 2*",
+  "Ancestral 3*",
+  "Ancestral 4*",
+  "Ancestral 5*"
+ ],
+ "module_info": {
+  "0": {
+   "name": null,
+   "slot": "cannon",
+   "unique": true
+  },
+  "1": {
+   "name": "Energy Cannon",
+   "slot": "cannon",
+   "unique": false
+  },
+  "2": {
+   "name": "Matter Cannon",
+   "slot": "cannon",
+   "unique": false
+  },
+  "3": {
+   "name": "Bounce Blitzer",
+   "slot": "cannon",
+   "unique": false
+  },
+  "4": {
+   "name": "Swiftstrike Blitzer",
+   "slot": "cannon",
+   "unique": false
+  },
+  "5": {
+   "name": "Rapidreach Blitzer",
+   "slot": "cannon",
+   "unique": false
+  },
+  "6": {
+   "name": "Omniboost Blitzer",
+   "slot": "cannon",
+   "unique": false
+  },
+  "7": {
+   "name": "Havoc Bringer",
+   "slot": "cannon",
+   "unique": true
+  },
+  "8": {
+   "name": "Death Penalty",
+   "slot": "cannon",
+   "unique": true
+  },
+  "9": {
+   "name": "Being Annihilator",
+   "slot": "cannon",
+   "unique": true
+  },
+  "10": {
+   "name": "Astral Deliverance",
+   "slot": "cannon",
+   "unique": true
+  },
+  "11": {
+   "name": "Energy Barrier",
+   "slot": "armor",
+   "unique": false
+  },
+  "12": {
+   "name": "Matter Barrier",
+   "slot": "armor",
+   "unique": false
+  },
+  "13": {
+   "name": "Nano Intercept",
+   "slot": "armor",
+   "unique": false
+  },
+  "14": {
+   "name": "Photon Counter",
+   "slot": "armor",
+   "unique": false
+  },
+  "15": {
+   "name": "Solar Reflector",
+   "slot": "armor",
+   "unique": false
+  },
+  "16": {
+   "name": "Diamond Nanowall",
+   "slot": "armor",
+   "unique": false
+  },
+  "17": {
+   "name": "Wormhole Redirector",
+   "slot": "armor",
+   "unique": true
+  },
+  "18": {
+   "name": "Negative Mass Projector",
+   "slot": "armor",
+   "unique": true
+  },
+  "19": {
+   "name": "Space Displacer",
+   "slot": "armor",
+   "unique": true
+  },
+  "20": {
+   "name": "Anti-Cube Portal",
+   "slot": "armor",
+   "unique": true
+  },
+  "21": {
+   "name": "Matter Converter",
+   "slot": "generator",
+   "unique": false
+  },
+  "22": {
+   "name": "Energy Converter",
+   "slot": "generator",
+   "unique": false
+  },
+  "23": {
+   "name": "Stellar Lift",
+   "slot": "generator",
+   "unique": false
+  },
+  "24": {
+   "name": "Orbital Sail",
+   "slot": "generator",
+   "unique": false
+  },
+  "25": {
+   "name": "Solar Dyson Sphere",
+   "slot": "generator",
+   "unique": false
+  },
+  "26": {
+   "name": "Antimatter Reactor",
+   "slot": "generator",
+   "unique": false
+  },
+  "27": {
+   "name": "Black Hole Digestor",
+   "slot": "generator",
+   "unique": true
+  },
+  "28": {
+   "name": "Pulsar Harvester",
+   "slot": "generator",
+   "unique": true
+  },
+  "29": {
+   "name": "Galaxy Compressor",
+   "slot": "generator",
+   "unique": true
+  },
+  "30": {
+   "name": "Singularity Harness",
+   "slot": "generator",
+   "unique": true
+  },
+  "31": {
+   "name": "Energy Chip",
+   "slot": "core",
+   "unique": false
+  },
+  "32": {
+   "name": "Matter Chip",
+   "slot": "core",
+   "unique": false
+  },
+  "33": {
+   "name": "Chronosync",
+   "slot": "core",
+   "unique": false
+  },
+  "34": {
+   "name": "Eon Mind",
+   "slot": "core",
+   "unique": false
+  },
+  "35": {
+   "name": "Galactic Librarian",
+   "slot": "core",
+   "unique": false
+  },
+  "36": {
+   "name": "Matrix Sim",
+   "slot": "core",
+   "unique": false
+  },
+  "37": {
+   "name": "Multiverse Nexus",
+   "slot": "core",
+   "unique": true
+  },
+  "38": {
+   "name": "Dimension Core",
+   "slot": "core",
+   "unique": true
+  },
+  "39": {
+   "name": "Harmony Conductor",
+   "slot": "core",
+   "unique": true
+  },
+  "40": {
+   "name": "Om Chip",
+   "slot": "core",
+   "unique": true
+  },
+  "41": {
+   "name": "Shrink Ray",
+   "slot": "cannon",
+   "unique": true
+  },
+  "42": {
+   "name": "Sharp Fortitude",
+   "slot": "armor",
+   "unique": true
+  },
+  "43": {
+   "name": "Project Funding",
+   "slot": "generator",
+   "unique": true
+  },
+  "44": {
+   "name": "Magnetic Hook",
+   "slot": "core",
+   "unique": true
+  },
+  "45": {
+   "name": "Amplifying Strike",
+   "slot": "cannon",
+   "unique": true
+  },
+  "46": {
+   "name": "Orbital Augment",
+   "slot": "armor",
+   "unique": true
+  },
+  "47": {
+   "name": "Restorative Bonus",
+   "slot": "generator",
+   "unique": true
+  },
+  "48": {
+   "name": "Primordial Collapse",
+   "slot": "core",
+   "unique": true
+  },
+  "50": {
+   "name": "Sentry Protocol",
+   "slot": "armor",
+   "unique": true
+  },
+  "51": {
+   "name": "Gilded Sniper",
+   "slot": "cannon",
+   "unique": true
+  },
+  "52": {
+   "name": "Tactical Barrage",
+   "slot": "core",
+   "unique": true
+  },
+  "53": {
+   "name": "Infinity Threshold",
+   "slot": "generator",
+   "unique": true
+  }
+ },
+ "module_effects": {
+  "1": {
+   "name": "Attack Speed",
+   "rarity": "Common",
+   "value": 0.3
+  },
+  "2": {
+   "name": "Attack Speed",
+   "rarity": "Rare",
+   "value": 0.5
+  },
+  "3": {
+   "name": "Attack Speed",
+   "rarity": "Epic",
+   "value": 0.7
+  },
+  "4": {
+   "name": "Attack Speed",
+   "rarity": "Legendary",
+   "value": 1
+  },
+  "5": {
+   "name": "Attack Speed",
+   "rarity": "Mythic",
+   "value": 3
+  },
+  "6": {
+   "name": "Attack Speed",
+   "rarity": "Ancestral",
+   "value": 5
+  },
+  "7": {
+   "name": "Critical Chance",
+   "rarity": "Common",
+   "value": 2
+  },
+  "8": {
+   "name": "Critical Chance",
+   "rarity": "Rare",
+   "value": 3
+  },
+  "9": {
+   "name": "Critical Chance",
+   "rarity": "Epic",
+   "value": 4
+  },
+  "10": {
+   "name": "Critical Chance",
+   "rarity": "Legendary",
+   "value": 6
+  },
+  "11": {
+   "name": "Critical Chance",
+   "rarity": "Mythic",
+   "value": 8
+  },
+  "12": {
+   "name": "Critical Chance",
+   "rarity": "Ancestral",
+   "value": 10
+  },
+  "13": {
+   "name": "Critical Factor",
+   "rarity": "Common",
+   "value": 2
+  },
+  "14": {
+   "name": "Critical Factor",
+   "rarity": "Rare",
+   "value": 4
+  },
+  "15": {
+   "name": "Critical Factor",
+   "rarity": "Epic",
+   "value": 6
+  },
+  "16": {
+   "name": "Critical Factor",
+   "rarity": "Legendary",
+   "value": 8
+  },
+  "17": {
+   "name": "Critical Factor",
+   "rarity": "Mythic",
+   "value": 12
+  },
+  "18": {
+   "name": "Critical Factor",
+   "rarity": "Ancestral",
+   "value": 15
+  },
+  "19": {
+   "name": "Attack Range",
+   "rarity": "Common",
+   "value": 0.2
+  },
+  "20": {
+   "name": "Attack Range",
+   "rarity": "Rare",
+   "value": 0.4
+  },
+  "21": {
+   "name": "Attack Range",
+   "rarity": "Epic",
+   "value": 0.8
+  },
+  "22": {
+   "name": "Attack Range",
+   "rarity": "Legendary",
+   "value": 1.2
+  },
+  "23": {
+   "name": "Attack Range",
+   "rarity": "Mythic",
+   "value": 2
+  },
+  "24": {
+   "name": "Attack Range",
+   "rarity": "Ancestral",
+   "value": 3
+  },
+  "25": {
+   "name": "Damage / Meter",
+   "rarity": "Common",
+   "value": 0.005
+  },
+  "26": {
+   "name": "Damage / Meter",
+   "rarity": "Rare",
+   "value": 0.01
+  },
+  "27": {
+   "name": "Damage / Meter",
+   "rarity": "Epic",
+   "value": 0.025
+  },
+  "28": {
+   "name": "Damage / Meter",
+   "rarity": "Legendary",
+   "value": 0.04
+  },
+  "29": {
+   "name": "Damage / Meter",
+   "rarity": "Mythic",
+   "value": 0.075
+  },
+  "30": {
+   "name": "Damage / Meter",
+   "rarity": "Ancestral",
+   "value": 0.15
+  },
+  "31": {
+   "name": "MultiShot Chance",
+   "rarity": "Rare",
+   "value": 3
+  },
+  "32": {
+   "name": "MultiShot Chance",
+   "rarity": "Epic",
+   "value": 5
+  },
+  "33": {
+   "name": "MultiShot Chance",
+   "rarity": "Legendary",
+   "value": 7
+  },
+  "34": {
+   "name": "MultiShot Chance",
+   "rarity": "Mythic",
+   "value": 10
+  },
+  "35": {
+   "name": "MultiShot Chance",
+   "rarity": "Ancestral",
+   "value": 13
+  },
+  "36": {
+   "name": "Multishot Targets",
+   "rarity": "Epic",
+   "value": 1
+  },
+  "37": {
+   "name": "Multishot Targets",
+   "rarity": "Legendary",
+   "value": 2
+  },
+  "38": {
+   "name": "Multishot Targets",
+   "rarity": "Mythic",
+   "value": 3
+  },
+  "39": {
+   "name": "Multishot Targets",
+   "rarity": "Ancestral",
+   "value": 4
+  },
+  "40": {
+   "name": "Rapid Fire Chance",
+   "rarity": "Rare",
+   "value": 2
+  },
+  "41": {
+   "name": "Rapid Fire Chance",
+   "rarity": "Epic",
+   "value": 4
+  },
+  "42": {
+   "name": "Rapid Fire Chance",
+   "rarity": "Legendary",
+   "value": 6
+  },
+  "43": {
+   "name": "Rapid Fire Chance",
+   "rarity": "Mythic",
+   "value": 9
+  },
+  "44": {
+   "name": "Rapid Fire Chance",
+   "rarity": "Ancestral",
+   "value": 12
+  },
+  "45": {
+   "name": "Rapid Fire Duration",
+   "rarity": "Rare",
+   "value": 0.4
+  },
+  "46": {
+   "name": "Rapid Fire Duration",
+   "rarity": "Epic",
+   "value": 0.8
+  },
+  "47": {
+   "name": "Rapid Fire Duration",
+   "rarity": "Legendary",
+   "value": 1.4
+  },
+  "48": {
+   "name": "Rapid Fire Duration",
+   "rarity": "Mythic",
+   "value": 2.5
+  },
+  "49": {
+   "name": "Rapid Fire Duration",
+   "rarity": "Ancestral",
+   "value": 3.5
+  },
+  "50": {
+   "name": "Bounce Shot Chance",
+   "rarity": "Rare",
+   "value": 2
+  },
+  "51": {
+   "name": "Bounce Shot Chance",
+   "rarity": "Epic",
+   "value": 3
+  },
+  "52": {
+   "name": "Bounce Shot Chance",
+   "rarity": "Legendary",
+   "value": 5
+  },
+  "53": {
+   "name": "Bounce Shot Chance",
+   "rarity": "Mythic",
+   "value": 9
+  },
+  "54": {
+   "name": "Bounce Shot Chance",
+   "rarity": "Ancestral",
+   "value": 12
+  },
+  "55": {
+   "name": "Bounce Shot Targets",
+   "rarity": "Epic",
+   "value": 1
+  },
+  "56": {
+   "name": "Bounce Shot Targets",
+   "rarity": "Legendary",
+   "value": 2
+  },
+  "57": {
+   "name": "Bounce Shot Targets",
+   "rarity": "Mythic",
+   "value": 3
+  },
+  "58": {
+   "name": "Bounce Shot Targets",
+   "rarity": "Ancestral",
+   "value": 4
+  },
+  "59": {
+   "name": "Bounce Shot Range",
+   "rarity": "Rare",
+   "value": 0.05
+  },
+  "60": {
+   "name": "Bounce Shot Range",
+   "rarity": "Epic",
+   "value": 0.08
+  },
+  "61": {
+   "name": "Bounce Shot Range",
+   "rarity": "Legendary",
+   "value": 0.12
+  },
+  "62": {
+   "name": "Bounce Shot Range",
+   "rarity": "Mythic",
+   "value": 0.18
+  },
+  "63": {
+   "name": "Bounce Shot Range",
+   "rarity": "Ancestral",
+   "value": 0.2
+  },
+  "64": {
+   "name": "Super Crit Chance",
+   "rarity": "Epic",
+   "value": 3
+  },
+  "65": {
+   "name": "Super Crit Chance",
+   "rarity": "Legendary",
+   "value": 5
+  },
+  "66": {
+   "name": "Super Crit Chance",
+   "rarity": "Mythic",
+   "value": 7
+  },
+  "67": {
+   "name": "Super Crit Chance",
+   "rarity": "Ancestral",
+   "value": 10
+  },
+  "68": {
+   "name": "Super Crit Multi",
+   "rarity": "Epic",
+   "value": 2
+  },
+  "69": {
+   "name": "Super Crit Multi",
+   "rarity": "Legendary",
+   "value": 3
+  },
+  "70": {
+   "name": "Super Crit Multi",
+   "rarity": "Mythic",
+   "value": 5
+  },
+  "71": {
+   "name": "Super Crit Multi",
+   "rarity": "Ancestral",
+   "value": 7
+  },
+  "72": {
+   "name": "Rend Armor Chance",
+   "rarity": "Legendary",
+   "value": 2
+  },
+  "73": {
+   "name": "Rend Armor Chance",
+   "rarity": "Mythic",
+   "value": 5
+  },
+  "74": {
+   "name": "Rend Armor Chance",
+   "rarity": "Ancestral",
+   "value": 8
+  },
+  "75": {
+   "name": "Rend Armor Multi",
+   "rarity": "Legendary",
+   "value": 0.02
+  },
+  "76": {
+   "name": "Rend Armor Multi",
+   "rarity": "Mythic",
+   "value": 0.05
+  },
+  "77": {
+   "name": "Rend Armor Multi",
+   "rarity": "Ancestral",
+   "value": 0.08
+  },
+  "78": {
+   "name": "Max Rend Armor Multi",
+   "rarity": "Legendary",
+   "value": 2
+  },
+  "79": {
+   "name": "Max Rend Armor Multi",
+   "rarity": "Mythic",
+   "value": 3
+  },
+  "80": {
+   "name": "Max Rend Armor Multi",
+   "rarity": "Ancestral",
+   "value": 5
+  },
+  "81": {
+   "name": "Health Regen",
+   "rarity": "Common",
+   "value": 0.2
+  },
+  "82": {
+   "name": "Health Regen",
+   "rarity": "Rare",
+   "value": 0.4
+  },
+  "83": {
+   "name": "Health Regen",
+   "rarity": "Epic",
+   "value": 0.6
+  },
+  "84": {
+   "name": "Health Regen",
+   "rarity": "Legendary",
+   "value": 1
+  },
+  "85": {
+   "name": "Health Regen",
+   "rarity": "Mythic",
+   "value": 2
+  },
+  "86": {
+   "name": "Health Regen",
+   "rarity": "Ancestral",
+   "value": 4
+  },
+  "87": {
+   "name": "Defense %",
+   "rarity": "Common",
+   "value": 1
+  },
+  "88": {
+   "name": "Defense %",
+   "rarity": "Rare",
+   "value": 2
+  },
+  "89": {
+   "name": "Defense %",
+   "rarity": "Epic",
+   "value": 3
+  },
+  "90": {
+   "name": "Defense %",
+   "rarity": "Legendary",
+   "value": 5
+  },
+  "91": {
+   "name": "Defense %",
+   "rarity": "Mythic",
+   "value": 6
+  },
+  "92": {
+   "name": "Defense %",
+   "rarity": "Ancestral",
+   "value": 8
+  },
+  "93": {
+   "name": "Defense Absolute",
+   "rarity": "Common",
+   "value": 0.15
+  },
+  "94": {
+   "name": "Defense Absolute",
+   "rarity": "Rare",
+   "value": 0.25
+  },
+  "95": {
+   "name": "Defense Absolute",
+   "rarity": "Epic",
+   "value": 0.4
+  },
+  "96": {
+   "name": "Defense Absolute",
+   "rarity": "Legendary",
+   "value": 1
+  },
+  "97": {
+   "name": "Defense Absolute",
+   "rarity": "Mythic",
+   "value": 5
+  },
+  "98": {
+   "name": "Defense Absolute",
+   "rarity": "Ancestral",
+   "value": 10
+  },
+  "99": {
+   "name": "Thorns Damage",
+   "rarity": "Epic",
+   "value": 2
+  },
+  "100": {
+   "name": "Thorns Damage",
+   "rarity": "Legendary",
+   "value": 4
+  },
+  "101": {
+   "name": "Thorns Damage",
+   "rarity": "Mythic",
+   "value": 7
+  },
+  "102": {
+   "name": "Thorns Damage",
+   "rarity": "Ancestral",
+   "value": 10
+  },
+  "103": {
+   "name": "Lifesteal",
+   "rarity": "Epic",
+   "value": 0.3
+  },
+  "104": {
+   "name": "Lifesteal",
+   "rarity": "Legendary",
+   "value": 0.5
+  },
+  "105": {
+   "name": "Lifesteal",
+   "rarity": "Mythic",
+   "value": 1.5
+  },
+  "106": {
+   "name": "Lifesteal",
+   "rarity": "Ancestral",
+   "value": 2
+  },
+  "107": {
+   "name": "Knockback Chance",
+   "rarity": "Epic",
+   "value": 2
+  },
+  "108": {
+   "name": "Knockback Chance",
+   "rarity": "Legendary",
+   "value": 4
+  },
+  "109": {
+   "name": "Knockback Chance",
+   "rarity": "Mythic",
+   "value": 6
+  },
+  "110": {
+   "name": "Knockback Chance",
+   "rarity": "Ancestral",
+   "value": 9
+  },
+  "111": {
+   "name": "Knockback Force",
+   "rarity": "Epic",
+   "value": 0.1
+  },
+  "112": {
+   "name": "Knockback Force",
+   "rarity": "Legendary",
+   "value": 0.4
+  },
+  "113": {
+   "name": "Knockback Force",
+   "rarity": "Mythic",
+   "value": 0.9
+  },
+  "114": {
+   "name": "Knockback Force",
+   "rarity": "Ancestral",
+   "value": 1.5
+  },
+  "115": {
+   "name": "Orb Speed",
+   "rarity": "Epic",
+   "value": 0.1
+  },
+  "116": {
+   "name": "Orb Speed",
+   "rarity": "Legendary",
+   "value": 0.15
+  },
+  "117": {
+   "name": "Orb Speed",
+   "rarity": "Mythic",
+   "value": 0.2
+  },
+  "118": {
+   "name": "Orb Speed",
+   "rarity": "Ancestral",
+   "value": 0.3
+  },
+  "119": {
+   "name": "Orbs",
+   "rarity": "Mythic",
+   "value": 1
+  },
+  "120": {
+   "name": "Orbs",
+   "rarity": "Ancestral",
+   "value": 2
+  },
+  "121": {
+   "name": "Shockwave Size",
+   "rarity": "Epic",
+   "value": 0.1
+  },
+  "122": {
+   "name": "Shockwave Size",
+   "rarity": "Legendary",
+   "value": 0.3
+  },
+  "123": {
+   "name": "Shockwave Size",
+   "rarity": "Mythic",
+   "value": 0.7
+  },
+  "124": {
+   "name": "Shockwave Size",
+   "rarity": "Ancestral",
+   "value": 1
+  },
+  "125": {
+   "name": "Shockwave Frequency",
+   "rarity": "Epic",
+   "value": 1
+  },
+  "126": {
+   "name": "Shockwave Frequency",
+   "rarity": "Legendary",
+   "value": 2
+  },
+  "127": {
+   "name": "Shockwave Frequency",
+   "rarity": "Mythic",
+   "value": 3
+  },
+  "128": {
+   "name": "Shockwave Frequency",
+   "rarity": "Ancestral",
+   "value": 4
+  },
+  "129": {
+   "name": "Land Mine Chance",
+   "rarity": "Rare",
+   "value": 1.5
+  },
+  "130": {
+   "name": "Land Mine Chance",
+   "rarity": "Epic",
+   "value": 3
+  },
+  "131": {
+   "name": "Land Mine Chance",
+   "rarity": "Legendary",
+   "value": 6
+  },
+  "132": {
+   "name": "Land Mine Chance",
+   "rarity": "Mythic",
+   "value": 9
+  },
+  "133": {
+   "name": "Land Mine Chance",
+   "rarity": "Ancestral",
+   "value": 12
+  },
+  "134": {
+   "name": "Land Mine Damage",
+   "rarity": "Rare",
+   "value": 30
+  },
+  "135": {
+   "name": "Land Mine Damage",
+   "rarity": "Epic",
+   "value": 50
+  },
+  "136": {
+   "name": "Land Mine Damage",
+   "rarity": "Legendary",
+   "value": 150
+  },
+  "137": {
+   "name": "Land Mine Damage",
+   "rarity": "Mythic",
+   "value": 500
+  },
+  "138": {
+   "name": "Land Mine Damage",
+   "rarity": "Ancestral",
+   "value": 800
+  },
+  "139": {
+   "name": "Land Mine Radius",
+   "rarity": "Rare",
+   "value": 0.1
+  },
+  "140": {
+   "name": "Land Mine Radius",
+   "rarity": "Epic",
+   "value": 0.15
+  },
+  "141": {
+   "name": "Land Mine Radius",
+   "rarity": "Legendary",
+   "value": 0.3
+  },
+  "142": {
+   "name": "Land Mine Radius",
+   "rarity": "Mythic",
+   "value": 0.75
+  },
+  "143": {
+   "name": "Land Mine Radius",
+   "rarity": "Ancestral",
+   "value": 1
+  },
+  "144": {
+   "name": "Death Defy",
+   "rarity": "Legendary",
+   "value": 1.5
+  },
+  "145": {
+   "name": "Death Defy",
+   "rarity": "Mythic",
+   "value": 3.5
+  },
+  "146": {
+   "name": "Death Defy",
+   "rarity": "Ancestral",
+   "value": 5
+  },
+  "147": {
+   "name": "Wall Health",
+   "rarity": "Epic",
+   "value": 20
+  },
+  "148": {
+   "name": "Wall Health",
+   "rarity": "Legendary",
+   "value": 40
+  },
+  "149": {
+   "name": "Wall Health",
+   "rarity": "Mythic",
+   "value": 90
+  },
+  "150": {
+   "name": "Wall Health",
+   "rarity": "Ancestral",
+   "value": 120
+  },
+  "151": {
+   "name": "Wall Rebuild",
+   "rarity": "Epic",
+   "value": 20
+  },
+  "152": {
+   "name": "Wall Rebuild",
+   "rarity": "Legendary",
+   "value": 40
+  },
+  "153": {
+   "name": "Wall Rebuild",
+   "rarity": "Mythic",
+   "value": 80
+  },
+  "154": {
+   "name": "Wall Rebuild",
+   "rarity": "Ancestral",
+   "value": 100
+  },
+  "155": {
+   "name": "Cash Bonus",
+   "rarity": "Common",
+   "value": 0.1
+  },
+  "156": {
+   "name": "Cash Bonus",
+   "rarity": "Rare",
+   "value": 0.2
+  },
+  "157": {
+   "name": "Cash Bonus",
+   "rarity": "Epic",
+   "value": 0.3
+  },
+  "158": {
+   "name": "Cash Bonus",
+   "rarity": "Legendary",
+   "value": 0.5
+  },
+  "159": {
+   "name": "Cash Bonus",
+   "rarity": "Mythic",
+   "value": 1.2
+  },
+  "160": {
+   "name": "Cash Bonus",
+   "rarity": "Ancestral",
+   "value": 2.5
+  },
+  "161": {
+   "name": "Cash / Wave",
+   "rarity": "Common",
+   "value": 30
+  },
+  "162": {
+   "name": "Cash / Wave",
+   "rarity": "Rare",
+   "value": 50
+  },
+  "163": {
+   "name": "Cash / Wave",
+   "rarity": "Epic",
+   "value": 100
+  },
+  "164": {
+   "name": "Cash / Wave",
+   "rarity": "Legendary",
+   "value": 200
+  },
+  "165": {
+   "name": "Cash / Wave",
+   "rarity": "Mythic",
+   "value": 500
+  },
+  "166": {
+   "name": "Cash / Wave",
+   "rarity": "Ancestral",
+   "value": 1000
+  },
+  "167": {
+   "name": "Coins / Kill Bonus",
+   "rarity": "Common",
+   "value": 0.1
+  },
+  "168": {
+   "name": "Coins / Kill Bonus",
+   "rarity": "Rare",
+   "value": 0.2
+  },
+  "169": {
+   "name": "Coins / Kill Bonus",
+   "rarity": "Epic",
+   "value": 0.3
+  },
+  "170": {
+   "name": "Coins / Kill Bonus",
+   "rarity": "Legendary",
+   "value": 0.4
+  },
+  "171": {
+   "name": "Coins / Kill Bonus",
+   "rarity": "Mythic",
+   "value": 0.5
+  },
+  "172": {
+   "name": "Coins / Kill Bonus",
+   "rarity": "Ancestral",
+   "value": 0.6
+  },
+  "173": {
+   "name": "Coins / Wave",
+   "rarity": "Common",
+   "value": 20
+  },
+  "174": {
+   "name": "Coins / Wave",
+   "rarity": "Rare",
+   "value": 35
+  },
+  "175": {
+   "name": "Coins / Wave",
+   "rarity": "Epic",
+   "value": 60
+  },
+  "176": {
+   "name": "Coins / Wave",
+   "rarity": "Legendary",
+   "value": 120
+  },
+  "177": {
+   "name": "Coins / Wave",
+   "rarity": "Mythic",
+   "value": 200
+  },
+  "178": {
+   "name": "Coins / Wave",
+   "rarity": "Ancestral",
+   "value": 350
+  },
+  "179": {
+   "name": "Free Attack Upgrade",
+   "rarity": "Common",
+   "value": 2
+  },
+  "180": {
+   "name": "Free Attack Upgrade",
+   "rarity": "Rare",
+   "value": 4
+  },
+  "181": {
+   "name": "Free Attack Upgrade",
+   "rarity": "Epic",
+   "value": 6
+  },
+  "182": {
+   "name": "Free Attack Upgrade",
+   "rarity": "Legendary",
+   "value": 8
+  },
+  "183": {
+   "name": "Free Attack Upgrade",
+   "rarity": "Mythic",
+   "value": 10
+  },
+  "184": {
+   "name": "Free Attack Upgrade",
+   "rarity": "Ancestral",
+   "value": 12
+  },
+  "185": {
+   "name": "Free Defense Upgrade",
+   "rarity": "Common",
+   "value": 2
+  },
+  "186": {
+   "name": "Free Defense Upgrade",
+   "rarity": "Rare",
+   "value": 4
+  },
+  "187": {
+   "name": "Free Defense Upgrade",
+   "rarity": "Epic",
+   "value": 6
+  },
+  "188": {
+   "name": "Free Defense Upgrade",
+   "rarity": "Legendary",
+   "value": 8
+  },
+  "189": {
+   "name": "Free Defense Upgrade",
+   "rarity": "Mythic",
+   "value": 10
+  },
+  "190": {
+   "name": "Free Defense Upgrade",
+   "rarity": "Ancestral",
+   "value": 12
+  },
+  "191": {
+   "name": "Free Utility Upgrade",
+   "rarity": "Common",
+   "value": 2
+  },
+  "192": {
+   "name": "Free Utility Upgrade",
+   "rarity": "Rare",
+   "value": 4
+  },
+  "193": {
+   "name": "Free Utility Upgrade",
+   "rarity": "Epic",
+   "value": 6
+  },
+  "194": {
+   "name": "Free Utility Upgrade",
+   "rarity": "Legendary",
+   "value": 8
+  },
+  "195": {
+   "name": "Free Utility Upgrade",
+   "rarity": "Mythic",
+   "value": 10
+  },
+  "196": {
+   "name": "Free Utility Upgrade",
+   "rarity": "Ancestral",
+   "value": 12
+  },
+  "197": {
+   "name": "Interest / Wave",
+   "rarity": "Epic",
+   "value": 2
+  },
+  "198": {
+   "name": "Interest / Wave",
+   "rarity": "Legendary",
+   "value": 4
+  },
+  "199": {
+   "name": "Interest / Wave",
+   "rarity": "Mythic",
+   "value": 6
+  },
+  "200": {
+   "name": "Interest / Wave",
+   "rarity": "Ancestral",
+   "value": 8
+  },
+  "201": {
+   "name": "Recovery Amount",
+   "rarity": "Epic",
+   "value": 0.03
+  },
+  "202": {
+   "name": "Recovery Amount",
+   "rarity": "Legendary",
+   "value": 0.05
+  },
+  "203": {
+   "name": "Recovery Amount",
+   "rarity": "Mythic",
+   "value": 0.07
+  },
+  "204": {
+   "name": "Recovery Amount",
+   "rarity": "Ancestral",
+   "value": 0.1
+  },
+  "205": {
+   "name": "Package Chance",
+   "rarity": "Epic",
+   "value": 0.05
+  },
+  "206": {
+   "name": "Package Chance",
+   "rarity": "Legendary",
+   "value": 0.08
+  },
+  "207": {
+   "name": "Package Chance",
+   "rarity": "Mythic",
+   "value": 0.11
+  },
+  "208": {
+   "name": "Package Chance",
+   "rarity": "Ancestral",
+   "value": 0.15
+  },
+  "209": {
+   "name": "Enemy Attack Level Skip",
+   "rarity": "Epic",
+   "value": 0.02
+  },
+  "210": {
+   "name": "Enemy Attack Level Skip",
+   "rarity": "Legendary",
+   "value": 0.04
+  },
+  "211": {
+   "name": "Enemy Attack Level Skip",
+   "rarity": "Mythic",
+   "value": 0.06
+  },
+  "212": {
+   "name": "Enemy Attack Level Skip",
+   "rarity": "Ancestral",
+   "value": 0.08
+  },
+  "213": {
+   "name": "Enemy Health Level Skip",
+   "rarity": "Epic",
+   "value": 0.02
+  },
+  "214": {
+   "name": "Enemy Health Level Skip",
+   "rarity": "Legendary",
+   "value": 0.04
+  },
+  "215": {
+   "name": "Enemy Health Level Skip",
+   "rarity": "Mythic",
+   "value": 0.06
+  },
+  "216": {
+   "name": "Enemy Health Level Skip",
+   "rarity": "Ancestral",
+   "value": 0.08
+  },
+  "217": {
+   "name": "Chain Lightning - Damage",
+   "rarity": "Common",
+   "value": 8
+  },
+  "218": {
+   "name": "Chain Lightning - Damage",
+   "rarity": "Rare",
+   "value": 15
+  },
+  "219": {
+   "name": "Chain Lightning - Damage",
+   "rarity": "Epic",
+   "value": 25
+  },
+  "220": {
+   "name": "Chain Lightning - Damage",
+   "rarity": "Legendary",
+   "value": 50
+  },
+  "221": {
+   "name": "Chain Lightning - Damage",
+   "rarity": "Mythic",
+   "value": 100
+  },
+  "222": {
+   "name": "Chain Lightning - Damage",
+   "rarity": "Ancestral",
+   "value": 250
+  },
+  "223": {
+   "name": "Chain Lightning - Quantity",
+   "rarity": "Epic",
+   "value": 1
+  },
+  "224": {
+   "name": "Chain Lightning - Quantity",
+   "rarity": "Legendary",
+   "value": 2
+  },
+  "225": {
+   "name": "Chain Lightning - Quantity",
+   "rarity": "Mythic",
+   "value": 3
+  },
+  "226": {
+   "name": "Chain Lightning - Quantity",
+   "rarity": "Ancestral",
+   "value": 4
+  },
+  "227": {
+   "name": "Chain Lightning - Chance",
+   "rarity": "Common",
+   "value": 0.02
+  },
+  "228": {
+   "name": "Chain Lightning - Chance",
+   "rarity": "Rare",
+   "value": 0.04
+  },
+  "229": {
+   "name": "Chain Lightning - Chance",
+   "rarity": "Epic",
+   "value": 0.06
+  },
+  "230": {
+   "name": "Chain Lightning - Chance",
+   "rarity": "Legendary",
+   "value": 0.09
+  },
+  "231": {
+   "name": "Chain Lightning - Chance",
+   "rarity": "Mythic",
+   "value": 0.12
+  },
+  "232": {
+   "name": "Chain Lightning - Chance",
+   "rarity": "Ancestral",
+   "value": 0.15
+  },
+  "233": {
+   "name": "Smart Missiles - Damage",
+   "rarity": "Common",
+   "value": 8
+  },
+  "234": {
+   "name": "Smart Missiles - Damage",
+   "rarity": "Rare",
+   "value": 15
+  },
+  "235": {
+   "name": "Smart Missiles - Damage",
+   "rarity": "Epic",
+   "value": 25
+  },
+  "236": {
+   "name": "Smart Missiles - Damage",
+   "rarity": "Legendary",
+   "value": 50
+  },
+  "237": {
+   "name": "Smart Missiles - Damage",
+   "rarity": "Mythic",
+   "value": 100
+  },
+  "238": {
+   "name": "Smart Missiles - Damage",
+   "rarity": "Ancestral",
+   "value": 250
+  },
+  "239": {
+   "name": "Smart Missiles - Quantity",
+   "rarity": "Epic",
+   "value": 1
+  },
+  "240": {
+   "name": "Smart Missiles - Quantity",
+   "rarity": "Legendary",
+   "value": 2
+  },
+  "241": {
+   "name": "Smart Missiles - Quantity",
+   "rarity": "Mythic",
+   "value": 4
+  },
+  "242": {
+   "name": "Smart Missiles - Quantity",
+   "rarity": "Ancestral",
+   "value": 5
+  },
+  "243": {
+   "name": "Smart Missiles - Cooldown",
+   "rarity": "Legendary",
+   "value": 2
+  },
+  "244": {
+   "name": "Smart Missiles - Cooldown",
+   "rarity": "Mythic",
+   "value": 4
+  },
+  "245": {
+   "name": "Smart Missiles - Cooldown",
+   "rarity": "Ancestral",
+   "value": 6
+  },
+  "246": {
+   "name": "Death Wave - Damage",
+   "rarity": "Common",
+   "value": 8
+  },
+  "247": {
+   "name": "Death Wave - Damage",
+   "rarity": "Rare",
+   "value": 15
+  },
+  "248": {
+   "name": "Death Wave - Damage",
+   "rarity": "Epic",
+   "value": 25
+  },
+  "249": {
+   "name": "Death Wave - Damage",
+   "rarity": "Legendary",
+   "value": 50
+  },
+  "250": {
+   "name": "Death Wave - Damage",
+   "rarity": "Mythic",
+   "value": 100
+  },
+  "251": {
+   "name": "Death Wave - Damage",
+   "rarity": "Ancestral",
+   "value": 250
+  },
+  "252": {
+   "name": "Death Wave - Quantity",
+   "rarity": "Legendary",
+   "value": 1
+  },
+  "253": {
+   "name": "Death Wave - Quantity",
+   "rarity": "Mythic",
+   "value": 2
+  },
+  "254": {
+   "name": "Death Wave - Quantity",
+   "rarity": "Ancestral",
+   "value": 3
+  },
+  "255": {
+   "name": "Death Wave - Cooldown",
+   "rarity": "Legendary",
+   "value": 6
+  },
+  "256": {
+   "name": "Death Wave - Cooldown",
+   "rarity": "Mythic",
+   "value": 10
+  },
+  "257": {
+   "name": "Death Wave - Cooldown",
+   "rarity": "Ancestral",
+   "value": 13
+  },
+  "258": {
+   "name": "Chrono Field - Duration",
+   "rarity": "Legendary",
+   "value": 4
+  },
+  "259": {
+   "name": "Chrono Field - Duration",
+   "rarity": "Mythic",
+   "value": 7
+  },
+  "260": {
+   "name": "Chrono Field - Duration",
+   "rarity": "Ancestral",
+   "value": 10
+  },
+  "261": {
+   "name": "Chrono Field - Speed Reduction",
+   "rarity": "Epic",
+   "value": 0.03
+  },
+  "262": {
+   "name": "Chrono Field - Speed Reduction",
+   "rarity": "Legendary",
+   "value": 0.08
+  },
+  "263": {
+   "name": "Chrono Field - Speed Reduction",
+   "rarity": "Mythic",
+   "value": 0.11
+  },
+  "264": {
+   "name": "Chrono Field - Speed Reduction",
+   "rarity": "Ancestral",
+   "value": 0.15
+  },
+  "265": {
+   "name": "Chrono Field - Cooldown",
+   "rarity": "Legendary",
+   "value": 4
+  },
+  "266": {
+   "name": "Chrono Field - Cooldown",
+   "rarity": "Mythic",
+   "value": 7
+  },
+  "267": {
+   "name": "Chrono Field - Cooldown",
+   "rarity": "Ancestral",
+   "value": 10
+  },
+  "268": {
+   "name": "Inner Land Mines - Damage",
+   "rarity": "Common",
+   "value": 8
+  },
+  "269": {
+   "name": "Inner Land Mines - Damage",
+   "rarity": "Rare",
+   "value": 15
+  },
+  "270": {
+   "name": "Inner Land Mines - Damage",
+   "rarity": "Epic",
+   "value": 25
+  },
+  "271": {
+   "name": "Inner Land Mines - Damage",
+   "rarity": "Legendary",
+   "value": 50
+  },
+  "272": {
+   "name": "Inner Land Mines - Damage",
+   "rarity": "Mythic",
+   "value": 100
+  },
+  "273": {
+   "name": "Inner Land Mines - Damage",
+   "rarity": "Ancestral",
+   "value": 250
+  },
+  "274": {
+   "name": "Inner Land Mines - Quantity",
+   "rarity": "Legendary",
+   "value": 1
+  },
+  "275": {
+   "name": "Inner Land Mines - Quantity",
+   "rarity": "Mythic",
+   "value": 2
+  },
+  "276": {
+   "name": "Inner Land Mines - Quantity",
+   "rarity": "Ancestral",
+   "value": 3
+  },
+  "277": {
+   "name": "Inner Land Mines - Cooldown",
+   "rarity": "Epic",
+   "value": 5
+  },
+  "278": {
+   "name": "Inner Land Mines - Cooldown",
+   "rarity": "Legendary",
+   "value": 8
+  },
+  "279": {
+   "name": "Inner Land Mines - Cooldown",
+   "rarity": "Mythic",
+   "value": 10
+  },
+  "280": {
+   "name": "Inner Land Mines - Cooldown",
+   "rarity": "Ancestral",
+   "value": 13
+  },
+  "281": {
+   "name": "Golden Tower - Bonus",
+   "rarity": "Epic",
+   "value": 1
+  },
+  "282": {
+   "name": "Golden Tower - Bonus",
+   "rarity": "Legendary",
+   "value": 2
+  },
+  "283": {
+   "name": "Golden Tower - Bonus",
+   "rarity": "Mythic",
+   "value": 3
+  },
+  "284": {
+   "name": "Golden Tower - Bonus",
+   "rarity": "Ancestral",
+   "value": 4
+  },
+  "285": {
+   "name": "Golden Tower - Duration",
+   "rarity": "Legendary",
+   "value": 2
+  },
+  "286": {
+   "name": "Golden Tower - Duration",
+   "rarity": "Mythic",
+   "value": 4
+  },
+  "287": {
+   "name": "Golden Tower - Duration",
+   "rarity": "Ancestral",
+   "value": 7
+  },
+  "288": {
+   "name": "Golden Tower - Cooldown",
+   "rarity": "Legendary",
+   "value": 5
+  },
+  "289": {
+   "name": "Golden Tower - Cooldown",
+   "rarity": "Mythic",
+   "value": 8
+  },
+  "290": {
+   "name": "Golden Tower - Cooldown",
+   "rarity": "Ancestral",
+   "value": 12
+  },
+  "291": {
+   "name": "Poison Swamp - Damage",
+   "rarity": "Common",
+   "value": 8
+  },
+  "292": {
+   "name": "Poison Swamp - Damage",
+   "rarity": "Rare",
+   "value": 15
+  },
+  "293": {
+   "name": "Poison Swamp - Damage",
+   "rarity": "Epic",
+   "value": 25
+  },
+  "294": {
+   "name": "Poison Swamp - Damage",
+   "rarity": "Legendary",
+   "value": 50
+  },
+  "295": {
+   "name": "Poison Swamp - Damage",
+   "rarity": "Mythic",
+   "value": 100
+  },
+  "296": {
+   "name": "Poison Swamp - Damage",
+   "rarity": "Ancestral",
+   "value": 250
+  },
+  "297": {
+   "name": "Poison Swamp - Duration",
+   "rarity": "Legendary",
+   "value": 2
+  },
+  "298": {
+   "name": "Poison Swamp - Duration",
+   "rarity": "Mythic",
+   "value": 5
+  },
+  "299": {
+   "name": "Poison Swamp - Duration",
+   "rarity": "Ancestral",
+   "value": 10
+  },
+  "300": {
+   "name": "Poison Swamp - Cooldown",
+   "rarity": "Rare",
+   "value": 2
+  },
+  "301": {
+   "name": "Poison Swamp - Cooldown",
+   "rarity": "Epic",
+   "value": 4
+  },
+  "302": {
+   "name": "Poison Swamp - Cooldown",
+   "rarity": "Legendary",
+   "value": 6
+  },
+  "303": {
+   "name": "Poison Swamp - Cooldown",
+   "rarity": "Mythic",
+   "value": 8
+  },
+  "304": {
+   "name": "Poison Swamp - Cooldown",
+   "rarity": "Ancestral",
+   "value": 10
+  },
+  "305": {
+   "name": "Black Hole - Size",
+   "rarity": "Common",
+   "value": 0.2
+  },
+  "306": {
+   "name": "Black Hole - Size",
+   "rarity": "Rare",
+   "value": 0.4
+  },
+  "307": {
+   "name": "Black Hole - Size",
+   "rarity": "Epic",
+   "value": 0.6
+  },
+  "308": {
+   "name": "Black Hole - Size",
+   "rarity": "Legendary",
+   "value": 0.8
+  },
+  "309": {
+   "name": "Black Hole - Size",
+   "rarity": "Mythic",
+   "value": 1
+  },
+  "310": {
+   "name": "Black Hole - Size",
+   "rarity": "Ancestral",
+   "value": 1.2
+  },
+  "311": {
+   "name": "Black Hole - Duration",
+   "rarity": "Legendary",
+   "value": 2
+  },
+  "312": {
+   "name": "Black Hole - Duration",
+   "rarity": "Mythic",
+   "value": 3
+  },
+  "313": {
+   "name": "Black Hole - Duration",
+   "rarity": "Ancestral",
+   "value": 4
+  },
+  "314": {
+   "name": "Black Hole - Cooldown",
+   "rarity": "Legendary",
+   "value": 2
+  },
+  "315": {
+   "name": "Black Hole - Cooldown",
+   "rarity": "Mythic",
+   "value": 3
+  },
+  "316": {
+   "name": "Black Hole - Cooldown",
+   "rarity": "Ancestral",
+   "value": 4
+  },
+  "317": {
+   "name": "Spotlight - Bonus",
+   "rarity": "Common",
+   "value": 1.2
+  },
+  "318": {
+   "name": "Spotlight - Bonus",
+   "rarity": "Rare",
+   "value": 2.5
+  },
+  "319": {
+   "name": "Spotlight - Bonus",
+   "rarity": "Epic",
+   "value": 3.5
+  },
+  "320": {
+   "name": "Spotlight - Bonus",
+   "rarity": "Legendary",
+   "value": 10
+  },
+  "321": {
+   "name": "Spotlight - Bonus",
+   "rarity": "Mythic",
+   "value": 15
+  },
+  "322": {
+   "name": "Spotlight - Bonus",
+   "rarity": "Ancestral",
+   "value": 20
+  },
+  "323": {
+   "name": "Spotlight - Angle",
+   "rarity": "Epic",
+   "value": 3
+  },
+  "324": {
+   "name": "Spotlight - Angle",
+   "rarity": "Legendary",
+   "value": 6
+  },
+  "325": {
+   "name": "Spotlight - Angle",
+   "rarity": "Mythic",
+   "value": 11
+  },
+  "326": {
+   "name": "Spotlight - Angle",
+   "rarity": "Ancestral",
+   "value": 15
+  },
+  "327": {
+   "name": null,
+   "rarity": "Ancestral",
+   "value": 1
+  },
+  "328": {
+   "name": "Max Recovery",
+   "rarity": "Epic",
+   "value": 0.4
+  },
+  "329": {
+   "name": "Max Recovery",
+   "rarity": "Legendary",
+   "value": 0.7
+  },
+  "330": {
+   "name": "Max Recovery",
+   "rarity": "Mythic",
+   "value": 1
+  },
+  "331": {
+   "name": "Max Recovery",
+   "rarity": "Ancestral",
+   "value": 1.5
+  }
+ },
+ "vault": {
+  "1000": {
+   "name": "Auto Restart Run",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "1010": {
+   "name": "Ad Gem Stack",
+   "tree": "HARMONY",
+   "max_level": 4
+  },
+  "1020": {
+   "name": "Damage Cap Slider",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "1030": {
+   "name": "Global Presets",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "1200": {
+   "name": "Additional Card Slot",
+   "tree": "HARMONY",
+   "max_level": 6
+  },
+  "1210": {
+   "name": "Charge Berserker",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "1220": {
+   "name": "Demon Mode Automation",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "1230": {
+   "name": "Smart Demon Mode Automation",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "1240": {
+   "name": "Nuke Automation",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "1250": {
+   "name": "Smart Nuke Automation",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "1260": {
+   "name": "Death Ray Toggle",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "1270": {
+   "name": "Spawn Accelerator Toggle",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "1280": {
+   "name": "Life Saving Ordering",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "1290": {
+   "name": "Energy Shield Restriction",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "1400": {
+   "name": "Missile Barrage Automation",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "1410": {
+   "name": "Smart Missile Barrage Automation",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "1420": {
+   "name": "Black Hole Size Slider",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "1430": {
+   "name": "Swamp Range Slider",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "1600": {
+   "name": "Auto Shatter Rare Modules",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "1610": {
+   "name": "Daily Mission Shard Type",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "1620": {
+   "name": "Free Mission Reroll",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "1630": {
+   "name": "Module Reroll Discount",
+   "tree": "HARMONY",
+   "max_level": 8
+  },
+  "1640": {
+   "name": "Module Presets",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "1800": {
+   "name": "Bot Respec Discount",
+   "tree": "HARMONY",
+   "max_level": 3
+  },
+  "1805": {
+   "name": "Bot Presets",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "1810": {
+   "name": "Bot Range",
+   "tree": "HARMONY",
+   "max_level": 4
+  },
+  "1820": {
+   "name": "Bot Cooldown Sliders",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "2000": {
+   "name": "Workshop Respec Discount",
+   "tree": "HARMONY",
+   "max_level": 3
+  },
+  "2005": {
+   "name": "Workshop Presets",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "2010": {
+   "name": "Enhancements Discount",
+   "tree": "HARMONY",
+   "max_level": 9
+  },
+  "2020": {
+   "name": "Workshop Orb Adjuster",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "2200": {
+   "name": "Guardian Respec Discount",
+   "tree": "HARMONY",
+   "max_level": 3
+  },
+  "2205": {
+   "name": "Guardian Presets",
+   "tree": "HARMONY",
+   "max_level": 1
+  },
+  "1": {
+   "name": "Damage",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "10": {
+   "name": "Attack Speed",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "20": {
+   "name": "Critical Chance",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "30": {
+   "name": "Crit Factor",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "40": {
+   "name": "Damage / Meter",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "50": {
+   "name": "Multishot Chance",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "60": {
+   "name": "Rapid Fire Chance",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "70": {
+   "name": "Bounce Shot Chance",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "80": {
+   "name": "Super Crit Chance",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "90": {
+   "name": "Super Crit Mult",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "100": {
+   "name": "Rend Armor Chance",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "110": {
+   "name": "Rend Armor Mult",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "200": {
+   "name": "Health",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "210": {
+   "name": "Health Regen",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "220": {
+   "name": "Defense %",
+   "tree": "POWER",
+   "max_level": 3
+  },
+  "230": {
+   "name": "Defense Absolute",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "240": {
+   "name": "Thorn Damage",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "250": {
+   "name": "Knockback Chance",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "260": {
+   "name": "Knockback Force",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "270": {
+   "name": "Orb Speed",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "280": {
+   "name": "Orbs",
+   "tree": "POWER",
+   "max_level": 2
+  },
+  "290": {
+   "name": "Shockwave Size",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "300": {
+   "name": "Shockwave Frequency",
+   "tree": "POWER",
+   "max_level": 2
+  },
+  "310": {
+   "name": "Death Defy",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "320": {
+   "name": "Wall Health",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "330": {
+   "name": "Wall Rebuild",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "400": {
+   "name": "Cash Bonus",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "410": {
+   "name": "Cash / Wave",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "420": {
+   "name": "Coins / Kill",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "430": {
+   "name": "Coins / Wave",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "440": {
+   "name": "Free Attack Upgrade",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "450": {
+   "name": "Free Defense Upgrade",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "460": {
+   "name": "Free Utility Upgrade",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "470": {
+   "name": "Interest / Wave",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "480": {
+   "name": "Recovery Amount",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "490": {
+   "name": "Max Recovery",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "500": {
+   "name": "Enemy Attack Skip",
+   "tree": "POWER",
+   "max_level": 3
+  },
+  "510": {
+   "name": "Enemy Health Skip",
+   "tree": "POWER",
+   "max_level": 3
+  },
+  "600": {
+   "name": "Ultimate Damage",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "610": {
+   "name": "Chain Lightning Damage",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "620": {
+   "name": "Smart Missile Damage",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "630": {
+   "name": "Death Wave Damage",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "640": {
+   "name": "Inner Land Mine Damage",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "650": {
+   "name": "Golden Tower Bonus",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "660": {
+   "name": "Swamp Damage",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "670": {
+   "name": "Spotlight Bonus",
+   "tree": "POWER",
+   "max_level": 5
+  },
+  "680": {
+   "name": "Black Hole Size",
+   "tree": "POWER",
+   "max_level": 5
+  }
+ },
+ "themes_bonus_per_item": {
+  "TowerUnlocked": 0.004,
+  "BackgroundUnlocked": 0.008,
+  "TrackAvailable": 0.006,
+  "GuardianSkinUnlocked": 0.006,
+  "ProfileBannerUnlocked": 0.006
+ },
+ "problems": [
+  "labs of DVT_Laboratory not in the export: ['Card Mastery', 'Commander Enemy Health', 'Commander Radius', 'Overcharge Enemy Damage', 'Overcharge Enemy Health', 'Overcharge Exponent Reducer', 'Saboteur Attack Speed', 'Saboteur Enemy Health']"
+ ]
+}

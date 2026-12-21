@@ -116,3 +116,21 @@
 Для приложения это значит: состояние игрока удобно описывать той же схемой, что и `_IDS`
 (лаба → уровень, WS → уровень, UW/бот/чип → стат → уровень, карта → уровень+мастерство, vault → уровень, реликвии/темы
 → владение, модули → редкость/уровень/сабстаты, рекорды по тирам).
+
+## `game_export/export_catalog.json` — позиции JSON-экспорта игры
+
+Официальный экспорт игры `tool_export.json` (в игре: 5 раз тапнуть по Player ID →
+Settings → Toggles → External Tools Export → Manual Export) хранит прокачку массивами
+по номерам. Этот файл сопоставляет номера с именами приложения:
+`labs[i]` ↔ `ResearchLevel[i]`, `workshop.<attack|defense|utility>[i]` ↔ `UpgradeWorkshop*Level[i]`,
+`workshop_plus` ↔ `Enhancement*Level`, `uws[slot]` ↔ `UltimateWeaponLevel[3*slot+k]`,
+`cards[i]` ↔ `CardLevel[i]`, `bots` ↔ `<Bot>Presets[].Levels` (порядок в сохранении
+`[secondary, range, cooldown, primary]`), `guardians[slot]` ↔ `GuardianChipLevel[3*slot+k]`,
+`relics[i]` ↔ `RelicsUnlocked[i]` (тип бонуса и значение), `module_info` ↔ `InfoIndex`,
+`module_effects` ↔ `Effects[]` модуля, `vault` ↔ `Vault.UpgradesLevel` (VaultID).
+
+Источник номеров — [TheTowerSDK](https://github.com/TmRxJD/TheTowerSDK) (MIT, © 2026 TmRxJD,
+см. `LICENSE-TheTowerSDK.txt`): дамп игровых таблиц и каталоги импорта. Скрипт
+`tools/extract_export_catalog.py <checkout TheTowerSDK>` только читает данные SDK (код SDK не
+запускается) и сводит имена к именам приложения. Парсер — `backend/app/parsers/tool_export.py`.
+Зашифрованное сохранение `playerInfo.dat` (заголовок `TDS1`) не читается.
