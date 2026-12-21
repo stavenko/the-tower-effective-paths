@@ -71,9 +71,16 @@ function render() {
   $("#side").innerHTML =
     `<a class="item ${state.tab === "profile" ? "on" : ""}" data-tab="profile">Профиль</a>` +
     d.tabs.map((t) => `<div class="group">${esc(t.title)}</div>` + pathsOfTab(t.id).map((p) =>
-      `<a class="item ${p.id === state.path && t.id === state.tab ? "on" : ""}" data-tab="${t.id}" data-path="${p.id}">${esc(p.title)}</a>`).join("")).join("");
+      `<a class="item ${p.id === state.path && t.id === state.tab ? "on" : ""}" data-tab="${t.id}" data-path="${p.id}">${esc(p.title)}</a>`).join("")).join("") +
+    `<div class="group">Калькуляторы</div>` + CALCS.map(([id, title]) =>
+      `<a class="item ${state.tab === "calc" && state.path === id ? "on" : ""}" data-tab="calc" data-path="${id}">${title}</a>`).join("");
   $("#menu").hidden = false;
   if (state.tab === "profile") { $("#title").textContent = "Профиль"; $("#paths").innerHTML = profileButtons(); renderProfile(); return; }
+  if (state.tab === "calc") {
+    if (!CALCS.find(([id]) => id === state.path)) state.path = CALCS[0][0];
+    $("#title").textContent = `Калькуляторы · ${CALCS.find(([id]) => id === state.path)[1]}`;
+    $("#paths").innerHTML = ""; renderCalc(); return;
+  }
   const ps = pathsOfTab(state.tab);
   if (!ps.find((p) => p.id === state.path)) state.path = ps[0]?.id ?? null;
   const tab = d.tabs.find((t) => t.id === state.tab);
@@ -188,6 +195,142 @@ function renderProfile() {
     <tbody>${body}</tbody></table>`
     : `<p class="empty">Здесь пока ничего не прокачано.</p>`}</div>`;
 }
+
+// ------------------------------------------------------------ calculators
+const CALCS = [["uws", "Ульты (камни)"], ["bots", "Боты (медали)"], ["bot_cd", "КД ботов"]];
+const CALC_UNIT = { uws: ["stones", "Камней"], bots: ["medals", "Медалей"] };
+state.targets = { uws: {}, bots: {}, bot_cd: {} };
+state.showLocked = false;
+
+const rowKey = (r) => `${r.group}|${r.name}`;
+function lvAt(r, level) { return r.levels.find((x) => x.level === level); }
+function costTo(r, target) {
+  let c = 0;
+  for (const x of r.levels) if (x.level > r.level && x.level <= target) c += x.cost;
+  return c;
+}
+function fmtVal(v) { return typeof v === "number" ? fmtNum(v) : esc(v ?? "—"); }
+
+function renderCalc() {
+  const c = state.data.calc;
+  const v = $("#view");
+  if (!c) { v.innerHTML = `<p class="empty">Загрузи файл заново, чтобы посчитать калькуляторы.</p>`; return; }
+  if (c.error) { v.innerHTML = `<p class="status error">Ошибка: ${esc(c.error)}</p>`; return; }
+  if (state.path === "bot_cd") return renderBotCd(c);
+  const kind = state.path, [cur, unitTitle] = CALC_UNIT[kind];
+  const have = (c.currency || {})[cur];
+  const rows = c[kind].filter((r) => state.showLocked || r.unlocked);
+  const tg = state.targets[kind];
+  let body = "", grp = null;
+  for (const r of rows) {
+    if (r.group !== grp) { grp = r.group; body += `<tr class="grp"><td class="l" colspan="6">${esc(grp)}${r.unlocked ? "" : " · не открыто"}</td></tr>`; }
+    const k = rowKey(r), t = tg[k] ?? r.level;
+    const now = lvAt(r, r.level), to = lvAt(r, t);
+    body += `<tr class="${r.level >= r.max_level ? "na" : ""}"><td class="l">${esc(r.name)}</td><td>${r.level}</td>
+      <td><input class="tgt" type="number" data-k="${esc(k)}" min="${r.level}" max="${r.max_level}" value="${t}"> / ${r.max_level}</td>
+      <td>${fmtVal(now?.value)}</td><td data-v="${esc(k)}">${t > r.level ? fmtVal(to?.value) : "—"}</td>
+      <td data-c="${esc(k)}">${t > r.level ? fmtNum(costTo(r, t)) : "—"}</td></tr>`;
+  }
+  v.innerHTML = `
+    <div class="summary">
+      <div>${unitTitle} есть<b>${have != null ? fmtNum(have) : "—"}</b></div>
+      <div>Нужно на цели<b id="c-need">0</b></div>
+      <div>Останется<b id="c-left">—</b></div>
+    </div>
+    <p class="desc">Выбери целевой уровень у статов: калькулятор сложит цену всех уровней до цели.
+      <button type="button" class="mini" data-calc="max">Всё до макс.</button>
+      <button type="button" class="mini" data-calc="reset">Сбросить</button>
+      <label><input type="checkbox" id="showlocked" ${state.showLocked ? "checked" : ""}> показывать неоткрытые</label></p>
+    <div class="tablewrap"><table><thead><tr><th class="l">Стат</th><th>Ур.</th><th>Цель</th><th>Сейчас</th><th>На цели</th><th>${unitTitle}</th></tr></thead>
+    <tbody>${body}</tbody></table></div>`;
+  calcTotals();
+}
+
+function calcTotals() {
+  const kind = state.path, c = state.data.calc, [cur] = CALC_UNIT[kind];
+  let need = 0;
+  for (const r of c[kind]) {
+    if (!state.showLocked && !r.unlocked) continue;
+    const t = state.targets[kind][rowKey(r)];
+    if (t > r.level) need += costTo(r, t);
+  }
+  const have = (c.currency || {})[cur];
+  $("#c-need").textContent = fmtNum(need);
+  const left = $("#c-left");
+  left.textContent = have != null ? fmtNum(have - need) : "—";
+  left.className = have != null && have - need < 0 ? "neg" : "";
+}
+
+function onTargetInput(el) {
+  const kind = state.path, r = state.data.calc[kind].find((x) => rowKey(x) === el.dataset.k);
+  if (!r) return;
+  let t = Math.round(+el.value);
+  if (!Number.isFinite(t)) return;
+  t = Math.min(Math.max(t, r.level), r.max_level);
+  state.targets[kind][el.dataset.k] = t;
+  const sel = (a) => [...document.querySelectorAll(`[${a}]`)].find((n) => n.getAttribute(a) === el.dataset.k);
+  sel("data-v").innerHTML = t > r.level ? fmtVal(lvAt(r, t)?.value) : "—";
+  sel("data-c").textContent = t > r.level ? fmtNum(costTo(r, t)) : "—";
+  calcTotals();
+}
+
+function botCdRows(b, target) {
+  // every medal level from the current one up, with the lab levels it then needs
+  const m = b.medal, labMax = b.lab_levels.length - 1, out = [];
+  for (const x of m.levels) {
+    if (x.level < m.level) continue;
+    const need = Math.max(b.lab_level, Math.ceil(x.value - target - 1e-9));
+    if (need > labMax) continue;
+    let coins = 0, secs = 0;
+    for (const l of b.lab_levels) if (l.level > b.lab_level && l.level <= need) { coins += l.cost; secs += l.seconds; }
+    out.push({ medal_level: x.level, medals: costTo(m, x.level), lab_level: need, coins, secs, cd: x.value - need });
+  }
+  return out;
+}
+
+function renderBotCd(c) {
+  const bots = c.bot_cd.filter((b) => state.showLocked || b.unlocked);
+  const medals = (c.currency || {}).medals;
+  const cards = bots.map((b) => {
+    const m = b.medal, labMax = b.lab_levels.length - 1;
+    const cdNow = (lvAt(m, m.level)?.value ?? 0) - b.lab_level;
+    const cdMin = m.levels[m.levels.length - 1].value - labMax;
+    const target = Math.max(cdMin, Math.min(cdNow, state.targets.bot_cd[b.bot] ?? cdNow - 10));
+    const rows = botCdRows(b, target);
+    const best = rows.length ? Math.min(...rows.map((r) => r.medals)) : null;
+    return `<h3>${esc(b.bot)}${b.unlocked ? "" : " · не открыт"}</h3>
+      <p class="desc">Сейчас КД <b>${cdNow} с</b>: медали ур. ${m.level} (${lvAt(m, m.level)?.value ?? "—"} с) − лаба «${esc(b.lab)}» ур. ${b.lab_level}/${labMax}.
+        Минимум ${cdMin} с. Цель:
+        <input class="cdt" type="number" data-bot="${esc(b.bot)}" min="${cdMin}" max="${cdNow}" value="${target}"> с</p>
+      <div class="tablewrap">${rows.length ? `<table><thead><tr><th class="l">Медали ур.</th><th>Медалей</th><th>Лаба ур.</th><th>Монет на лабы</th><th>Время лаб</th><th>КД</th></tr></thead><tbody>
+      ${rows.map((r) => `<tr class="${r.medals === best ? "" : ""}"><td class="l">${r.medal_level}${r.medal_level === m.level ? " (сейчас)" : ""}</td>
+        <td class="${medals != null && r.medals > medals ? "neg" : ""}">${r.medals ? fmtNum(r.medals) : "—"}</td><td>${r.lab_level}${r.lab_level === b.lab_level ? " (сейчас)" : ""}</td>
+        <td>${r.coins ? fmtNum(r.coins) : "—"}</td><td>${r.secs ? fmtDur(r.secs) : "—"}</td><td>${r.cd} с</td></tr>`).join("")}
+      </tbody></table>` : `<p class="empty">Цель уже достигнута.</p>`}</div>`;
+  }).join("");
+  $("#view").innerHTML = `
+    <div class="summary"><div>Медалей есть<b>${medals != null ? fmtNum(medals) : "—"}</b></div></div>
+    <p class="desc">КД бота = значение медального апгрейда Cooldown − 1 с за каждый уровень лабы. Задай цель — в таблице все способы её достичь:
+      чем больше медалей, тем меньше лаб (монеты и время с твоей скидкой и ускорением).
+      <label><input type="checkbox" id="showlocked" ${state.showLocked ? "checked" : ""}> показывать неоткрытых</label></p>
+    ${cards || `<p class="empty">Нет открытых ботов.</p>`}`;
+}
+
+document.addEventListener("input", (e) => {
+  if (e.target.classList.contains("tgt")) onTargetInput(e.target);
+});
+document.addEventListener("change", (e) => {
+  if (e.target.classList.contains("cdt")) { state.targets.bot_cd[e.target.dataset.bot] = +e.target.value; renderCalc(); }
+  if (e.target.id === "showlocked") { state.showLocked = e.target.checked; renderCalc(); }
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-calc]");
+  if (!b) return;
+  const kind = state.path;
+  state.targets[kind] = {};
+  if (b.dataset.calc === "max") for (const r of state.data.calc[kind]) if (state.showLocked || r.unlocked) state.targets[kind][rowKey(r)] = r.max_level;
+  renderCalc();
+});
 
 const EXTRA_CHECKS = ["regen_include_wall", "hp_include_wall"];
 

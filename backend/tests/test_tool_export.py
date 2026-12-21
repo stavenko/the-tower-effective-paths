@@ -104,3 +104,11 @@ def test_cph_falls_back_to_current_round():
     d.pop("BattleHistory", None)
     d["RealTimeThisRound"], d["CoinsEarnedThisRound"] = 3600.0, 2e12
     assert _parse(d).settings.coin_per_hour == 2e12
+
+
+def test_calculators_present():
+    r = compute_all(_parse(_export()))
+    c = r["calc"]
+    assert "error" not in c and c["uws"] and c["bots"] and len(c["bot_cd"]) == 5
+    gb = next(b for b in c["bot_cd"] if b["bot"] == "Golden Bot")
+    assert gb["lab_levels"][-1]["level"] == 25 and gb["medal"]["levels"][0]["value"] == 120

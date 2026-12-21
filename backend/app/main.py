@@ -12,7 +12,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel
 
-from .compute import compute_all
+from .compute import RESULT_VERSION, compute_all
 from .parsers import ParseError, parse_player_file
 from .player import PlayerState, Settings
 from .store import D1Store, FileStore
@@ -59,7 +59,12 @@ async def get_player(pid: str, request: Request):
     got = await get_store(request).load(pid) if pid.isalnum() else None
     if not got:
         raise HTTPException(404, "not found")
-    return {"id": pid, **got[1]}
+    player_d, result = got[0], got[1]
+    if result.get("version") != RESULT_VERSION:      # stored before a calc change
+        player = PlayerState.from_dict(player_d)
+        result = compute_all(player)
+        await get_store(request).save(pid, player.to_dict(), result)
+    return {"id": pid, **result}
 
 
 class SettingsIn(BaseModel):

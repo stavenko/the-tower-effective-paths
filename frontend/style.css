@@ -58,3 +58,7 @@ tr.na td { color:var(--muted); }
 .settings label.check { flex-direction:row; align-items:center; gap:8px; font-size:13px; }
 tr.grp td { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.05em; padding-top:14px; }
 .hl { color:var(--good); font-weight:600; }
+.tgt, .cdt { width:64px; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:3px 6px; text-align:right; font:inherit; }
+.mini { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:3px 10px; margin-left:8px; cursor:pointer; font:inherit; font-size:13px; }
+.neg { color:#ff6b6b !important; }
+#view h3 { margin:22px 0 6px; font-size:16px; }

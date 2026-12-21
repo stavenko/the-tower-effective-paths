@@ -229,7 +229,10 @@ def _player(d: dict) -> dict:
         arr = _list(d, field)
         disso[k] = [float(_at(arr, t, 0) or 0) for t in range(1, 25)]
     return {"tier": tier, "farming_tier": farming, "wave": tier_pbs.get(str(farming), 0),
-            "tier_pbs": tier_pbs, "dissonant_pbs": disso}
+            "tier_pbs": tier_pbs, "dissonant_pbs": disso,
+            "currency": {k: _int(d.get(f)) for k, f in
+                         (("stones", "Stones"), ("medals", "Medals"), ("bits", "Bits"), ("gems", "Gems"))
+                         if isinstance(d.get(f), (int, float))}}
 
 
 def _coins_per_hour(d: dict, farming_tier: int) -> float | None:
