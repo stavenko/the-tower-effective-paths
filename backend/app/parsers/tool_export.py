@@ -240,9 +240,13 @@ def _coins_per_hour(d: dict, farming_tier: int) -> float | None:
             and isinstance(b.get("CoinsEarned"), (int, float))]
     pick = [b for b in runs if _int(b.get("Tier")) == farming_tier] or runs
     secs = sum(b["RealTime"] for b in pick)
-    if not pick or secs <= 0:
-        return None
-    return sum(b["CoinsEarned"] for b in pick) / secs * 3600
+    if pick and secs > 0:
+        return sum(b["CoinsEarned"] for b in pick) / secs * 3600
+    # no usable history: the run in progress, if it has lasted 10 minutes
+    rt, ce = d.get("RealTimeThisRound"), d.get("CoinsEarnedThisRound")
+    if isinstance(rt, (int, float)) and isinstance(ce, (int, float)) and rt >= 600 and ce > 0:
+        return ce / rt * 3600
+    return None
 
 
 def _lab_speedup(d: dict) -> float | None:

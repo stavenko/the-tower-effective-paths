@@ -97,3 +97,10 @@ def test_export_computes_all_paths():
 def test_private_save_refused():
     with pytest.raises(ParseError, match="tool_export"):
         parse_player_file("playerInfo.dat", b"TDS1\x01" + b"\x00" * 64)
+
+
+def test_cph_falls_back_to_current_round():
+    d = _export()
+    d.pop("BattleHistory", None)
+    d["RealTimeThisRound"], d["CoinsEarnedThisRound"] = 3600.0, 2e12
+    assert _parse(d).settings.coin_per_hour == 2e12

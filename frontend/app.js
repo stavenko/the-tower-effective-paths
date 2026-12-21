@@ -97,6 +97,7 @@ function renderView() {
       <div>Шагов<b>${p.steps.length}</b></div>
       <div>Прирост ${esc(p.objective_label)}<b class="gain">${last ? "+" + fmtPct(last.value_vs_start_pct) : "—"}</b></div>
       <div>Всего потребует<b>${totalCost}</b></div>
+      ${p.unit === "days" ? `<div>Монет в час<b>${fmtNum(state.data.settings.coin_per_hour)}</b></div>` : ""}
     </div>
     <div class="subtabs">
       <a data-view="path" class="${state.view === "path" ? "on" : ""}">Что качать дальше</a>
