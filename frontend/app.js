@@ -209,11 +209,11 @@ function costTo(r, target) {
   for (const x of r.levels) if (x.level > r.level && x.level <= target) c += x.cost;
   return c;
 }
-// "level / price of the next level" for every level from the current one up
+// "level · stat value / price of the next level" for every level from the current one up
 function levelOptions(r, t) {
   return r.levels.filter((x) => x.level >= r.level).map((x) => {
     const nxt = lvAt(r, x.level + 1);
-    return `<option value="${x.level}" ${x.level === t ? "selected" : ""}>${x.level} / ${nxt ? fmtNum(nxt.cost) : "макс."}</option>`;
+    return `<option value="${x.level}" ${x.level === t ? "selected" : ""}>${x.level} · ${fmtVal(x.value)} / ${nxt ? fmtNum(nxt.cost) : "макс."}</option>`;
   }).join("");
 }
 function fmtVal(v) { return typeof v === "number" ? fmtNum(v) : esc(v ?? "—"); }
@@ -291,6 +291,7 @@ function botCdRows(b, target) {
     let coins = 0, secs = 0;
     for (const l of b.lab_levels) if (l.level > b.lab_level && l.level <= need) { coins += l.cost; secs += l.seconds; }
     out.push({ medal_level: x.level, medals: costTo(m, x.level), lab_level: need, coins, secs, cd: x.value - need });
+    if (need === b.lab_level) break;   // target reached by medals alone: more medals only overshoot
   }
   return out;
 }
