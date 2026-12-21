@@ -10,7 +10,7 @@ from .player_schema import normalize
 from .profile import build_profile
 
 
-RESULT_VERSION = 2   # bump when stored results must be recomputed on load
+RESULT_VERSION = 3   # bump when stored results must be recomputed on load
 
 
 def compute_all(player: PlayerState) -> dict:
