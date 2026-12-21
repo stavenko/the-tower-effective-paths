@@ -83,4 +83,10 @@ def build_calculators(p: PlayerState) -> dict:
         "uws": _table(src("uws/uw_upgrades.json")["groups"], _uw_state(p)),
         "bots": _table(src("bots/bot_upgrades.json")["groups"], p.bots),
         "bot_cd": bot_cooldowns(p),
+        # price of the N-th unlock (index = N), it depends on how many are open, not which
+        "unlock": {
+            "uws": {"base": [r["cost"] for r in src("uws/uw_unlock_costs.json")["uw"]],
+                    "plus": [r["cost"] for r in src("uws/uw_unlock_costs.json")["uw_plus"]]},
+            "bots": {"base": [r["cost"] for r in src("bots/bot_unlock_costs.json")["rows"]]},
+        },
     }

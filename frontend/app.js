@@ -202,6 +202,21 @@ const CALCS = [["uws", "Ульты (камни)"], ["bots", "Боты (меда�
 const CALC_UNIT = { uws: ["stones", "Камней"], bots: ["medals", "Медалей"] };
 state.targets = { uws: {}, bots: {}, bot_cd: {} };
 state.showLocked = false;
+state.unlock = { uws: new Set(), bots: new Set() };
+
+// unlocking: the N-th one costs table[N]; base UWs and UW+ count separately
+function unlockCost(kind) {
+  const c = state.data.calc, tbl = (c.unlock || {})[kind] || {}, rows = c[kind];
+  let total = 0;
+  for (const [tier, plus] of [["base", false], ["plus", true]]) {
+    const costs = tbl[tier];
+    if (!costs) continue;
+    const gs = [...new Set(rows.map((r) => r.group))].filter((g) => g.endsWith(" +") === plus);
+    let n = gs.filter((g) => rows.find((r) => r.group === g).unlocked).length;
+    for (const g of gs) if (state.unlock[kind].has(g) && !rows.find((r) => r.group === g).unlocked) total += costs[++n] ?? 0;
+  }
+  return total;
+}
 
 const rowKey = (r) => `${r.group}|${r.name}`;
 function lvAt(r, level) { return r.levels.find((x) => x.level === level); }
@@ -233,11 +248,20 @@ function renderCalc() {
   if (state.path === "bot_cd") return renderBotCd(c);
   const kind = state.path, [cur, unitTitle] = CALC_UNIT[kind];
   const have = (c.currency || {})[cur];
-  const rows = c[kind].filter((r) => state.showLocked || r.unlocked);
+  const rows = c[kind];
   const tg = state.targets[kind];
+  const open = state.unlock[kind];
+  const groups = [...new Set(rows.map((r) => r.group))];
+  const isUnl = (g) => rows.find((r) => r.group === g)?.unlocked;
+  const st = (g) => isUnl(g) ? `<span class="hl">открыт</span>`
+    : `<label class="unl"><input type="checkbox" class="unl-cb" data-g="${esc(g)}" ${open.has(g) ? "checked" : ""}> открыть</label>`;
+  const bases = groups.filter((g) => !g.endsWith(" +"));
+  const overview = `<div class="tablewrap compact"><table><thead><tr><th class="l">${kind === "uws" ? "UW" : "Бот"}</th><th class="l">Статус</th>${kind === "uws" ? `<th class="l">UW+</th>` : ""}</tr></thead><tbody>
+    ${bases.map((g) => `<tr><td class="l">${esc(g)}</td><td class="l">${st(g)}</td>${kind === "uws" ? `<td class="l">${groups.includes(g + " +") ? st(g + " +") : "—"}</td>` : ""}</tr>`).join("")}
+    </tbody><tfoot><tr><td class="l">Открытие</td><td class="l" id="c-unl" colspan="${kind === "uws" ? 2 : 1}">0</td></tr></tfoot></table></div>`;
   let body = "", grp = null;
   for (const r of rows) {
-    if (r.group !== grp) { grp = r.group; body += `<tr class="grp"><td class="l" colspan="7">${esc(grp)}${r.unlocked ? "" : " · не открыто"}</td></tr>`; }
+    if (r.group !== grp) { grp = r.group; body += `<tr class="grp"><td class="l" colspan="7">${esc(grp)}${r.unlocked ? "" : open.has(grp) ? " · открываю" : " · закрыт"}</td></tr>`; }
     const k = rowKey(r), t = tg[k] ?? r.level;
     const to = lvAt(r, t);
     body += `<tr class="${r.level >= r.max_level ? "na" : ""}"><td class="l">${esc(r.name)}</td>
@@ -249,13 +273,14 @@ function renderCalc() {
   v.innerHTML = `
     <div class="summary">
       <div>${unitTitle} есть<b>${have != null ? fmtFull(have) : "—"}</b></div>
-      <div>Нужно на цели<b id="c-need">0</b></div>
+      <div>Нужно (открытие + уровни)<b id="c-need">0</b></div>
       <div>Останется<b id="c-left">—</b></div>
     </div>
     <p class="desc">Выбери целевой уровень: калькулятор сложит цену всех уровней до цели.
       <button type="button" class="mini" data-calc="max">Всё до макс.</button>
       <button type="button" class="mini" data-calc="reset">Сбросить</button>
-      <label><input type="checkbox" id="showlocked" ${state.showLocked ? "checked" : ""}> показывать неоткрытые</label></p>
+      </p>
+    ${overview}
     <div class="tablewrap compact"><table><thead>
       <tr><th class="l" rowspan="2">Стат</th><th class="sep c" colspan="3">Сейчас</th><th class="sep c" colspan="3">Цель</th></tr>
       <tr><th class="sep">Ур.</th><th>Значение</th><th>${unitTitle}</th><th class="sep">Ур.</th><th>Значение</th><th>${unitTitle}</th></tr></thead>
@@ -268,15 +293,17 @@ function calcTotals() {
   const kind = state.path, c = state.data.calc, [cur] = CALC_UNIT[kind];
   let need = 0;
   for (const r of c[kind]) {
-    if (!state.showLocked && !r.unlocked) continue;
     const t = state.targets[kind][rowKey(r)];
     if (t > r.level) need += costTo(r, t);
   }
+  const unl = unlockCost(kind);
+  $("#c-unl").textContent = fmtFull(unl);
+  need += unl;
   const have = (c.currency || {})[cur];
   let inv = 0;
-  for (const r of c[kind]) if (state.showLocked || r.unlocked) inv += investedTo(r, r.level);
+  for (const r of c[kind]) if (r.unlocked) inv += investedTo(r, r.level);
   $("#c-need").textContent = fmtFull(need);
-  $("#c-need2").textContent = fmtFull(need);
+  $("#c-need2").textContent = fmtFull(need - unl);
   $("#c-inv").textContent = fmtFull(inv);
   const left = $("#c-left");
   left.textContent = have != null ? fmtFull(have - need) : "—";
@@ -290,6 +317,7 @@ function onTargetInput(el) {
   if (!Number.isFinite(t)) return;
   t = Math.min(Math.max(t, r.level), r.max_level);
   state.targets[kind][el.dataset.k] = t;
+  if (!r.unlocked && t > r.level && !state.unlock[kind].has(r.group)) { state.unlock[kind].add(r.group); renderCalc(); return; }
   const sel = (a) => [...document.querySelectorAll(`[${a}]`)].find((n) => n.getAttribute(a) === el.dataset.k);
   sel("data-v").innerHTML = t > r.level ? fmtVal(lvAt(r, t)?.value) : "—";
   sel("data-c").textContent = t > r.level ? fmtFull(costTo(r, t)) : "—";
@@ -348,13 +376,19 @@ document.addEventListener("change", (e) => {
   if (e.target.tagName === "SELECT" && e.target.classList.contains("tgt")) onTargetInput(e.target);
   if (e.target.classList.contains("cdt")) { state.targets.bot_cd[e.target.dataset.bot] = +e.target.value; renderCalc(); }
   if (e.target.id === "showlocked") { state.showLocked = e.target.checked; renderCalc(); }
+  if (e.target.classList.contains("unl-cb")) {
+    const u = state.unlock[state.path], g = e.target.dataset.g;
+    if (e.target.checked) u.add(g); else u.delete(g);
+    renderCalc();
+  }
 });
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-calc]");
   if (!b) return;
   const kind = state.path;
   state.targets[kind] = {};
-  if (b.dataset.calc === "max") for (const r of state.data.calc[kind]) if (state.showLocked || r.unlocked) state.targets[kind][rowKey(r)] = r.max_level;
+  if (b.dataset.calc === "reset") state.unlock[kind] = new Set();
+  if (b.dataset.calc === "max") for (const r of state.data.calc[kind]) if (r.unlocked || state.unlock[kind].has(r.group)) state.targets[kind][rowKey(r)] = r.max_level;
   renderCalc();
 });
 
