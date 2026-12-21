@@ -68,6 +68,10 @@ class SettingsIn(BaseModel):
     coin_per_hour: float | None = None
     steps: int | None = None
     max_levels_per_upgrade: int | None = None
+    extra: dict | None = None        # path inputs (settings.extra), merged
+
+
+EXTRA_KEYS = {"regen_include_wall", "hp_include_wall"}   # editable from the page
 
 
 @app.post("/api/players/{pid}/settings")
@@ -78,7 +82,10 @@ async def update_settings(pid: str, s: SettingsIn, request: Request):
         raise HTTPException(404, "not found")
     player = PlayerState.from_dict(got[0])
     cur = player.settings.__dict__.copy()
-    cur.update({k: v for k, v in s.model_dump().items() if v is not None})
+    extra = dict(cur.get("extra") or {})
+    extra.update({k: v for k, v in (s.extra or {}).items() if k in EXTRA_KEYS})
+    cur.update({k: v for k, v in s.model_dump().items() if v is not None and k != "extra"})
+    cur["extra"] = extra
     cur["steps"] = max(1, min(int(cur["steps"]), 300))
     if cur.get("max_levels_per_upgrade") is not None and cur["max_levels_per_upgrade"] <= 0:
         cur["max_levels_per_upgrade"] = None

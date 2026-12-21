@@ -265,6 +265,8 @@ EPH_WALL_REGEN = 10%·lab_lvl · SF        (SF = Sharp Fortitude prim+ass или
 ```
 В `eRegen!CG5` в `has_rgnto` передаётся перк `BE41` «E. HP −50% / Rgn & Lifesteal −90%», в `has_rto` — `BE43` «Regen x8 / Health −60%». Замечание: при `Wall Regen` = 0 произведение CI = 0.
 
+Включение пути: галочка `eRegen!AR21` в строке «Wall Health» блока статов (отдельная от `eHP!AR27`). Пока она выключена, все кандидаты скрыты (`CL2:CS2 = OR(BN7=0, NOT(AR21), …)`, BN7 — уровень WS Health Regen). В приложении это `settings.extra.regen_include_wall`; парсер экспорта игры включает её, если куплена WS Wall Health.
+
 Кандидаты: Health Regen (лаба), Wall Regen, Standard Perks Bonus, Improve Trade-off Perks, Health Regen Mastery, Second Wind Mastery, Assist Module Substats – Armor, Health Regen + (WS+). ROI сравнивает `CG` (для Health Regen) или `CH` (для Wall Regen) до и после; так как CI = CG·CH, относительный прирост тот же. Режим стоимости — `eRegen!N3`. Выбор — инлайн argmax (`CU5`), уровни `BV:CC`, ROI `CL:CS`.
 
 ---

@@ -672,7 +672,7 @@ def _regen_lab_step(cid: str, hidden, cost_name: str | None = None):
         lvl = L[cid]
         if inp.start[cid] + inp.lab_limit <= lvl:
             return None
-        if inp.ws["Health Regen"] == 0 or not inp.wall or hidden(inp):
+        if inp.ws["Health Regen"] == 0 or not inp.regen_wall or hidden(inp):
             return None
         if inp.lab_blocked(lab, lvl + 1):
             return None
@@ -686,7 +686,7 @@ def _regen_wsp_step(p, L):
     lvl = L[WSP_HR]
     if not inp.we_unlocked or inp.start[WSP_HR] + inp.wsp_limit <= lvl or lvl + 1 > hc.WSP_MAX:
         return None
-    if inp.ws["Health Regen"] == 0 or not inp.wall:
+    if inp.ws["Health Regen"] == 0 or not inp.regen_wall:
         return None
     c = hc.wsp_cost_adj("Health Regen", lvl + 1, inp)
     return (1, Cost(coins=c)) if c else None
@@ -722,7 +722,7 @@ def _regen_model() -> PathModel:
         id="hp.regen", tab="hp", title="Реген", unit="days",
         level_cap=300,  # eRegen!CF7/CF8 = eHP!BE12/BE13 "All" -> 300
         description="Реген стены (Wall eRegen = реген HP × Wall Regen): прирост за день "
-                    "(лист eRegen). Работает, только если стена включена (hp_include_wall).",
+                    "(лист eRegen). Работает, только если включено «Реген: учитывать стену» (eRegen!AR21).",
         candidates=cands, initial_levels=_regen_initial,
         objective=lambda p, L: _regen_value(_ctx(p, L), L), objective_label="Wall eRegen",
         metric=_time_metric,

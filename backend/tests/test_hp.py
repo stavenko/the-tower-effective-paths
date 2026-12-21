@@ -145,7 +145,7 @@ def _rich_player() -> PlayerState:
         "perks": {"active": ["Max Health", "Defense %", "- Enemies Damage / - Damage", "Health Regen"]},
         "player": {"tier": 10, "dissonant_pbs": {"Defense": [3000, 2500, 2000]}},
         "settings": {"coin_per_hour": 5e7, "steps": 50,
-                     "extra": {"hp_include_wall": True, "hp_include_recovery": True}},
+                     "extra": {"hp_include_wall": True, "regen_include_wall": True, "hp_include_recovery": True}},
     })
 
 

@@ -502,6 +502,7 @@ class HpInputs:
     ignore_targets: bool
     # flags (eHP!AR27..AR33)
     wall: bool
+    regen_wall: bool             # eRegen!AR21: the regen path counts the wall
     recovery: bool
     chain_thunder: bool
     chrono: bool
@@ -587,6 +588,8 @@ class HpInputs:
 
         settings.extra (sheet defaults in brackets):
           hp_include_wall [False]            eHP!AR27  Wall Health / Fortification in eHP
+          regen_include_wall [False]         eRegen!AR21  "Wall Health" box of eRegen: without
+                                             it every eRegen candidate is hidden (CL2:CS2)
           hp_include_recovery [False]        eHP!AR30  Recovery Package Max in eHP
           hp_include_chain_thunder [False]   eHP!AR31
           hp_include_chrono [False]          eHP!AR33
@@ -703,6 +706,7 @@ class HpInputs:
             labs=labs, targets=dict(p.lab_targets or {}),
             ignore_targets=bool(ex.get("hp_ignore_lab_targets", False)),
             wall=bool(ex.get("hp_include_wall", False)),
+            regen_wall=bool(ex.get("regen_include_wall", False)),
             recovery=bool(ex.get("hp_include_recovery", False)),
             chain_thunder=bool(ex.get("hp_include_chain_thunder", False)),
             chrono=bool(ex.get("hp_include_chrono", False)),

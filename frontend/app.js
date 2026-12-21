@@ -169,9 +169,12 @@ function renderProfile() {
     : `<p class="empty">Здесь пока ничего не прокачано.</p>`}</div>`;
 }
 
+const EXTRA_CHECKS = ["regen_include_wall", "hp_include_wall"];
+
 function fillSettings(s) {
   const f = $("#settings");
   for (const k of ["coin_per_hour", "lab_speedup", "cost_mode", "steps", "max_levels_per_upgrade"]) f.elements[k].value = s[k] ?? "";
+  for (const k of EXTRA_CHECKS) f.elements[k].checked = !!(s.extra || {})[k];
 }
 
 document.addEventListener("click", (e) => {
@@ -204,6 +207,7 @@ $("#settings").addEventListener("submit", async (e) => {
   const body = {
     coin_per_hour: +f.coin_per_hour.value, lab_speedup: +f.lab_speedup.value,
     cost_mode: f.cost_mode.value, steps: +f.steps.value, max_levels_per_upgrade: f.max_levels_per_upgrade.value === "" ? 0 : +f.max_levels_per_upgrade.value,
+    extra: Object.fromEntries(EXTRA_CHECKS.map((k) => [k, f[k].checked])),
   };
   setStatus("Пересчитываю…");
   try { load(await api(`/api/players/${state.data.id}/settings`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })); }

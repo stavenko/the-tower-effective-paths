@@ -29,3 +29,15 @@ def test_bad_file():
     c = TestClient(app)
     r = c.post("/api/players", content=b"\x00\x01garbage", headers={"X-Filename": "x.dat"})
     assert r.status_code == 422
+
+
+def test_settings_extra_toggle(tmp_path):
+    main._file_store = FileStore(tmp_path)
+    c = TestClient(app)
+    pid = c.post("/api/players", content=EX.read_bytes(), headers={"X-Filename": "player.full.json"}).json()["id"]
+    r = c.post(f"/api/players/{pid}/settings", json={"extra": {"regen_include_wall": False, "junk": 1}}).json()
+    assert r["settings"]["extra"]["regen_include_wall"] is False and "junk" not in r["settings"]["extra"]
+    assert r["settings"]["extra"]["hp_include_recovery"] is True       # other inputs kept
+    assert not next(p for p in r["paths"] if p["id"] == "hp.regen")["steps"]
+    r = c.post(f"/api/players/{pid}/settings", json={"extra": {"regen_include_wall": True}}).json()
+    assert next(p for p in r["paths"] if p["id"] == "hp.regen")["steps"]

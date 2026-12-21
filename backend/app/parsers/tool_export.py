@@ -247,6 +247,8 @@ def parse_tool_export(obj: dict) -> PlayerState:
     sp = _lab_speedup(obj)
     if sp:
         settings.lab_speedup = sp
+    # eRegen!AR21 "Wall Health": on when the player owns the wall (Wall Health WS bought)
+    settings.extra["regen_include_wall"] = ws.get("Wall Health", 0) > 0
     p = {
         "labs": _labs(obj, c),
         "workshop": ws,

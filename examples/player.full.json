@@ -190,7 +190,7 @@
   "settings": {
     "cost_mode": "D+FT", "lab_speedup": 1.5, "coin_per_hour": 3000000000, "steps": 50,
     "max_levels_per_upgrade": null,
-    "extra": {"hp_include_wall": true, "hp_include_recovery": true,
+    "extra": {"hp_include_wall": true, "regen_include_wall": true, "hp_include_recovery": true,
               "dmg_run_type": "Farming", "dmg_sim_tier": "Tier 14"}
   }
 }
