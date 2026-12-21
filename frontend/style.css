@@ -57,3 +57,4 @@ tr.na td { color:var(--muted); }
 @media (max-width:600px) { th, td { padding:5px 6px; font-size:13px; } td.purpose { min-width:140px; } }
 .settings label.check { flex-direction:row; align-items:center; gap:8px; font-size:13px; }
 tr.grp td { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.05em; padding-top:14px; }
+.hl { color:var(--good); font-weight:600; }

@@ -142,7 +142,7 @@ const PROFILE_COLS = {
   workshop: [["name", "Апгрейд", "l"], ["level", "Ур."], ["max_level", "Макс."], ["value", "Значение", "num"]],
   workshop_plus: [["name", "Апгрейд", "l"], ["level", "Ур."], ["max_level", "Макс."], ["next_cost", "Цена след.", "num"], ["invested", "Вложено", "num"]],
   uws: [["group", "UW", "l"], ["name", "Стат", "l"], ["level", "Ур."], ["max_level", "Макс."], ["value", "Значение", "num"], ["next_value", "След.", "num"], ["next_cost", "Камней", "num"]],
-  cards: [["name", "Карта", "l"], ["level", "Ур."], ["value", "Значение", "num"], ["mastery_level", "Мастерия"], ["mastery_value", "Бонус мастерии", "num"]],
+  cards: [["name", "Карта", "l"], ["level", "Ур."], ["value", "Значение", "num"], ["mastery_level", "Мастерия", "mast"], ["mastery_value", "Бонус мастерии", "num"]],
   modules: [["slot", "Слот", "l"], ["name", "Модуль", "l"], ["rarity", "Редкость", "l"], ["level", "Ур."], ["main_stat_per_level", "Стат/ур.", "num"]],
   vault: [["name", "Апгрейд", "l"], ["tree", "Ветка", "l"], ["level", "Ур."], ["max_level", "Макс."], ["value", "Значение", "num"], ["next_cost", "Ключей", "num"]],
   bots: [["group", "Бот", "l"], ["name", "Стат", "l"], ["level", "Ур."], ["value", "Значение", "num"], ["next_cost", "Медалей", "num"]],
@@ -155,7 +155,8 @@ function profileButtons() {
   return state.data.profile.sections.map((s) =>
     `<button data-section="${s.id}" aria-pressed="${s.id === state.section}">${esc(s.title)}</button>`).join("");
 }
-function cellVal(v, kind) {
+function cellVal(v, kind, r = {}) {
+  if (kind === "mast") return r.mastery_unlocked ? `<span class="hl">открыта · ур. ${esc(v ?? 0)}</span>` : "—";
   if (v == null || v === "") return "—";
   if (kind === "num") return typeof v === "number" ? fmtNum(v) : esc(v);
   if (kind === "dur") return fmtDur(v);
@@ -169,7 +170,7 @@ function renderProfile() {
   let rows = sec.rows;
   if (state.onlyOwned) rows = rows.filter((r) => (r.level ?? 1) > 0 || r.slot);
   const t = pr.totals;
-  const tr = (r) => `<tr class="${r.maxed ? "na" : ""}">${cols.map(([f, , k]) => `<td class="${k === "l" ? "l" : ""}">${cellVal(r[f], k)}</td>`).join("")}</tr>`;
+  const tr = (r) => `<tr class="${r.maxed ? "na" : ""}">${cols.map(([f, , k]) => `<td class="${k === "l" ? "l" : ""}">${cellVal(r[f], k, r)}</td>`).join("")}</tr>`;
   let body = "", grp = null;
   for (const r of rows) {
     if (r.grp && r.grp !== grp) { grp = r.grp; body += `<tr class="grp"><td class="l" colspan="${cols.length}">${esc(grp)}</td></tr>`; }
