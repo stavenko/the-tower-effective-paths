@@ -114,7 +114,7 @@ function pathTable(p) {
 
 function nowTable(p) {
   return `<table><thead><tr>
-    <th class="l">Апгрейд</th><th>Уровень</th><th>Макс.</th><th>Следующий уровень</th>
+    <th class="l">Апгрейд</th><th>Уровень</th><th>Макс.</th><th>Стоимость</th>
     ${p.unit === "days" ? "<th>Время лабы</th>" : ""}<th class="l">Для чего</th>
   </tr></thead><tbody>${p.upgrades.map((u) => `<tr class="${u.available ? "" : "na"}">
     <td class="l">${esc(u.name)} <small>${esc(KIND[u.kind] ?? u.kind)}</small></td>
