@@ -115,7 +115,7 @@ function pathTable(p) {
   </tr></thead><tbody>${p.steps.map((s, i) => `<tr>
     <td>${i + 1}</td>
     <td class="l">${esc(s.name)} <small>${esc(KIND[s.kind] ?? s.kind)}</small></td>
-    <td>${s.level_from} → ${s.level_to}</td>
+    <td>${s.level_to}</td>
     <td>${costText(s.cost, p.unit)}</td>
     ${timeCols ? `<td>${fmtDur(s.duration_s)}</td><td>${fmtDays(s.metric)}</td>` : ""}
     <td class="gain">+${fmtPct(s.gain_pct)}</td>
