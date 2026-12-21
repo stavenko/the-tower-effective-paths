@@ -213,10 +213,11 @@ function costTo(r, target) {
 function levelOptions(r, t) {
   return r.levels.filter((x) => x.level >= r.level).map((x) => {
     const nxt = lvAt(r, x.level + 1);
-    return `<option value="${x.level}" ${x.level === t ? "selected" : ""}>${x.level} · ${fmtVal(x.value)} / ${nxt ? fmtNum(nxt.cost) : "макс."}</option>`;
+    return `<option value="${x.level}" ${x.level === t ? "selected" : ""}>${x.level} · ${fmtVal(x.value)} / ${nxt ? fmtFull(nxt.cost) : "макс."}</option>`;
   }).join("");
 }
-function fmtVal(v) { return typeof v === "number" ? fmtNum(v) : esc(v ?? "—"); }
+function fmtFull(x) { return typeof x === "number" ? x.toLocaleString("ru-RU", { maximumFractionDigits: 3 }) : esc(x ?? "—"); }
+function fmtVal(v) { return fmtFull(v); }
 
 function renderCalc() {
   const c = state.data.calc;
@@ -236,11 +237,11 @@ function renderCalc() {
     body += `<tr class="${r.level >= r.max_level ? "na" : ""}"><td class="l">${esc(r.name)}</td><td>${r.level}</td>
       <td><select class="tgt" data-k="${esc(k)}">${levelOptions(r, t)}</select></td>
       <td>${fmtVal(now?.value)}</td><td data-v="${esc(k)}">${t > r.level ? fmtVal(to?.value) : "—"}</td>
-      <td data-c="${esc(k)}">${t > r.level ? fmtNum(costTo(r, t)) : "—"}</td></tr>`;
+      <td data-c="${esc(k)}">${t > r.level ? fmtFull(costTo(r, t)) : "—"}</td></tr>`;
   }
   v.innerHTML = `
     <div class="summary">
-      <div>${unitTitle} есть<b>${have != null ? fmtNum(have) : "—"}</b></div>
+      <div>${unitTitle} есть<b>${have != null ? fmtFull(have) : "—"}</b></div>
       <div>Нужно на цели<b id="c-need">0</b></div>
       <div>Останется<b id="c-left">—</b></div>
     </div>
@@ -262,9 +263,9 @@ function calcTotals() {
     if (t > r.level) need += costTo(r, t);
   }
   const have = (c.currency || {})[cur];
-  $("#c-need").textContent = fmtNum(need);
+  $("#c-need").textContent = fmtFull(need);
   const left = $("#c-left");
-  left.textContent = have != null ? fmtNum(have - need) : "—";
+  left.textContent = have != null ? fmtFull(have - need) : "—";
   left.className = have != null && have - need < 0 ? "neg" : "";
 }
 
@@ -277,7 +278,7 @@ function onTargetInput(el) {
   state.targets[kind][el.dataset.k] = t;
   const sel = (a) => [...document.querySelectorAll(`[${a}]`)].find((n) => n.getAttribute(a) === el.dataset.k);
   sel("data-v").innerHTML = t > r.level ? fmtVal(lvAt(r, t)?.value) : "—";
-  sel("data-c").textContent = t > r.level ? fmtNum(costTo(r, t)) : "—";
+  sel("data-c").textContent = t > r.level ? fmtFull(costTo(r, t)) : "—";
   calcTotals();
 }
 
@@ -314,12 +315,12 @@ function renderBotCd(c) {
         <input class="cdt" type="number" data-bot="${esc(b.bot)}" min="${cdMin}" max="${cdNow}" value="${target}"> с</p>
       <div class="tablewrap">${rows.length ? `<table><thead><tr><th class="l">Медали ур.</th><th>Медалей</th><th>Лаба ур.</th><th>Монет на лабы</th><th>Время лаб</th><th>КД</th></tr></thead><tbody>
       ${rows.map((r) => `<tr class="${r === bestRow ? "best" : ""}"><td class="l">${r === bestRow ? "★ " : ""}${r.medal_level === m.level ? `${m.level} (не качать)` : `${m.level} → ${r.medal_level}`}</td>
-        <td class="${medals != null && r.medals > medals ? "neg" : ""}">${r.medals ? fmtNum(r.medals) : "—"}</td><td>${r.lab_level === b.lab_level ? `${b.lab_level} (не качать)` : `${b.lab_level} → ${r.lab_level}`}</td>
-        <td>${r.coins ? fmtNum(r.coins) : "—"}</td><td>${r.secs ? fmtDur(r.secs) : "—"}</td><td>${r.cd} с</td></tr>`).join("")}
+        <td class="${medals != null && r.medals > medals ? "neg" : ""}">${r.medals ? fmtFull(r.medals) : "—"}</td><td>${r.lab_level === b.lab_level ? `${b.lab_level} (не качать)` : `${b.lab_level} → ${r.lab_level}`}</td>
+        <td>${r.coins ? fmtFull(Math.round(r.coins)) : "—"}</td><td>${r.secs ? fmtDur(r.secs) : "—"}</td><td>${r.cd} с</td></tr>`).join("")}
       </tbody></table>` : `<p class="empty">Цель уже достигнута.</p>`}</div>`;
   }).join("");
   $("#view").innerHTML = `
-    <div class="summary"><div>Медалей есть<b>${medals != null ? fmtNum(medals) : "—"}</b></div></div>
+    <div class="summary"><div>Медалей есть<b>${medals != null ? fmtFull(medals) : "—"}</b></div></div>
     <p class="desc">КД бота = значение медального апгрейда Cooldown − 1 с за каждый уровень лабы. Задай цель — в таблице все способы её достичь, ★ — лучший: на каждые 10 с два апгрейда за медали, остальное лабой.
       чем больше медалей, тем меньше лаб (монеты и время с твоей скидкой и ускорением).
       <label><input type="checkbox" id="showlocked" ${state.showLocked ? "checked" : ""}> показывать неоткрытых</label></p>
