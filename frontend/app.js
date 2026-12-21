@@ -305,20 +305,21 @@ function renderBotCd(c) {
     const cdMin = m.levels[m.levels.length - 1].value - labMax;
     const target = Math.max(cdMin, Math.min(cdNow, state.targets.bot_cd[b.bot] ?? cdNow - 10));
     const rows = botCdRows(b, target);
-    const best = rows.length ? Math.min(...rows.map((r) => r.medals)) : null;
+    // best path (player's rule): two medal upgrades, the rest by the lab
+    const bestRow = rows.find((r) => r.medal_level === m.level + 2) || rows[rows.length - 1];
     return `<h3>${esc(b.bot)}${b.unlocked ? "" : " · не открыт"}</h3>
       <p class="desc">Сейчас КД <b>${cdNow} с</b>: медали ур. ${m.level} (${lvAt(m, m.level)?.value ?? "—"} с) − лаба «${esc(b.lab)}» ур. ${b.lab_level}/${labMax}.
         Минимум ${cdMin} с. Цель:
         <input class="cdt" type="number" data-bot="${esc(b.bot)}" min="${cdMin}" max="${cdNow}" value="${target}"> с</p>
       <div class="tablewrap">${rows.length ? `<table><thead><tr><th class="l">Медали ур.</th><th>Медалей</th><th>Лаба ур.</th><th>Монет на лабы</th><th>Время лаб</th><th>КД</th></tr></thead><tbody>
-      ${rows.map((r) => `<tr class="${r.medals === best ? "" : ""}"><td class="l">${r.medal_level === m.level ? `${m.level} (не качать)` : `${m.level} → ${r.medal_level}`}</td>
+      ${rows.map((r) => `<tr class="${r === bestRow ? "best" : ""}"><td class="l">${r === bestRow ? "★ " : ""}${r.medal_level === m.level ? `${m.level} (не качать)` : `${m.level} → ${r.medal_level}`}</td>
         <td class="${medals != null && r.medals > medals ? "neg" : ""}">${r.medals ? fmtNum(r.medals) : "—"}</td><td>${r.lab_level === b.lab_level ? `${b.lab_level} (не качать)` : `${b.lab_level} → ${r.lab_level}`}</td>
         <td>${r.coins ? fmtNum(r.coins) : "—"}</td><td>${r.secs ? fmtDur(r.secs) : "—"}</td><td>${r.cd} с</td></tr>`).join("")}
       </tbody></table>` : `<p class="empty">Цель уже достигнута.</p>`}</div>`;
   }).join("");
   $("#view").innerHTML = `
     <div class="summary"><div>Медалей есть<b>${medals != null ? fmtNum(medals) : "—"}</b></div></div>
-    <p class="desc">КД бота = значение медального апгрейда Cooldown − 1 с за каждый уровень лабы. Задай цель — в таблице все способы её достичь:
+    <p class="desc">КД бота = значение медального апгрейда Cooldown − 1 с за каждый уровень лабы. Задай цель — в таблице все способы её достичь, ★ — лучший: два апгрейда за медали, остальное лабой.
       чем больше медалей, тем меньше лаб (монеты и время с твоей скидкой и ускорением).
       <label><input type="checkbox" id="showlocked" ${state.showLocked ? "checked" : ""}> показывать неоткрытых</label></p>
     ${cards || `<p class="empty">Нет открытых ботов.</p>`}`;

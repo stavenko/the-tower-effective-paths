@@ -63,3 +63,4 @@ tr.grp td { color:var(--muted); font-size:12px; text-transform:uppercase; letter
 .neg { color:#ff6b6b !important; }
 #view h3 { margin:22px 0 6px; font-size:16px; }
 .tgt { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:3px 6px; font:inherit; font-variant-numeric:tabular-nums; }
+tr.best td { color:var(--good); font-weight:600; }
