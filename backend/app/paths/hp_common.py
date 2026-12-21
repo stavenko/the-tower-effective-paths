@@ -624,7 +624,7 @@ class HpInputs:
 
         def card_level(name):
             c = (p.cards or {}).get(name) or {}
-            return int(_num(c.get("level", 1), 1))
+            return max(1, int(_num(c.get("level", 1), 1)))
 
         def card_info(name):
             c = (p.cards or {}).get(name) or {}

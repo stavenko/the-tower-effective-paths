@@ -103,7 +103,7 @@ def _cards(d: dict, c: dict) -> dict:
         if not name:
             continue
         owned = bool(_at(unl, i, False))
-        out[name] = {"level": max(1, _int(_at(lv, i, 1))) if owned else 1,
+        out[name] = {"level": max(1, _int(_at(lv, i, 1))) if owned else 0,
                      "active": owned and bool(_at(act, i, False)),
                      "mastery_unlocked": bool(_at(mast, i, False))}
     return out
