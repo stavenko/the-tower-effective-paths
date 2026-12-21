@@ -75,6 +75,7 @@ function render() {
     `<div class="group">Калькуляторы</div>` + CALCS.map(([id, title]) =>
       `<a class="item ${state.tab === "calc" && state.path === id ? "on" : ""}" data-tab="calc" data-path="${id}">${title}</a>`).join("");
   $("#menu").hidden = false;
+  document.querySelector("details.settings").hidden = state.tab === "calc";
   if (state.tab === "profile") { $("#title").textContent = "Профиль"; $("#paths").innerHTML = profileButtons(); renderProfile(); return; }
   if (state.tab === "calc") {
     if (!CALCS.find(([id]) => id === state.path)) state.path = CALCS[0][0];
