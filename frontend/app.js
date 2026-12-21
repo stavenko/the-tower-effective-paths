@@ -209,6 +209,13 @@ function costTo(r, target) {
   for (const x of r.levels) if (x.level > r.level && x.level <= target) c += x.cost;
   return c;
 }
+// "level / price of the next level" for every level from the current one up
+function levelOptions(r, t) {
+  return r.levels.filter((x) => x.level >= r.level).map((x) => {
+    const nxt = lvAt(r, x.level + 1);
+    return `<option value="${x.level}" ${x.level === t ? "selected" : ""}>${x.level} / ${nxt ? fmtNum(nxt.cost) : "макс."}</option>`;
+  }).join("");
+}
 function fmtVal(v) { return typeof v === "number" ? fmtNum(v) : esc(v ?? "—"); }
 
 function renderCalc() {
@@ -227,7 +234,7 @@ function renderCalc() {
     const k = rowKey(r), t = tg[k] ?? r.level;
     const now = lvAt(r, r.level), to = lvAt(r, t);
     body += `<tr class="${r.level >= r.max_level ? "na" : ""}"><td class="l">${esc(r.name)}</td><td>${r.level}</td>
-      <td><input class="tgt" type="number" data-k="${esc(k)}" min="${r.level}" max="${r.max_level}" value="${t}"> / ${r.max_level}</td>
+      <td><select class="tgt" data-k="${esc(k)}">${levelOptions(r, t)}</select></td>
       <td>${fmtVal(now?.value)}</td><td data-v="${esc(k)}">${t > r.level ? fmtVal(to?.value) : "—"}</td>
       <td data-c="${esc(k)}">${t > r.level ? fmtNum(costTo(r, t)) : "—"}</td></tr>`;
   }
@@ -320,6 +327,7 @@ document.addEventListener("input", (e) => {
   if (e.target.classList.contains("tgt")) onTargetInput(e.target);
 });
 document.addEventListener("change", (e) => {
+  if (e.target.tagName === "SELECT" && e.target.classList.contains("tgt")) onTargetInput(e.target);
   if (e.target.classList.contains("cdt")) { state.targets.bot_cd[e.target.dataset.bot] = +e.target.value; renderCalc(); }
   if (e.target.id === "showlocked") { state.showLocked = e.target.checked; renderCalc(); }
 });
