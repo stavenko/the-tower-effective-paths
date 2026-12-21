@@ -1,12 +1,30 @@
 :root { --bg:#0f1115; --panel:#181b22; --line:#2a2f3a; --text:#e6e8ee; --muted:#8a90a0; --acc:#4f8cff; --good:#3fb97a; }
 * { box-sizing: border-box; }
 body { margin:0; font:14px/1.4 system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); }
-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; border-bottom:1px solid var(--line); }
-h1 { font-size:18px; margin:0; }
+header { display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid var(--line); }
+h1 { font-size:18px; margin:0; flex:1; }
 .upload span { display:inline-block; padding:8px 14px; background:var(--acc); color:#fff; border-radius:8px; cursor:pointer; }
 .status { margin:8px 16px; color:var(--muted); min-height:1em; }
 .status.error { color:#ff6b6b; }
-main { padding:0 16px 32px; }
+main { display:flex; align-items:flex-start; gap:16px; padding:0 16px 32px; }
+.content { flex:1; min-width:0; }
+.side { position:sticky; top:8px; flex:0 0 190px; margin-top:10px; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px; display:flex; flex-direction:column; }
+.side .group { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; padding:12px 10px 4px; }
+.side .item { padding:8px 10px; border-radius:6px; color:var(--text); cursor:pointer; text-decoration:none; }
+.side .item:hover { background:#20242d; }
+.side .item.on { background:var(--acc); color:#fff; }
+.title { font-size:16px; margin:12px 0 4px; }
+.menu { display:none; background:none; border:1px solid var(--line); color:var(--text); border-radius:6px; font-size:18px; padding:4px 10px; }
+.shade { display:none; }
+@media (max-width:760px) {
+  .menu:not([hidden]) { display:inline-block; }
+  .side { position:fixed; top:0; left:0; bottom:0; z-index:20; width:240px; margin:0; border-radius:0; overflow-y:auto; transform:translateX(-100%); transition:transform .2s; }
+  body.side-open .side { transform:none; }
+  body.side-open .shade { display:block; position:fixed; inset:0; z-index:10; background:rgba(0,0,0,.5); }
+  main { display:block; }
+  h1 { font-size:15px; }
+  .upload span { padding:7px 10px; font-size:13px; }
+}
 .tabs, .paths { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0; }
 .tabs button, .paths button { border:1px solid var(--line); background:var(--panel); color:var(--text); padding:8px 12px; border-radius:8px; cursor:pointer; font-size:14px; }
 .tabs button[aria-selected=true] { background:var(--acc); border-color:var(--acc); }

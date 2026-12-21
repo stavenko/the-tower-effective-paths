@@ -8,6 +8,7 @@
 </head>
 <body>
 <header>
+  <button id="menu" class="menu" type="button" aria-label="Разделы" hidden>☰</button>
   <h1>Effective Paths</h1>
   <label class="upload">
     <input type="file" id="file" hidden>
@@ -17,7 +18,10 @@
 <p id="status" class="status"></p>
 
 <main id="app" hidden>
-  <nav id="tabs" class="tabs" role="tablist"></nav>
+<nav id="side" class="side"></nav>
+<div id="shade" class="shade"></div>
+<div class="content">
+  <h2 id="title" class="title"></h2>
   <nav id="paths" class="paths"></nav>
 
   <details class="settings">
@@ -51,6 +55,7 @@
   </details>
 
   <section id="view"></section>
+</div>
 </main>
 <script src="app.js"></script>
 </body>

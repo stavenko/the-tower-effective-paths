@@ -68,15 +68,17 @@ function pathsOfTab(tab) { return state.data.paths.filter((p) => p.tab === tab);
 
 function render() {
   const d = state.data;
-  const tabs = [{ id: "profile", title: "Профиль" }, ...d.tabs];
-  $("#tabs").innerHTML = tabs.map((t) =>
-    `<button role="tab" data-tab="${t.id}" aria-selected="${t.id === state.tab}">${esc(t.title)}</button>`).join("");
-  if (state.tab === "profile") { $("#paths").innerHTML = profileButtons(); renderProfile(); return; }
+  $("#side").innerHTML =
+    `<a class="item ${state.tab === "profile" ? "on" : ""}" data-tab="profile">Профиль</a>` +
+    d.tabs.map((t) => `<div class="group">${esc(t.title)}</div>` + pathsOfTab(t.id).map((p) =>
+      `<a class="item ${p.id === state.path && t.id === state.tab ? "on" : ""}" data-tab="${t.id}" data-path="${p.id}">${esc(p.title)}</a>`).join("")).join("");
+  $("#menu").hidden = false;
+  if (state.tab === "profile") { $("#title").textContent = "Профиль"; $("#paths").innerHTML = profileButtons(); renderProfile(); return; }
   const ps = pathsOfTab(state.tab);
   if (!ps.find((p) => p.id === state.path)) state.path = ps[0]?.id ?? null;
-  $("#paths").innerHTML = ps.map((p) =>
-    `<button data-path="${p.id}" aria-pressed="${p.id === state.path}">${esc(p.title)}</button>`).join("")
-    || `<span class="empty">Пути этой вкладки ещё не реализованы</span>`;
+  const tab = d.tabs.find((t) => t.id === state.tab);
+  $("#title").textContent = `${tab ? tab.title : ""} · ${ps.find((p) => p.id === state.path)?.title ?? ""}`;
+  $("#paths").innerHTML = ps.length ? "" : `<span class="empty">Пути этой вкладки ещё не реализованы</span>`;
   renderView();
 }
 
@@ -187,11 +189,14 @@ function fillSettings(s) {
   for (const k of EXTRA_CHECKS) f.elements[k].checked = !!(s.extra || {})[k];
 }
 
+$("#menu").addEventListener("click", () => document.body.classList.toggle("side-open"));
+$("#shade").addEventListener("click", () => document.body.classList.remove("side-open"));
+
 document.addEventListener("click", (e) => {
   if (e.target.id === "owned") { state.onlyOwned = e.target.checked; renderProfile(); return; }
   const t = e.target.closest("[data-tab],[data-path],[data-view],[data-section]");
   if (!t) return;
-  if (t.dataset.tab) { state.tab = t.dataset.tab; state.path = null; render(); }
+  if (t.dataset.tab) { state.tab = t.dataset.tab; state.path = t.dataset.path || null; document.body.classList.remove("side-open"); render(); }
   else if (t.dataset.path) { state.path = t.dataset.path; render(); }
   else if (t.dataset.section) { state.section = t.dataset.section; render(); }
   else if (t.dataset.view) { state.view = t.dataset.view; renderView(); }
