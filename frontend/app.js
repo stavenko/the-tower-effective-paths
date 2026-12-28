@@ -58,13 +58,32 @@ function load(data) {
   try { localStorage.setItem("ep_result", JSON.stringify(data)); } catch { /* quota */ }
   history.replaceState(null, "", `?p=${data.id}`);
   if (!state.tab) state.tab = "profile";
+  if (!state.f) state.f = {
+    cost_mode: data.settings.cost_mode, steps: data.settings.steps,
+    hp_include_wall: !!(data.settings.extra || {}).hp_include_wall,
+    regen_include_wall: !!(data.settings.extra || {}).regen_include_wall,
+  };
   fillSettings(data.settings);
   $("#app").hidden = false;
   setStatus(data.compute_ms > 0 ? `Готово: все пути посчитаны за ${data.compute_ms} мс` : "Готово: все пути посчитаны");
   render();
 }
 
-function pathsOfTab(tab) { return state.data.paths.filter((p) => p.tab === tab); }
+// paths come in variants (cost mode, wall toggles); the page picks the one that
+// matches the current settings and shows the first N steps
+const LOCAL_KEYS = ["cost_mode", "steps", "hp_include_wall", "regen_include_wall"];
+function pathsOfTab(tab) {
+  const seen = new Set();
+  return state.data.paths.filter((p) => p.tab === tab && !seen.has(p.id) && seen.add(p.id));
+}
+function curPath(id) {
+  const f = state.f || {};
+  const all = state.data.paths.filter((x) => x.id === id);
+  const p = all.find((x) => Object.entries(x.variant || {}).every(([k, v]) => f[k] === undefined || f[k] === v)) || all[0];
+  if (!p) return null;
+  const n = Math.max(1, +f.steps || 50);
+  return p.steps.length > n ? { ...p, steps: p.steps.slice(0, n) } : p;
+}
 
 function render() {
   const d = state.data;
@@ -91,7 +110,7 @@ function render() {
 }
 
 function renderView() {
-  const p = state.data.paths.find((x) => x.id === state.path);
+  const p = curPath(state.path);
   // only the settings that act on this path
   $("#fs-hp").hidden = !(p && p.tab === "hp" && p.id !== "hp.regen");
   $("#fs-regen").hidden = !(p && p.id === "hp.regen");
@@ -399,8 +418,11 @@ const EXTRA_CHECKS = ["regen_include_wall", "hp_include_wall"];
 
 function fillSettings(s) {
   const f = $("#settings");
-  for (const k of ["coin_per_hour", "lab_speedup", "cost_mode", "steps", "max_levels_per_upgrade"]) f.elements[k].value = s[k] ?? "";
-  for (const k of EXTRA_CHECKS) f.elements[k].checked = !!(s.extra || {})[k];
+  for (const k of ["coin_per_hour", "lab_speedup", "max_levels_per_upgrade"]) f.elements[k].value = s[k] ?? "";
+  f.elements.cost_mode.value = state.f.cost_mode;
+  f.elements.steps.value = state.f.steps;
+  f.elements.steps.max = state.data.variant_steps || 100;
+  for (const k of EXTRA_CHECKS) f.elements[k].checked = !!state.f[k];
 }
 
 $("#menu").addEventListener("click", () => document.body.classList.toggle("side-open"));
@@ -430,18 +452,33 @@ $("#file").addEventListener("change", async (e) => {
   e.target.value = "";
 });
 
-$("#settings").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const f = e.target.elements;
+// no recompute button: switches that have precomputed variants apply at once,
+// the rest (coins/hour, lab speed-up, level cap) recompute on the server by themselves
+let recalcTimer = null;
+$("#settings").addEventListener("submit", (e) => e.preventDefault());
+$("#settings").addEventListener("input", (e) => {
+  const el = e.target, k = el.name;
+  if (LOCAL_KEYS.includes(k)) {
+    state.f[k] = el.type === "checkbox" ? el.checked : k === "steps" ? Math.min(Math.max(1, +el.value || 1), state.data.variant_steps || 100) : el.value;
+    if (state.tab !== "profile" && state.tab !== "calc") renderView();
+    return;
+  }
+  clearTimeout(recalcTimer);
+  recalcTimer = setTimeout(recalc, 800);
+});
+async function recalc() {
+  const f = $("#settings").elements;
+  if (!f.coin_per_hour.value || !f.lab_speedup.value) return;
   const body = {
     coin_per_hour: +f.coin_per_hour.value, lab_speedup: +f.lab_speedup.value,
-    cost_mode: f.cost_mode.value, steps: +f.steps.value, max_levels_per_upgrade: f.max_levels_per_upgrade.value === "" ? 0 : +f.max_levels_per_upgrade.value,
-    extra: Object.fromEntries(EXTRA_CHECKS.map((k) => [k, f[k].checked])),
+    cost_mode: state.f.cost_mode, steps: +state.f.steps,
+    max_levels_per_upgrade: f.max_levels_per_upgrade.value === "" ? 0 : +f.max_levels_per_upgrade.value,
+    extra: Object.fromEntries(EXTRA_CHECKS.map((k) => [k, !!state.f[k]])),
   };
   setStatus("Пересчитываю…");
   try { load(await api(`/api/players/${state.data.id}/settings`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })); }
   catch (err) { setStatus(err.message, true); }
-});
+}
 
 (async () => {
   const pid = new URLSearchParams(location.search).get("p") || localStorage.getItem("ep_player");

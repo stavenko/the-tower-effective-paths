@@ -91,7 +91,7 @@ def test_export_fields():
 
 def test_export_computes_all_paths():
     r = compute_all(_parse(_export()))
-    assert len(r["paths"]) == 11
+    assert len({p["id"] for p in r["paths"]}) == 11
 
 
 def test_private_save_refused():

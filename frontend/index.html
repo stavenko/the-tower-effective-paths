@@ -39,7 +39,7 @@
             <option value="FTO">Только фарм монет</option>
           </select>
         </label>
-        <label>Шагов в пути <input name="steps" type="number" min="1" max="300"></label>
+        <label>Шагов в пути <input name="steps" type="number" min="1" max="100"></label>
         <label>Макс. уровней на апгрейд <input name="max_levels_per_upgrade" type="number" min="0" max="300" placeholder="как в таблице"></label>
       </fieldset>
       <fieldset id="fs-hp">
@@ -50,7 +50,6 @@
         <legend>Реген</legend>
         <label class="check"><input name="regen_include_wall" type="checkbox"> Учитывать стену: без неё путь пустой</label>
       </fieldset>
-      <button type="submit">Пересчитать</button>
     </form>
   </details>
 

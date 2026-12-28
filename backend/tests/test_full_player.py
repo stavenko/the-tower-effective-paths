@@ -26,13 +26,19 @@ def test_full_player_all_paths():
     t = time.perf_counter()
     res = compute_all(p)
     elapsed = time.perf_counter() - t
-    assert elapsed < 1.5, elapsed
-    assert len(res["paths"]) == 11
+    assert elapsed < 4, elapsed        # all variants of every path
+    assert len({p["id"] for p in res["paths"]}) == 11
+    st = res["settings"]
+    mine = {**(st["extra"] or {}), "cost_mode": st["cost_mode"]}
     for r in res["paths"]:
         assert not r.get("error"), (r["id"], r.get("error"))
+        if any(mine.get(k, v) != v for k, v in r["variant"].items()):
+            continue                     # other variants: only checked for errors
         assert len(r["steps"]) >= MIN_STEPS.get(r["id"], 10), (r["id"], len(r["steps"]))
         assert all(s["roi"] > 0 for s in r["steps"]), r["id"]
-    kinds = {r["id"]: {s["candidate"].split(":")[0] for s in r["steps"]} for r in res["paths"]}
+    kinds = {}
+    for r in res["paths"]:
+        kinds.setdefault(r["id"], set()).update(s["candidate"].split(":")[0] for s in r["steps"])
     assert "uw" in kinds["econ.stones"] and "uw" in kinds["damage.stones"] and "uw" in kinds["hp.stones"]
     for sec in res["profile"]["sections"]:
         assert not sec.get("error") and sec["rows"], sec["id"]
