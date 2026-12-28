@@ -54,9 +54,8 @@ async function api(url, opts) {
 
 function load(data) {
   state.data = data;
-  localStorage.setItem("ep_player", data.id);
   try { localStorage.setItem("ep_result", JSON.stringify(data)); } catch { /* quota */ }
-  history.replaceState(null, "", `?p=${data.id}`);
+  if (location.search) history.replaceState(null, "", location.pathname);
   if (!state.tab) state.tab = "profile";
   if (!state.f) state.f = {
     cost_mode: data.settings.cost_mode, steps: data.settings.steps,
@@ -480,14 +479,65 @@ async function recalc() {
   catch (err) { setStatus(err.message, true); }
 }
 
-(async () => {
-  const pid = new URLSearchParams(location.search).get("p") || localStorage.getItem("ep_player");
-  if (!pid) return;
-  // render the cached result instantly, then refresh from the server
+// ------------------------------------------------------------ passkeys
+const b2u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const u2b = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - s.length % 4) % 4)), (c) => c.charCodeAt(0));
+const post = (url, body) => api(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+
+async function signUp() {
+  const o = (await post("/api/auth/register/begin")).publicKey;
+  const cred = await navigator.credentials.create({ publicKey: {
+    ...o, challenge: u2b(o.challenge), user: { ...o.user, id: u2b(o.user.id) } } });
+  return post("/api/auth/register/finish", {
+    id: cred.id, clientDataJSON: b2u(cred.response.clientDataJSON), attestationObject: b2u(cred.response.attestationObject) });
+}
+async function signIn() {
+  const o = (await post("/api/auth/login/begin")).publicKey;
+  const cred = await navigator.credentials.get({ publicKey: { ...o, challenge: u2b(o.challenge) } });
+  return post("/api/auth/login/finish", {
+    id: cred.id, clientDataJSON: b2u(cred.response.clientDataJSON),
+    authenticatorData: b2u(cred.response.authenticatorData), signature: b2u(cred.response.signature) });
+}
+
+function showAuth(on) {
+  $("#auth").hidden = !on;
+  $("#upload").hidden = on;
+  $("#logout").hidden = on;
+  if (on) { $("#app").hidden = true; $("#menu").hidden = true; state.data = null; }
+}
+
+async function afterLogin(me) {
+  showAuth(false);
+  setStatus(me.player_id ? "Загружаю…" : "Загрузи tool_export.json — он будет храниться в твоём аккаунте.");
+  if (!me.player_id) return;
+  // the cached result instantly, then the fresh one from the server
   try {
     const cached = JSON.parse(localStorage.getItem("ep_result") || "null");
-    if (cached && cached.id === pid) load(cached);
+    if (cached && cached.id === me.player_id) load(cached);
   } catch { /* ignore broken cache */ }
-  try { load(await api(`/api/players/${pid}`)); }
-  catch { if (!state.data) { localStorage.removeItem("ep_player"); localStorage.removeItem("ep_result"); } }
+  try { load(await api(`/api/players/${me.player_id}`)); }
+  catch (err) { setStatus(err.message, true); }
+}
+
+for (const [id, fn, msg] of [["login", signIn, "Вход…"], ["signup", signUp, "Создаю аккаунт…"]]) {
+  $("#" + id).addEventListener("click", async () => {
+    if (!window.PublicKeyCredential) { setStatus("Этот браузер не умеет пасскеи.", true); return; }
+    setStatus(msg);
+    try { await afterLogin(await fn()); }
+    catch (err) { setStatus(err.name === "NotAllowedError" ? "Отменено." : err.message, true); }
+  });
+}
+$("#logout").addEventListener("click", async () => {
+  await post("/api/auth/logout").catch(() => {});
+  localStorage.removeItem("ep_result");
+  setStatus("");
+  showAuth(true);
+});
+
+(async () => {
+  localStorage.removeItem("ep_player");          // pre-account cache key
+  try {
+    const me = await api("/api/auth/me");
+    if (me.user) await afterLogin(me); else showAuth(true);
+  } catch (err) { setStatus(err.message, true); }
 })();

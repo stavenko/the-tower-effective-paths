@@ -27,6 +27,30 @@ SCHEMA = [
         result TEXT NOT NULL,          -- zlib+base64 JSON of compute_all()
         computed_at INTEGER NOT NULL
     )""",
+    # accounts: passkey login, one import (player) per account
+    """CREATE TABLE IF NOT EXISTS users (
+        id TEXT PRIMARY KEY,
+        player_id TEXT,
+        created_at INTEGER NOT NULL
+    )""",
+    """CREATE TABLE IF NOT EXISTS credentials (
+        id TEXT PRIMARY KEY,           -- base64url credential id
+        user_id TEXT NOT NULL,
+        pubkey TEXT NOT NULL,          -- JSON {alg, x, y} or {alg, n, e}
+        sign_count INTEGER NOT NULL,
+        created_at INTEGER NOT NULL
+    )""",
+    """CREATE TABLE IF NOT EXISTS sessions (
+        token TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        expires INTEGER NOT NULL
+    )""",
+    """CREATE TABLE IF NOT EXISTS challenges (
+        challenge TEXT PRIMARY KEY,
+        kind TEXT NOT NULL,
+        data TEXT,
+        expires INTEGER NOT NULL
+    )""",
 ]
 
 
@@ -53,6 +77,59 @@ class FileStore:
             return None
         d = json.loads(f.read_text())
         return d["player"], unpack(d["result"])
+
+    async def delete(self, pid: str):
+        f = self.root / f"{pid}.json"
+        if pid.isalnum() and f.is_file():
+            f.unlink()
+
+    # --- accounts (one JSON file; local development only)
+    def _auth(self) -> dict:
+        f = self.root / "_auth.json"
+        d = json.loads(f.read_text()) if f.is_file() else {}
+        for k in ("users", "credentials", "sessions", "challenges"):
+            d.setdefault(k, {})
+        return d
+
+    def _auth_save(self, d: dict):
+        (self.root / "_auth.json").write_text(json.dumps(d))
+
+    async def put_challenge(self, challenge: str, kind: str, data: str, expires: int):
+        d = self._auth(); d["challenges"][challenge] = {"kind": kind, "data": data, "expires": expires}; self._auth_save(d)
+
+    async def take_challenge(self, challenge: str, kind: str):
+        d = self._auth(); c = d["challenges"].pop(challenge, None); self._auth_save(d)
+        return c["data"] if c and c["kind"] == kind and c["expires"] >= int(time.time()) else None
+
+    async def create_user(self, uid: str):
+        d = self._auth(); d["users"][uid] = {"player_id": None, "created_at": int(time.time())}; self._auth_save(d)
+
+    async def get_user(self, uid: str):
+        u = self._auth()["users"].get(uid)
+        return {"id": uid, **u} if u else None
+
+    async def set_user_player(self, uid: str, pid: str | None):
+        d = self._auth(); d["users"][uid]["player_id"] = pid; self._auth_save(d)
+
+    async def add_credential(self, cid: str, uid: str, key: dict, count: int):
+        d = self._auth(); d["credentials"][cid] = {"user_id": uid, "pubkey": key, "sign_count": count}; self._auth_save(d)
+
+    async def get_credential(self, cid: str):
+        c = self._auth()["credentials"].get(cid)
+        return {"id": cid, **c} if c else None
+
+    async def set_sign_count(self, cid: str, count: int):
+        d = self._auth(); d["credentials"][cid]["sign_count"] = count; self._auth_save(d)
+
+    async def create_session(self, token: str, uid: str, expires: int):
+        d = self._auth(); d["sessions"][token] = {"user_id": uid, "expires": expires}; self._auth_save(d)
+
+    async def get_session_user(self, token: str):
+        s = self._auth()["sessions"].get(token)
+        return s["user_id"] if s and s["expires"] >= int(time.time()) else None
+
+    async def delete_session(self, token: str):
+        d = self._auth(); d["sessions"].pop(token, None); self._auth_save(d)
 
 
 class D1Store:
@@ -87,3 +164,68 @@ class D1Store:
         if row is None or not hasattr(row, "player"):
             return None
         return json.loads(row.player), unpack(row.result)
+
+    async def delete(self, pid: str):
+        await self._init()
+        await self.db.prepare("DELETE FROM results WHERE id = ?").bind(pid).run()
+        await self.db.prepare("DELETE FROM players WHERE id = ?").bind(pid).run()
+
+    # --- accounts
+    async def _first(self, sql: str, *args):
+        await self._init()
+        row = await self.db.prepare(sql).bind(*args).first()
+        if row is None:
+            return None
+        try:
+            return row.to_py()
+        except AttributeError:
+            return row if isinstance(row, dict) else {k: getattr(row, k) for k in dir(row) if not k.startswith("_")}
+
+    async def _run(self, sql: str, *args):
+        await self._init()
+        await self.db.prepare(sql).bind(*args).run()
+
+    async def put_challenge(self, challenge: str, kind: str, data: str, expires: int):
+        await self._run("DELETE FROM challenges WHERE expires < ?", int(time.time()))
+        await self._run("INSERT INTO challenges (challenge, kind, data, expires) VALUES (?, ?, ?, ?)",
+                        challenge, kind, data or "", expires)
+
+    async def take_challenge(self, challenge: str, kind: str):
+        row = await self._first("SELECT kind, data, expires FROM challenges WHERE challenge = ?", challenge)
+        await self._run("DELETE FROM challenges WHERE challenge = ?", challenge)
+        if not row or row["kind"] != kind or int(row["expires"]) < int(time.time()):
+            return None
+        return row["data"]
+
+    async def create_user(self, uid: str):
+        await self._run("INSERT INTO users (id, player_id, created_at) VALUES (?, NULL, ?)", uid, int(time.time()))
+
+    async def get_user(self, uid: str):
+        return await self._first("SELECT id, player_id, created_at FROM users WHERE id = ?", uid)
+
+    async def set_user_player(self, uid: str, pid: str | None):
+        await self._run("UPDATE users SET player_id = ? WHERE id = ?", pid, uid)
+
+    async def add_credential(self, cid: str, uid: str, key: dict, count: int):
+        await self._run("INSERT INTO credentials (id, user_id, pubkey, sign_count, created_at) VALUES (?, ?, ?, ?, ?)",
+                        cid, uid, json.dumps(key), count, int(time.time()))
+
+    async def get_credential(self, cid: str):
+        row = await self._first("SELECT id, user_id, pubkey, sign_count FROM credentials WHERE id = ?", cid)
+        if row:
+            row["pubkey"] = json.loads(row["pubkey"])
+        return row
+
+    async def set_sign_count(self, cid: str, count: int):
+        await self._run("UPDATE credentials SET sign_count = ? WHERE id = ?", count, cid)
+
+    async def create_session(self, token: str, uid: str, expires: int):
+        await self._run("DELETE FROM sessions WHERE expires < ?", int(time.time()))
+        await self._run("INSERT INTO sessions (token, user_id, expires) VALUES (?, ?, ?)", token, uid, expires)
+
+    async def get_session_user(self, token: str):
+        row = await self._first("SELECT user_id, expires FROM sessions WHERE token = ?", token)
+        return row["user_id"] if row and int(row["expires"]) >= int(time.time()) else None
+
+    async def delete_session(self, token: str):
+        await self._run("DELETE FROM sessions WHERE token = ?", token)

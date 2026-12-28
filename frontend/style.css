@@ -1,4 +1,5 @@
 :root { --bg:#0f1115; --panel:#181b22; --line:#2a2f3a; --text:#e6e8ee; --muted:#8a90a0; --acc:#4f8cff; --good:#3fb97a; }
+[hidden] { display:none !important; }
 * { box-sizing: border-box; }
 body { margin:0; font:14px/1.4 system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); }
 header { display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid var(--line); }
@@ -73,3 +74,10 @@ th.c { text-align:center; }
 .unl { cursor:pointer; color:var(--muted); }
 .compact + .compact { margin-top:14px; }
 .tablewrap.compact { margin-bottom:14px; }
+.auth { max-width:520px; margin:40px auto; padding:24px; background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+.auth h2 { margin:0 0 8px; }
+.auth-buttons { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+.auth button, button.ghost { font:inherit; padding:10px 16px; border-radius:8px; cursor:pointer; border:1px solid var(--acc); }
+.auth #login { background:var(--acc); color:#fff; }
+button.ghost { background:transparent; color:var(--text); border-color:var(--line); }
+header button.ghost { padding:6px 12px; margin-left:8px; font-size:14px; }

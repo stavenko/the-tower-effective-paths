@@ -10,12 +10,23 @@
 <header>
   <button id="menu" class="menu" type="button" aria-label="Разделы" hidden>☰</button>
   <h1>Effective Paths</h1>
-  <label class="upload">
+  <label class="upload" id="upload" hidden>
     <input type="file" id="file" hidden>
     <span id="upload-label">Загрузить tool_export.json</span>
   </label>
+  <button id="logout" class="ghost" type="button" hidden>Выйти</button>
 </header>
 <p id="status" class="status"></p>
+
+<section id="auth" class="auth" hidden>
+  <h2>Вход</h2>
+  <p class="desc">Вход по пасскею: Face ID, Touch ID, отпечаток или ключ. Пароль не нужен.
+    В аккаунте хранится один импорт: новый файл заменяет прошлый.</p>
+  <div class="auth-buttons">
+    <button id="login" type="button">Войти по пасскею</button>
+    <button id="signup" type="button" class="ghost">Создать аккаунт</button>
+  </div>
+</section>
 
 <main id="app" hidden>
 <nav id="side" class="side"></nav>

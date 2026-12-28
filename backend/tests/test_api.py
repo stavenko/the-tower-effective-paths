@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from app import main
 from app.local import app
 from app.store import FileStore
+from passkey_helper import sign_up
 
 EX = Path(__file__).resolve().parents[2] / "examples" / "player.full.json"
 
@@ -12,6 +13,7 @@ EX = Path(__file__).resolve().parents[2] / "examples" / "player.full.json"
 def test_upload_get_settings(tmp_path):
     main._file_store = FileStore(tmp_path)
     c = TestClient(app)
+    sign_up(c)
     r = c.post("/api/players", content=EX.read_bytes(), headers={"X-Filename": "player.full.json"})
     assert r.status_code == 200, r.text
     d = r.json()
@@ -24,8 +26,11 @@ def test_upload_get_settings(tmp_path):
     assert c.get("/").status_code == 200 and "Effective Paths" in c.get("/").text
 
 
-def test_bad_file():
+def test_bad_file(tmp_path):
+    main._file_store = FileStore(tmp_path)
     c = TestClient(app)
+    sign_up(c)
+    sign_up(c)
     r = c.post("/api/players", content=b"\x00\x01garbage", headers={"X-Filename": "x.dat"})
     assert r.status_code == 422
 
@@ -33,6 +38,7 @@ def test_bad_file():
 def test_settings_extra_toggle(tmp_path):
     main._file_store = FileStore(tmp_path)
     c = TestClient(app)
+    sign_up(c)
     pid = c.post("/api/players", content=EX.read_bytes(), headers={"X-Filename": "player.full.json"}).json()["id"]
     r = c.post(f"/api/players/{pid}/settings", json={"extra": {"regen_include_wall": False, "junk": 1}}).json()
     assert r["settings"]["extra"]["regen_include_wall"] is False and "junk" not in r["settings"]["extra"]
