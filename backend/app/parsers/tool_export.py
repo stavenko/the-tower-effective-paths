@@ -56,20 +56,34 @@ def _labs(d: dict, c: dict) -> dict[str, int]:
     return out
 
 
+def _owned_levels(d: dict, key: str, width: int = 20) -> list[int]:
+    """Bought level per slot: the max over the current loadout and every
+    workshop preset (Preset<key> holds the presets back to back, 20 slots each);
+    a preset can only use levels that were bought."""
+    out = [_int(x) for x in _list(d, key)]
+    pre = _list(d, "Preset" + key)
+    for i, x in enumerate(pre):
+        j = i % width
+        if j >= len(out):
+            out += [0] * (j + 1 - len(out))
+        out[j] = max(out[j], _int(x))
+    return out
+
+
 def _workshop(d: dict, c: dict) -> tuple[dict, dict]:
     ws, wsp = {}, {}
     for cat, key in (("attack", "UpgradeWorkshopLevel"), ("defense", "UpgradeWorkshopDefenseLevel"),
                      ("utility", "UpgradeWorkshopUtilityLevel")):
-        for i, lv in enumerate(_list(d, key)):
+        for i, lv in enumerate(_owned_levels(d, key)):
             name = _at(c["workshop"][cat], i, None)
             if name:
-                ws[name] = _int(lv)
+                ws[name] = lv
     for cat, key in (("attack", "EnhancementLevel"), ("defense", "EnhancementDefenseLevel"),
                      ("utility", "EnhancementUtilityLevel")):
-        for i, lv in enumerate(_list(d, key)):
+        for i, lv in enumerate(_owned_levels(d, key)):
             name = _at(c["workshop_plus"][cat], i, None)
             if name:
-                wsp[name] = _int(lv)
+                wsp[name] = lv
     return ws, wsp
 
 

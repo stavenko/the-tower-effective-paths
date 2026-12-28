@@ -112,3 +112,11 @@ def test_calculators_present():
     assert "error" not in c and c["uws"] and c["bots"] and len(c["bot_cd"]) == 5
     gb = next(b for b in c["bot_cd"] if b["bot"] == "Golden Bot")
     assert gb["lab_levels"][-1]["level"] == 25 and gb["medal"]["levels"][0]["value"] == 120
+
+
+def test_workshop_levels_are_max_over_presets():
+    d = _export()
+    d["EnhancementLevel"] = [5, 0, 0]
+    d["PresetEnhancementLevel"] = [5, 0, 0] + [0] * 17 + [3, 0, 70] + [0] * 17
+    p = _parse(d)
+    assert p.workshop_plus["Damage"] == 5 and p.workshop_plus["Critical Factor"] == 70
