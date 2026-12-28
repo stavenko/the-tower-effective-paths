@@ -92,6 +92,9 @@ function render() {
 
 function renderView() {
   const p = state.data.paths.find((x) => x.id === state.path);
+  // only the settings that act on this path
+  $("#fs-hp").hidden = !(p && p.tab === "hp" && p.id !== "hp.regen");
+  $("#fs-regen").hidden = !(p && p.id === "hp.regen");
   const v = $("#view");
   if (!p) { v.innerHTML = ""; return; }
   if (p.error) { v.innerHTML = `<p class="status error">Ошибка расчёта: ${esc(p.error)}</p>`; return; }
