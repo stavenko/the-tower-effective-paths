@@ -134,3 +134,13 @@ def test_global_profiles_are_variants():
     assert [x["name"] for x in r["profiles"]] == ["Farm", "Power"]
     assert {x["variant"].get("profile") for x in r["paths"]} == {0, 1}
     assert set(r["profile_by"]) == {"0", "1"}
+
+
+def test_sync_goal():
+    from app.sync import build_sync, _is_synced, _synced_calls
+    assert _is_synced({"gt": 180, "dw": 180, "bh": 90, "gb": 90})
+    assert not _is_synced({"gt": 180, "dw": 180, "bh": 100, "gb": 90})
+    assert _synced_calls({"gt": 180, "dw": 180, "bh": 90, "gb": 90}, 1800) == 11
+    assert _synced_calls({"gt": 180, "dw": 180, "bh": 100, "gb": 90}, 1800) == 3     # t = 0, 900, 1800
+    r = compute_all(_parse(_export()))
+    assert "sync" in r

@@ -4,6 +4,7 @@ import json
 import time
 
 from .calculators import build_calculators
+from .sync import build_sync
 from .engine import run_path
 from .paths import TABS, all_models
 from .player import PlayerState
@@ -11,7 +12,7 @@ from .player_schema import normalize
 from .profile import build_profile
 
 
-RESULT_VERSION = 6   # bump when stored results must be recomputed on load
+RESULT_VERSION = 7   # bump when stored results must be recomputed on load
 
 
 COST_MODES = ("D+FT", "Max(D,FT)", "DO", "FTO")
@@ -85,6 +86,8 @@ def compute_all(player: PlayerState) -> dict:
         "profile": build_profile(player),
         "paths": paths,
         "calc": _safe(build_calculators, player),
+        "sync": _safe(build_sync, player),
+        "sync_by": {str(i): _safe(build_sync, player_for({"profile": i})) for i in preset_ids},
         "settings": player.settings.__dict__,
         "variant_steps": VARIANT_STEPS,
         "profiles": [{"index": pr["index"], "name": pr["name"]} for pr in ws_presets],

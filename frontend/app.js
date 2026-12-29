@@ -93,7 +93,8 @@ function render() {
   $("#side").innerHTML =
     `<a class="item ${state.tab === "profile" ? "on" : ""}" data-tab="profile">Профиль</a>` +
     d.tabs.map((t) => `<div class="group">${esc(t.title)}</div>` + pathsOfTab(t.id).map((p) =>
-      `<a class="item ${p.id === state.path && t.id === state.tab ? "on" : ""}" data-tab="${t.id}" data-path="${p.id}">${esc(p.title)}</a>`).join("")).join("") +
+      `<a class="item ${p.id === state.path && t.id === state.tab ? "on" : ""}" data-tab="${t.id}" data-path="${p.id}">${esc(p.title)}</a>`).join("") +
+      (t.id === "econ" && d.sync ? `<a class="item ${state.path === SYNC ? "on" : ""}" data-tab="econ" data-path="${SYNC}">Синхронизация</a>` : "")).join("") +
     `<div class="group">Калькуляторы</div>` + CALCS.map(([id, title]) =>
       `<a class="item ${state.tab === "calc" && state.path === id ? "on" : ""}" data-tab="calc" data-path="${id}">${title}</a>`).join("");
   $("#menu").hidden = false;
@@ -103,6 +104,10 @@ function render() {
     if (!CALCS.find(([id]) => id === state.path)) state.path = CALCS[0][0];
     $("#title").textContent = `Калькуляторы · ${CALCS.find(([id]) => id === state.path)[1]}`;
     $("#paths").innerHTML = ""; renderCalc(); return;
+  }
+  if (state.path === SYNC) {
+    $("#title").textContent = "Экономика · Синхронизация"; $("#paths").innerHTML = "";
+    showFilters(null); renderSync(); return;
   }
   const ps = pathsOfTab(state.tab);
   if (!ps.find((p) => p.id === state.path)) state.path = ps[0]?.id ?? null;
@@ -287,6 +292,44 @@ function levelOptions(r, t) {
 function fmtFull(x) { return typeof x === "number" ? x.toLocaleString("ru-RU", { maximumFractionDigits: 3 }) : esc(x ?? "—"); }
 function fmtVal(v) { return fmtFull(v); }
 
+// ------------------------------------------------------------------ sync
+const SYNC = "econ.sync";
+const SYNC_UW = [["gt", "Golden Tower"], ["dw", "Death Wave"], ["bh", "Black Hole"], ["gb", "Golden Bot"]];
+function renderSync() {
+  const d = (state.data.sync_by || {})[state.f?.profile] || state.data.sync;
+  const v = $("#view");
+  if (!d || d.error) { v.innerHTML = `<p class="status error">${esc(d?.error || "Нет данных")}</p>`; return; }
+  const n = d.now, g = d.goal;
+  const cd = (x) => `${fmtFull(x)} с`;
+  const status = d.synced
+    ? `<span class="hl">Синхронизировано</span>: на каждый вызов GT и DW приходится вызов BH и бота.`
+    : `<span class="neg">Не синхронизировано</span>: не каждый вызов GT и DW совпадает с BH и ботом.`;
+  const table = `<table class="compact"><thead><tr><th class="l"></th>
+      <th class="sep">КД сейчас</th><th>Вызовов</th>${g ? `<th class="sep">КД цель</th><th>Вызовов</th>` : ""}</tr></thead><tbody>
+    ${SYNC_UW.map(([k, name]) => `<tr><td class="l">${name}</td>
+      <td class="sep">${cd(n.cd[k])}</td><td>${fmtFull(n.calls[k])}</td>
+      ${g ? `<td class="sep ${g.cd[k] !== n.cd[k] ? "hl" : ""}">${cd(g.cd[k])}</td><td>${fmtFull(g.calls[k])}</td>` : ""}</tr>`).join("")}
+    </tbody><tfoot><tr><td class="l">Синхронных вызовов</td><td class="sep"></td><td><b>${fmtFull(n.synced_calls)}</b></td>
+      ${g ? `<td class="sep"></td><td><b class="hl">${fmtFull(g.synced_calls)}</b></td>` : ""}</tr></tfoot></table>`;
+  const steps = g ? `<table class="compact"><thead><tr><th class="l">Апгрейд</th><th>Уровень</th><th>КД</th><th>Цена</th></tr></thead><tbody>
+    ${d.steps.map((st) => `<tr><td class="l">${esc(st.what)}</td><td>${st.from} → ${st.to}</td>
+      <td>${st.kind === "lab" ? `−${st.to - st.from} с` : `${fmtFull(st.cd_from)} → ${fmtFull(st.cd_to)} с`}</td>
+      <td>${st.kind === "uw" ? `${fmtFull(st.stones)} камней` : st.kind === "bot" ? `${fmtFull(st.medals)} медалей`
+        : `${fmtNum(st.coins)} монет · ${fmtDur(st.seconds)}`}</td></tr>`).join("")}
+    </tbody><tfoot><tr><td class="l">Всего</td><td></td><td></td><td>${[
+      d.total.stones ? `${fmtFull(d.total.stones)} камней` : "", d.total.medals ? `${fmtFull(d.total.medals)} медалей` : "",
+      d.total.coins ? `${fmtNum(d.total.coins)} монет · ${fmtDur(d.total.seconds)} лаб` : ""].filter(Boolean).join(" · ")}</td></tr></tfoot></table>` : "";
+  v.innerHTML = `<p class="desc">${status} Ран ≈ ${fmtFull(d.run_waves)} волн (${fmtDur(d.run_s)} игрового времени).</p>
+    <div class="summary">
+      <div>Синхронных вызовов<b>${fmtFull(n.synced_calls)}${g ? ` → ${fmtFull(g.synced_calls)}` : ""}</b></div>
+      ${g ? `<div>Прирост eEcon<b class="gain">+${fmtPct(g.gain_pct)}</b></div>` : ""}
+    </div>
+    <h3>${d.synced ? "Следующая синхронизация" : "Цель синхронизации"}</h3>
+    ${g ? "" : `<p class="empty">${d.synced ? "Следующей синхронизации нет: кулдауны уже нельзя опустить так, чтобы они снова совпали." : "Синхронизацию не достичь из текущих уровней."}</p>`}
+    <div class="tablewrap">${table}</div>${steps ? `<h3>Путь до цели</h3><div class="tablewrap">${steps}</div>` : ""}
+    ${d.note ? `<p class="desc">${esc(d.note)}</p>` : ""}`;
+}
+
 function renderCalc() {
   const c = state.data.calc;
   const v = $("#view");
@@ -446,6 +489,7 @@ const EXTRA_CHECKS = ["regen_include_wall", "hp_include_wall"];
 // the filter bar shows only what acts on the page: path p (null on the profile page)
 function showFilters(p) {
   const on = new Set();
+  if (state.path === SYNC) { on.add("profile"); }
   if (state.tab !== "calc") on.add("profile");
   if (p) {
     on.add("path");
@@ -560,7 +604,7 @@ $("#settings").addEventListener("input", (e) => {
   const el = e.target, k = el.name;
   if (LOCAL_KEYS.includes(k)) {
     state.f[k] = el.type === "checkbox" ? el.checked : el.value;
-    if (state.tab !== "profile" && state.tab !== "calc") renderView();
+    if (state.tab !== "profile" && state.tab !== "calc" && state.path !== SYNC) renderView();
     return;
   }
   clearTimeout(recalcTimer);
