@@ -79,7 +79,8 @@ async def _start_session(request: Request, response: Response, uid: str):
 @app.get("/api/auth/me")
 async def me(request: Request):
     u = await current_user(request)
-    return {"user": {"id": u["id"]} if u else None, "player_id": (u or {}).get("player_id")}
+    return {"user": {"id": u["id"]} if u else None, "player_id": (u or {}).get("player_id"),
+            "version": RESULT_VERSION}
 
 
 @app.post("/api/auth/register/begin")

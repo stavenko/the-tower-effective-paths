@@ -306,12 +306,16 @@ function renderSync() {
   const status = d.synced ? `<span class="hl">Синхронизировано</span>` : `<span class="neg">Не синхронизировано</span>`;
   const price = (t) => [t.stones ? `${fmtFull(t.stones)} камней` : "", t.medals ? `${fmtFull(t.medals)} медалей` : "",
     t.coins ? `${fmtNum(t.coins)} монет · ${fmtDur(t.seconds)} лаб` : ""].filter(Boolean).join(" · ") || "—";
-  const list = chain.length ? `<table class="compact"><thead><tr>
-      <th class="l">Синхронизация</th><th>Доход</th><th>Камни</th><th>Медали</th><th>Монеты на лабы</th><th>Время лаб</th></tr></thead><tbody>
+  // price of each step (from the previous sync) and the running total from the current levels
+  const KEYS = ["stones", "medals", "coins", "seconds"];
+  const stepCost = chain.map((c, i) => Object.fromEntries(KEYS.map((k) => [k, c.total[k] - (i ? chain[i - 1].total[k] : 0)])));
+  const cells = (t, sep) => `<td class="${sep ? "sep" : ""}">${t.stones ? fmtFull(t.stones) : "—"}</td><td>${t.medals ? fmtFull(t.medals) : "—"}</td>
+      <td>${t.coins ? fmtNum(t.coins) : "—"}</td><td>${fmtDur(t.seconds)}</td>`;
+  const list = chain.length ? `<table class="compact"><thead>
+      <tr><th class="l" rowspan="2">Синхронизация</th><th rowspan="2">Доход</th><th class="sep c" colspan="4">За шаг</th><th class="sep c" colspan="4">Всего</th></tr>
+      <tr>${["Камни", "Медали", "Монеты", "Лабы"].map((h, k) => `<th class="${k ? "" : "sep"}">${h}</th>`).join("").repeat(2)}</tr></thead><tbody>
     ${chain.map((c, i) => `<tr class="${i === 0 ? "best" : ""}"><td class="l">${cds(c.cd)}</td>
-      <td class="gain">+${fmtPct(c.gain_pct)}</td>
-      <td>${c.total.stones ? fmtFull(c.total.stones) : "—"}</td><td>${c.total.medals ? fmtFull(c.total.medals) : "—"}</td>
-      <td>${c.total.coins ? fmtNum(c.total.coins) : "—"}</td><td>${fmtDur(c.total.seconds)}</td></tr>`).join("")}
+      <td class="gain">+${fmtPct(c.gain_pct)}</td>${cells(stepCost[i], true)}${cells(c.total, true)}</tr>`).join("")}
     </tbody></table>` : `<p class="empty">${d.synced ? "Следующей синхронизации нет: BH и бот уже на минимуме." : "Синхронизацию не достичь из текущих уровней."}</p>`;
   const g = chain[0];
   const steps = g ? `<table class="compact"><thead><tr><th class="l">Апгрейд</th><th>Уровень</th><th>КД</th><th>Цена</th></tr></thead><tbody>
@@ -323,7 +327,7 @@ function renderSync() {
   v.innerHTML = `<p class="desc">${status}: ${nowTxt}.</p>
     ${g ? `<div class="summary"><div>${d.synced ? "Следующая синхронизация" : "Синхронизация"}<b>${cds(g.cd)}</b></div>
       <div>Доход<b class="gain">+${fmtPct(g.gain_pct)}</b></div></div>` : ""}
-    <h3>Все синхронизации дальше</h3><p class="desc">Доход и цена — от текущих уровней.</p>
+    <h3>Все синхронизации дальше</h3><p class="desc">«За шаг» — от предыдущей синхронизации, «Всего» и доход — от текущих уровней.</p>
     <div class="tablewrap">${list}</div>
     ${steps ? `<h3>Путь до ${cds(g.cd)}</h3><div class="tablewrap">${steps}</div>` : ""}
     ${d.note ? `<p class="desc">${esc(d.note)}</p>` : ""}`;
@@ -657,7 +661,8 @@ async function afterLogin(me) {
   // the cached result instantly, then the fresh one from the server
   try {
     const cached = JSON.parse(localStorage.getItem("ep_result") || "null");
-    if (cached && cached.id === me.player_id) load(cached);
+    if (cached && cached.id === me.player_id && cached.version === me.version) load(cached);
+    else setStatus("Сайт обновился — пересчитываю твой файл…");
   } catch { /* ignore broken cache */ }
   try { load(await api(`/api/players/${me.player_id}`)); }
   catch (err) { setStatus(err.message, true); }
