@@ -1,8 +1,9 @@
 """«Синхронизация» (Economy): Golden Tower, Death Wave, Black Hole and Golden Bot
 firing together.
 
-Synced: GT and DW have the same cooldown T and the BH and Golden Bot cooldowns
-divide T, so every GT / DW call comes with a BH and a bot call. The effect is
+Synced: GT and DW have the same cooldown T, BH and Golden Bot have the same
+cooldown and it divides T, so every GT / DW call comes with a BH and a bot call. The page lists
+every further synced set down to the shortest cooldowns (BH / bot 50 s). The effect is
 the number of such synced calls in a run of RUN_WAVES waves (and the eEcon sync
 multiplier, EPC_SYNC, for the same cooldowns).
 
@@ -96,7 +97,7 @@ def _synced_calls(cds: dict[str, float], run_s: float) -> int:
 
 def _is_synced(cds: dict[str, float]) -> bool:
     T = cds["gt"]
-    if abs(T - cds["dw"]) > EPS:
+    if abs(T - cds["dw"]) > EPS or abs(cds["bh"] - cds["gb"]) > EPS:
         return False
     return all(abs(T / cds[k] - round(T / cds[k])) < 1e-3 for k in ("bh", "gb"))
 
@@ -141,21 +142,18 @@ def build_sync(p: PlayerState) -> dict:
 
     synced = _is_synced(now)
     T_now = now["gt"]
-    best = None
+    # GT : BH stays as it is when synced (180/90 -> 160/80 -> ... -> 100/50), else 1 : 1 or 2 : 1
+    ratios = {round(T_now / now["bh"])} if synced else {1, 2}
+    configs = []                      # cheapest synced set for every reachable T, longest T first
     for T in sorted(set(opts["gt"]) & set(opts["dw"]), reverse=True):
-        if synced and T >= T_now - EPS:
+        if T > T_now + EPS or (synced and T >= T_now - EPS):
             continue
         bh = [v for v in opts["bh"] if v > 0 and abs(T / v - round(T / v)) < 1e-3]
         gb = [v for v in opts["gb"] if v > 0 and abs(T / v - round(T / v)) < 1e-3]
-        if not bh or not gb:
+        both = sorted((v for v in set(bh) & set(gb) if round(T / v) in ratios), reverse=True)
+        if not both:
             continue
-        b = max(bh)                   # the longest fitting cooldown is the cheapest
-        g = min(gb, key=lambda v: (opts["gb"][v][1], opts["gb"][v][3]))
-        stones = opts["gt"][T][1] + opts["dw"][T][1] + opts["bh"][b][1]
-        cost = (stones, opts["gb"][g][1], opts["gb"][g][3])
-        if best is None or cost < best[0]:
-            best = (cost, {"gt": T, "dw": T, "bh": b, "gb": g})
-
+        configs.append({"gt": T, "dw": T, "bh": both[0], "gb": both[0]})   # longest = cheapest
     def state(cds):
         return {"cd": cds, "calls": {k: int(run_s // cds[k]) + 1 for k in cds},
                 "synced_calls": _synced_calls(cds, run_s), "sync_mult": sync_mult(cds)}
@@ -164,28 +162,38 @@ def build_sync(p: PlayerState) -> dict:
            "levels": {**levels, "gb_medal": m_cur, "gb_lab": lab_cur}, "goal": None, "steps": [],
            "note": "Galaxy Compressor / Multiverse Nexus сдвигают кулдауны во время рана — здесь не учтено."
            if (x["ap7"] + s["at7"] or s["mvn"]) else None}
-    if not best:
+    if not configs:
         return out
-    goal = best[1]
-    g = state(goal)
-    g["gain_pct"] = (g["sync_mult"] / out["now"]["sync_mult"] - 1) * 100
-    out["goal"] = g
-    steps = []
-    for k, uw, _ in UWS:
-        lv, stones = opts[k][goal[k]]
-        if lv > levels[k]:
-            steps.append({"what": f"{uw} · Cooldown", "kind": "uw", "from": levels[k], "to": lv,
-                          "cd_from": now[k], "cd_to": goal[k], "stones": stones})
-    m, med, lab_to, coins, secs = opts["gb"][goal["gb"]]
     medal_cd = src("bots/bot_upgrades.json")["groups"]["Golden Bot"]["Cooldown"]["value"]
-    if m > m_cur:
-        steps.append({"what": "Golden Bot · Cooldown (медали)", "kind": "bot", "from": m_cur, "to": m,
-                      "cd_from": medal_cd[m_cur], "cd_to": medal_cd[m], "medals": med})
-    if lab_to > lab_cur:
-        steps.append({"what": f"Лаба «{GB_LAB}»", "kind": "lab", "from": lab_cur, "to": lab_to,
-                      "cd_from": -lab_cur, "cd_to": -lab_to, "coins": coins, "seconds": secs})
-    out["steps"] = steps
-    out["total"] = {"stones": sum(st.get("stones", 0) for st in steps),
-                    "medals": sum(st.get("medals", 0) for st in steps),
-                    "coins": coins if lab_to > lab_cur else 0, "seconds": secs if lab_to > lab_cur else 0}
+
+    def path_to(goal):
+        steps = []
+        for k, uw, _ in UWS:
+            lv, stones = opts[k][goal[k]]
+            if lv > levels[k]:
+                steps.append({"what": f"{uw} · Cooldown", "kind": "uw", "from": levels[k], "to": lv,
+                              "cd_from": now[k], "cd_to": goal[k], "stones": stones})
+        m, med, lab_to, coins, secs = opts["gb"][goal["gb"]]
+        if m > m_cur:
+            steps.append({"what": "Golden Bot · Cooldown (медали)", "kind": "bot", "from": m_cur, "to": m,
+                          "cd_from": medal_cd[m_cur], "cd_to": medal_cd[m], "medals": med})
+        if lab_to > lab_cur:
+            steps.append({"what": f"Лаба «{GB_LAB}»", "kind": "lab", "from": lab_cur, "to": lab_to,
+                          "coins": coins, "seconds": secs})
+        total = {"stones": sum(st.get("stones", 0) for st in steps),
+                 "medals": sum(st.get("medals", 0) for st in steps),
+                 "coins": sum(st.get("coins", 0) for st in steps),
+                 "seconds": sum(st.get("seconds", 0) for st in steps)}
+        return steps, total
+
+    base = out["now"]["sync_mult"]
+    chain = []
+    for cfg in configs:
+        st = state(cfg)
+        st["gain_pct"] = (st["sync_mult"] / base - 1) * 100
+        st["steps"], st["total"] = path_to(cfg)
+        chain.append(st)
+    out["chain"] = chain
+    out["goal"] = chain[0]
+    out["steps"], out["total"] = chain[0]["steps"], chain[0]["total"]
     return out

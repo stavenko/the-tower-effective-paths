@@ -299,27 +299,33 @@ function renderSync() {
   const d = (state.data.sync_by || {})[state.f?.profile] || state.data.sync;
   const v = $("#view");
   if (!d || d.error) { v.innerHTML = `<p class="status error">${esc(d?.error || "Нет данных")}</p>`; return; }
-  const n = d.now, g = d.goal;
-  const cd = (x) => `${fmtFull(x)} с`;
-  const status = d.synced
-    ? `<span class="hl">Синхронизировано</span>: на каждый вызов GT и DW приходится вызов BH и бота.`
-    : `<span class="neg">Не синхронизировано</span>: не каждый вызов GT и DW совпадает с BH и ботом.`;
-  const table = `<table class="compact"><thead><tr><th class="l"></th><th class="sep">КД сейчас</th>${g ? `<th class="sep">КД цель</th>` : ""}</tr></thead><tbody>
-    ${SYNC_UW.map(([k, name]) => `<tr><td class="l">${name}</td><td class="sep">${cd(n.cd[k])}</td>
-      ${g ? `<td class="sep ${g.cd[k] !== n.cd[k] ? "hl" : ""}">${cd(g.cd[k])}</td>` : ""}</tr>`).join("")}</tbody></table>`;
+  const n = d.now, chain = d.chain || [];
+  const cds = (c) => `GT/DW ${fmtFull(c.gt)} с · BH/бот ${fmtFull(c.bh)} с`;
+  const nowTxt = d.synced ? cds(n.cd)
+    : `GT ${fmtFull(n.cd.gt)} с · DW ${fmtFull(n.cd.dw)} с · BH ${fmtFull(n.cd.bh)} с · бот ${fmtFull(n.cd.gb)} с`;
+  const status = d.synced ? `<span class="hl">Синхронизировано</span>` : `<span class="neg">Не синхронизировано</span>`;
+  const price = (t) => [t.stones ? `${fmtFull(t.stones)} камней` : "", t.medals ? `${fmtFull(t.medals)} медалей` : "",
+    t.coins ? `${fmtNum(t.coins)} монет · ${fmtDur(t.seconds)} лаб` : ""].filter(Boolean).join(" · ") || "—";
+  const list = chain.length ? `<table class="compact"><thead><tr>
+      <th class="l">Синхронизация</th><th>Доход</th><th>Камни</th><th>Медали</th><th>Монеты на лабы</th><th>Время лаб</th></tr></thead><tbody>
+    ${chain.map((c, i) => `<tr class="${i === 0 ? "best" : ""}"><td class="l">${cds(c.cd)}</td>
+      <td class="gain">+${fmtPct(c.gain_pct)}</td>
+      <td>${c.total.stones ? fmtFull(c.total.stones) : "—"}</td><td>${c.total.medals ? fmtFull(c.total.medals) : "—"}</td>
+      <td>${c.total.coins ? fmtNum(c.total.coins) : "—"}</td><td>${fmtDur(c.total.seconds)}</td></tr>`).join("")}
+    </tbody></table>` : `<p class="empty">${d.synced ? "Следующей синхронизации нет: BH и бот уже на минимуме." : "Синхронизацию не достичь из текущих уровней."}</p>`;
+  const g = chain[0];
   const steps = g ? `<table class="compact"><thead><tr><th class="l">Апгрейд</th><th>Уровень</th><th>КД</th><th>Цена</th></tr></thead><tbody>
-    ${d.steps.map((st) => `<tr><td class="l">${esc(st.what)}</td><td>${st.from} → ${st.to}</td>
+    ${g.steps.map((st) => `<tr><td class="l">${esc(st.what)}</td><td>${st.from} → ${st.to}</td>
       <td>${st.kind === "lab" ? `−${st.to - st.from} с` : `${fmtFull(st.cd_from)} → ${fmtFull(st.cd_to)} с`}</td>
       <td>${st.kind === "uw" ? `${fmtFull(st.stones)} камней` : st.kind === "bot" ? `${fmtFull(st.medals)} медалей`
         : `${fmtNum(st.coins)} монет · ${fmtDur(st.seconds)}`}</td></tr>`).join("")}
-    </tbody><tfoot><tr><td class="l">Всего</td><td></td><td></td><td>${[
-      d.total.stones ? `${fmtFull(d.total.stones)} камней` : "", d.total.medals ? `${fmtFull(d.total.medals)} медалей` : "",
-      d.total.coins ? `${fmtNum(d.total.coins)} монет · ${fmtDur(d.total.seconds)} лаб` : ""].filter(Boolean).join(" · ")}</td></tr></tfoot></table>` : "";
-  v.innerHTML = `<p class="desc">${status}</p>
-    ${g ? `<div class="summary"><div>Доход после цели<b class="gain">+${fmtPct(g.gain_pct)}</b></div></div>` : ""}
-    <h3>${d.synced ? "Следующая синхронизация" : "Цель синхронизации"}</h3>
-    ${g ? "" : `<p class="empty">${d.synced ? "Следующей синхронизации нет: кулдауны уже нельзя опустить так, чтобы они снова совпали." : "Синхронизацию не достичь из текущих уровней."}</p>`}
-    <div class="tablewrap">${table}</div>${steps ? `<h3>Путь до цели</h3><div class="tablewrap">${steps}</div>` : ""}
+    </tbody><tfoot><tr><td class="l">Всего</td><td></td><td></td><td>${price(g.total)}</td></tr></tfoot></table>` : "";
+  v.innerHTML = `<p class="desc">${status}: ${nowTxt}.</p>
+    ${g ? `<div class="summary"><div>${d.synced ? "Следующая синхронизация" : "Синхронизация"}<b>${cds(g.cd)}</b></div>
+      <div>Доход<b class="gain">+${fmtPct(g.gain_pct)}</b></div></div>` : ""}
+    <h3>Все синхронизации дальше</h3><p class="desc">Доход и цена — от текущих уровней.</p>
+    <div class="tablewrap">${list}</div>
+    ${steps ? `<h3>Путь до ${cds(g.cd)}</h3><div class="tablewrap">${steps}</div>` : ""}
     ${d.note ? `<p class="desc">${esc(d.note)}</p>` : ""}`;
 }
 

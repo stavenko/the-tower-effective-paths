@@ -140,6 +140,7 @@ def test_sync_goal():
     from app.sync import build_sync, _is_synced, _synced_calls
     assert _is_synced({"gt": 180, "dw": 180, "bh": 90, "gb": 90})
     assert not _is_synced({"gt": 180, "dw": 180, "bh": 100, "gb": 90})
+    assert not _is_synced({"gt": 150, "dw": 150, "bh": 50, "gb": 75})       # BH and bot apart
     assert _synced_calls({"gt": 180, "dw": 180, "bh": 90, "gb": 90}, 1800) == 11
     assert _synced_calls({"gt": 180, "dw": 180, "bh": 100, "gb": 90}, 1800) == 3     # t = 0, 900, 1800
     r = compute_all(_parse(_export()))
