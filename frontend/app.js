@@ -489,17 +489,44 @@ document.addEventListener("click", (e) => {
   else if (t.dataset.view) { state.view = t.dataset.view; renderView(); }
 });
 
+// the upload button shows the upload's progress while disabled
+function uploadBtn(text, busy) {
+  $("#upload-label").textContent = text;
+  $("#upload").classList.toggle("busy", busy);
+  $("#file").disabled = busy;
+}
+function sendFile(file) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open("POST", "/api/players");
+    x.setRequestHeader("Content-Type", "application/octet-stream");
+    x.setRequestHeader("X-Filename", encodeURIComponent(file.name));
+    x.upload.onprogress = (e) => {
+      if (e.lengthComputable && e.loaded < e.total) uploadBtn(`Загружаю… ${Math.round(e.loaded / e.total * 100)}%`, true);
+    };
+    x.upload.onload = () => uploadBtn("Считаю пути…", true);
+    x.onload = () => {
+      let body = {};
+      try { body = JSON.parse(x.responseText); } catch (_) {}
+      x.status < 400 ? resolve(body) : reject(new Error(body.detail || `Ошибка ${x.status}`));
+    };
+    x.onerror = () => reject(new Error("Нет связи с сервером"));
+    x.send(file);
+  });
+}
 $("#file").addEventListener("change", async (e) => {
   const file = e.target.files[0];
   if (!file) return;
-  setStatus("Загружаю и считаю пути…");
+  uploadBtn("Загружаю…", true);
   try {
-    load(await api("/api/players", {
-      method: "POST", body: file,
-      headers: { "Content-Type": "application/octet-stream", "X-Filename": encodeURIComponent(file.name) },
-    }));
+    const t0 = performance.now();
+    load(await sendFile(file));
+    uploadBtn(`Готово ✓ ${((performance.now() - t0) / 1000).toFixed(1)} с`, true);
+    setTimeout(() => uploadBtn("Загрузить tool_export.json", false), 2500);
+  } catch (err) {
+    setStatus(err.message, true);
+    uploadBtn("Ошибка — загрузить снова", false);
   }
-  catch (err) { setStatus(err.message, true); }
   e.target.value = "";
 });
 

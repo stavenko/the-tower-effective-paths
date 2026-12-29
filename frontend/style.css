@@ -92,3 +92,4 @@ header button.ghost { padding:6px 12px; margin-left:8px; font-size:14px; }
 .filters .n3 { width:64px; } .filters .n12 { width:150px; }
 .filters .chk { color:var(--text); cursor:pointer; }
 .fnote { color:var(--muted); font-style:italic; }
+.upload.busy span { opacity:.65; cursor:default; }
