@@ -432,9 +432,31 @@ function showFilters(p) {
   for (const el of document.querySelectorAll("#settings [data-show]")) el.hidden = !on.has(el.dataset.show);
 }
 
+// coins/hour: number (1, 1.5 … 900) × unit (K … S); the exact stored value stays until changed
+const CPH_M = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 90,
+  100, 150, 200, 250, 300, 400, 500, 600, 700, 800, 900];
+const CPH_U = ["K", "M", "B", "T", "q", "Q", "s", "S"];
+function fillCph(v) {
+  let u = 0;
+  while (u < CPH_U.length - 1 && v >= 1e3 ** (u + 2)) u++;
+  const x = v / 1e3 ** (u + 1);
+  const m = CPH_M.reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a), CPH_M[0]);
+  $("#cph-m").innerHTML = CPH_M.map((n) => `<option value="${n}">${n}</option>`).join("");
+  $("#cph-u").innerHTML = CPH_U.map((n, i) => `<option value="${i}">${n}</option>`).join("");
+  $("#cph-m").value = m; $("#cph-u").value = u;
+}
+for (const id of ["#cph-m", "#cph-u"]) $(id).addEventListener("input", () => {
+  $("#settings").elements.coin_per_hour.value = +$("#cph-m").value * 1e3 ** (+$("#cph-u").value + 1);
+});
+
 function fillSettings(s) {
   const f = $("#settings");
-  for (const k of ["coin_per_hour", "max_levels_per_upgrade"]) f.elements[k].value = s[k] ?? "";
+  f.elements.coin_per_hour.value = s.coin_per_hour ?? "";
+  const ml = f.elements.max_levels_per_upgrade;
+  if (s.max_levels_per_upgrade && ![...ml.options].some((o) => +o.value === +s.max_levels_per_upgrade))
+    ml.add(new Option(s.max_levels_per_upgrade, s.max_levels_per_upgrade));
+  ml.value = s.max_levels_per_upgrade ?? "";
+  fillCph(+s.coin_per_hour || 0);
   const sp = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
   if (s.lab_speedup && !sp.includes(+s.lab_speedup)) sp.push(+s.lab_speedup), sp.sort((a, b) => a - b);
   f.elements.lab_speedup.innerHTML = sp.map((n) => `<option value="${n}">x${n}</option>`).join("");

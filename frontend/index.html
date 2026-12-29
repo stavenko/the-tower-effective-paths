@@ -49,8 +49,9 @@
         <option value="FTO">только фарм</option>
       </select></label>
     <label class="f" data-show="path">Шагов <select name="steps"></select></label>
-    <label class="f" data-show="path">Макс. ур. на апгрейд <input name="max_levels_per_upgrade" type="number" min="0" max="300" placeholder="—" class="n3"></label>
-    <label class="f" data-show="days">Монет/ч <input name="coin_per_hour" type="number" min="1" step="any" class="n12"></label>
+    <label class="f" data-show="path" title="Сколько уровней одного апгрейда путь может купить, дальше он берёт другие">Не больше уровней одного апгрейда
+      <select name="max_levels_per_upgrade"><option value="">как в таблице</option><option>1</option><option>3</option><option>5</option><option>10</option><option>20</option><option>50</option><option>100</option><option>300</option></select></label>
+    <label class="f" data-show="days">Монет/ч <input name="coin_per_hour" type="hidden"><select id="cph-m"></select><select id="cph-u"></select></label>
     <label class="f" data-show="days">Ускорение лаб <select name="lab_speedup"></select></label>
     <label class="f chk" data-show="hp"><input name="hp_include_wall" type="checkbox"> учитывать стену</label>
     <label class="f chk" data-show="regen"><input name="regen_include_wall" type="checkbox"> учитывать стену</label>
