@@ -70,6 +70,31 @@ def _owned_levels(d: dict, key: str, width: int = 20) -> list[int]:
     return out
 
 
+def _ws_presets(d: dict, c: dict) -> list[dict]:
+    """Workshop presets with their WS and WS+ levels (what the game applies
+    when the preset is on). Empty presets are skipped."""
+    names = _list(d, "WorkshopPresetName")
+    keys = {"workshop": (("attack", "PresetUpgradeWorkshopLevel"), ("defense", "PresetUpgradeWorkshopDefenseLevel"),
+                         ("utility", "PresetUpgradeWorkshopUtilityLevel")),
+            "workshop_plus": (("attack", "PresetEnhancementLevel"), ("defense", "PresetEnhancementDefenseLevel"),
+                              ("utility", "PresetEnhancementUtilityLevel"))}
+    out = []
+    for k in range(max(len(names), 1)):
+        pr = {"index": k, "name": str(_at(names, k, f"Preset {k + 1}") or f"Preset {k + 1}")}
+        for part, cats in keys.items():
+            lv = {}
+            for cat, key in cats:
+                arr = _list(d, key)[k * 20:(k + 1) * 20]
+                for i, x in enumerate(arr):
+                    name = _at(c[part][cat], i, None)
+                    if name:
+                        lv[name] = _int(x)
+            pr[part] = lv
+        if any(pr["workshop"].values()):
+            out.append(pr)
+    return out
+
+
 def _workshop(d: dict, c: dict) -> tuple[dict, dict]:
     ws, wsp = {}, {}
     for cat, key in (("attack", "UpgradeWorkshopLevel"), ("defense", "UpgradeWorkshopDefenseLevel"),
@@ -282,6 +307,8 @@ def parse_tool_export(obj: dict) -> PlayerState:
     if sp:
         settings.lab_speedup = sp
     player = _player(obj)
+    player["ws_presets"] = _ws_presets(obj, c)
+    player["ws_preset_current"] = _int(obj.get("CurrentWorkshopPreset"))
     cph = _coins_per_hour(obj, player["farming_tier"])
     if cph and cph > 0:
         settings.coin_per_hour = round(cph)

@@ -120,3 +120,12 @@ def test_workshop_levels_are_max_over_presets():
     d["PresetEnhancementLevel"] = [5, 0, 0] + [0] * 17 + [3, 0, 70] + [0] * 17
     p = _parse(d)
     assert p.workshop_plus["Damage"] == 5 and p.workshop_plus["Critical Factor"] == 70
+
+
+def test_workshop_presets_are_variants():
+    d = _export()
+    d["WorkshopPresetName"] = ["Farm", "Power"]
+    d["PresetUpgradeWorkshopLevel"] = [500] + [0] * 19 + [900] + [0] * 19
+    r = compute_all(_parse(d))
+    assert [p["name"] for p in r["ws_presets"]] == ["Farm", "Power"]
+    assert {p["variant"].get("ws_preset") for p in r["paths"]} == {0, 1}

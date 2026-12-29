@@ -57,7 +57,8 @@ function load(data) {
   try { localStorage.setItem("ep_result", JSON.stringify(data)); } catch { /* quota */ }
   if (location.search) history.replaceState(null, "", location.pathname);
   if (!state.tab) state.tab = "profile";
-  if (!state.f) state.f = {
+  if (!state.f || ((data.ws_presets || []).length && !data.ws_presets.some((p) => p.index === state.f.ws_preset))) state.f = {
+    ws_preset: (data.ws_presets || []).some((p) => p.index === data.ws_preset_current) ? data.ws_preset_current : (data.ws_presets || [])[0]?.index,
     cost_mode: data.settings.cost_mode, steps: data.settings.steps,
     hp_include_wall: !!(data.settings.extra || {}).hp_include_wall,
     regen_include_wall: !!(data.settings.extra || {}).regen_include_wall,
@@ -70,7 +71,7 @@ function load(data) {
 
 // paths come in variants (cost mode, wall toggles); the page picks the one that
 // matches the current settings and shows the first N steps
-const LOCAL_KEYS = ["cost_mode", "steps", "hp_include_wall", "regen_include_wall"];
+const LOCAL_KEYS = ["ws_preset", "cost_mode", "steps", "hp_include_wall", "regen_include_wall"];
 function pathsOfTab(tab) {
   const seen = new Set();
   return state.data.paths.filter((p) => p.tab === tab && !seen.has(p.id) && seen.add(p.id));
@@ -418,6 +419,10 @@ const EXTRA_CHECKS = ["regen_include_wall", "hp_include_wall"];
 function fillSettings(s) {
   const f = $("#settings");
   for (const k of ["coin_per_hour", "lab_speedup", "max_levels_per_upgrade"]) f.elements[k].value = s[k] ?? "";
+  const pre = state.data.ws_presets || [];
+  $("#ws-preset-l").hidden = !pre.length;
+  f.elements.ws_preset.innerHTML = pre.map((p) => `<option value="${p.index}">${esc(p.name)}</option>`).join("");
+  if (pre.length) f.elements.ws_preset.value = state.f.ws_preset;
   f.elements.cost_mode.value = state.f.cost_mode;
   f.elements.steps.value = state.f.steps;
   f.elements.steps.max = state.data.variant_steps || 100;
@@ -458,7 +463,7 @@ $("#settings").addEventListener("submit", (e) => e.preventDefault());
 $("#settings").addEventListener("input", (e) => {
   const el = e.target, k = el.name;
   if (LOCAL_KEYS.includes(k)) {
-    state.f[k] = el.type === "checkbox" ? el.checked : k === "steps" ? Math.min(Math.max(1, +el.value || 1), state.data.variant_steps || 100) : el.value;
+    state.f[k] = el.type === "checkbox" ? el.checked : k === "ws_preset" ? +el.value : k === "steps" ? Math.min(Math.max(1, +el.value || 1), state.data.variant_steps || 100) : el.value;
     if (state.tab !== "profile" && state.tab !== "calc") renderView();
     return;
   }
