@@ -188,6 +188,7 @@ function profileButtons() {
     `<button data-section="${s.id}" aria-pressed="${s.id === state.section}">${esc(s.title)}</button>`).join("");
 }
 function cellVal(v, kind, r = {}) {
+  if (v === "Max") return `<span class="hl">качать нечего</span>`;
   if (kind === "mast") return r.mastery_unlocked ? `<span class="hl">открыта · ур. ${esc(v ?? 0)}</span>` : "—";
   if (v == null || v === "") return "—";
   if (kind === "num") return typeof v === "number" ? fmtNum(v) : esc(v);
@@ -370,7 +371,9 @@ function renderBotCd(c) {
     const cdNow = (lvAt(m, m.level)?.value ?? 0) - b.lab_level;
     const cdMin = m.levels[m.levels.length - 1].value - labMax;
     const target = Math.max(cdMin, Math.min(cdNow, state.targets.bot_cd[b.bot] ?? cdNow - 10));
-    const rows = botCdRows(b, target);
+    if (cdNow <= cdMin) return `<h3>${esc(b.bot)}${b.unlocked ? "" : " · не открыт"}</h3>
+      <p class="desc">КД <b>${cdNow} с</b> — максимальная прокачка: медали ур. ${m.level}, лаба ур. ${b.lab_level}/${labMax}. <span class="hl">Качать нечего.</span></p>`;
+    const rows = botCdRows(b, target).filter((r) => r.medal_level > m.level || r.lab_level > b.lab_level);
     // best path (player's rule): per every 10 s of cooldown, two medal upgrades and the rest by the lab
     const k = Math.floor((cdNow - target) / 5);
     const bestRow = rows.find((r) => r.medal_level === m.level + k) || rows[rows.length - 1];
@@ -382,7 +385,7 @@ function renderBotCd(c) {
       ${rows.map((r) => `<tr class="${r === bestRow ? "best" : ""}"><td class="l">${r === bestRow ? "★ " : ""}${r.medal_level === m.level ? `${m.level} (не качать)` : `${m.level} → ${r.medal_level}`}</td>
         <td class="${medals != null && r.medals > medals ? "neg" : ""}">${r.medals ? fmtFull(r.medals) : "—"}</td><td>${r.lab_level === b.lab_level ? `${b.lab_level} (не качать)` : `${b.lab_level} → ${r.lab_level}`}</td>
         <td>${r.coins ? fmtFull(Math.round(r.coins)) : "—"}</td><td>${r.secs ? fmtDur(r.secs) : "—"}</td><td>${r.cd} с</td></tr>`).join("")}
-      </tbody></table>` : `<p class="empty">Цель уже достигнута.</p>`}</div>`;
+      </tbody></table>` : `<p class="empty">Цель уже достигнута — качать нечего.</p>`}</div>`;
   }).join("");
   $("#view").innerHTML = `
     <div class="summary"><div>Медалей есть<b>${medals != null ? fmtFull(medals) : "—"}</b></div></div>
