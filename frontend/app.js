@@ -142,7 +142,7 @@ function pathTable(p) {
   return `<table><thead><tr>
     <th>#</th><th class="l">Апгрейд</th><th>Уровень</th><th>Цена</th>
     ${timeCols ? "<th>Время лабы</th><th>Шаг</th>" : ""}
-    <th>Прирост</th><th>ROI</th><th>Итого</th>
+    <th>Прирост</th><th>ROI</th>
   </tr></thead><tbody>${p.steps.map((s, i) => `<tr>
     <td>${i + 1}</td>
     <td class="l">${esc(s.name)} <small>${esc(KIND[s.kind] ?? s.kind)}</small>${info(s.purpose)}</td>
@@ -150,8 +150,7 @@ function pathTable(p) {
     <td>${costText(s.cost, p.unit)}</td>
     ${timeCols ? `<td>${fmtDur(s.duration_s)}</td><td>${fmtDays(s.metric)}</td>` : ""}
     <td class="gain">+${fmtPct(s.gain_pct)}</td>
-    <td>${fmtNum(s.roi * 100)}%/${UNIT[p.unit] ?? ""}</td>
-    <td>${timeCols ? fmtDays(s.cumulative.days) : costText(s.cumulative, p.unit)}</td></tr>`).join("")}</tbody></table>`;
+    <td>${fmtNum(s.roi * 100)}%/${UNIT[p.unit] ?? ""}</td></tr>`).join("")}</tbody></table>`;
 }
 
 // "what for": an (i) icon with a tooltip (hover, tap or keyboard focus)
