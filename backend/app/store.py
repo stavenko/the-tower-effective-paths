@@ -215,9 +215,8 @@ class D1Store:
 
     async def _batch(self, stmts):
         try:
-            from pyodide.ffi import to_js
-            await self.db.batch(to_js(stmts))
-        except ImportError:
+            await self.db.batch(stmts)        # the workers binding takes a Python list
+        except Exception:                     # a batch is all-or-nothing: run them one by one
             for st in stmts:
                 await st.run()
 
