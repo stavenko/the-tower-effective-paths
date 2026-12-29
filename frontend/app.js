@@ -441,8 +441,11 @@ function fillSettings(s) {
   $("#gprofile").innerHTML = pre.map((p) => `<option value="${p.index}">${esc(p.name)}</option>`).join("");
   if (pre.length) $("#gprofile").value = state.f.profile;
   f.elements.cost_mode.value = state.f.cost_mode;
+  const maxSteps = state.data.variant_steps || 100;
+  const opts = [5, 10, 20, 30, 50, 75, 100].filter((n) => n <= maxSteps);
+  if (!opts.includes(+state.f.steps)) opts.push(+state.f.steps), opts.sort((a, b) => a - b);
+  f.elements.steps.innerHTML = opts.map((n) => `<option value="${n}">${n}</option>`).join("");
   f.elements.steps.value = state.f.steps;
-  f.elements.steps.max = state.data.variant_steps || 100;
   for (const k of EXTRA_CHECKS) f.elements[k].checked = !!state.f[k];
 }
 
