@@ -159,6 +159,20 @@ async def logout(request: Request, response: Response):
     return {"ok": True}
 
 
+async def _reparse(request: Request, pid: str, player_d: dict) -> PlayerState:
+    """The stored upload parsed again (new parser features), with the player's settings kept;
+    the stored PlayerState when the upload predates raw storage."""
+    got = await get_store(request).load_raw(pid)
+    if got:
+        try:
+            player = parse_player_file(got[0], got[1])
+            player.settings = PlayerState.from_dict(player_d).settings
+            return player
+        except ParseError:
+            pass
+    return PlayerState.from_dict(player_d)
+
+
 async def _own_player(request: Request, pid: str) -> dict:
     u = await require_user(request)
     if not pid.isalnum() or u.get("player_id") != pid:
@@ -185,7 +199,7 @@ async def upload(request: Request):
     pid = hashlib.sha256(data).hexdigest()[:16]
     result = compute_all(player)
     store = get_store(request)
-    await store.save(pid, player.to_dict(), result, filename)
+    await store.save(pid, player.to_dict(), result, filename, raw=data)
     old = user.get("player_id")
     await store.set_user_player(user["id"], pid)          # one import per account: it replaces the old one
     if old and old != pid:
@@ -200,8 +214,8 @@ async def get_player(pid: str, request: Request):
     if not got:
         raise HTTPException(404, "not found")
     player_d, result = got[0], got[1]
-    if result.get("version") != RESULT_VERSION:      # stored before a calc change
-        player = PlayerState.from_dict(player_d)
+    if result.get("version") != RESULT_VERSION:      # stored before a parser / calc change
+        player = await _reparse(request, pid, player_d)
         result = compute_all(player)
         await get_store(request).save(pid, player.to_dict(), result)
     return {"id": pid, **result}

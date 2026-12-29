@@ -34,40 +34,27 @@
 <nav id="side" class="side"></nav>
 <div id="shade" class="shade"></div>
 <div class="content">
-  <div class="titlebar">
-    <h2 id="title" class="title"></h2>
-    <label id="gprofile-l" class="gprofile" hidden>Профиль <select id="gprofile"></select></label>
-  </div>
+  <h2 id="title" class="title"></h2>
   <nav id="paths" class="paths"></nav>
 
-  <details class="settings">
-    <summary>Настройки расчёта</summary>
-    <form id="settings">
-      <fieldset>
-        <legend>Общие</legend>
-        <label>Монет в час <input name="coin_per_hour" type="number" min="1" step="any"></label>
-        <label>Ускорение лаб <input name="lab_speedup" type="number" min="1" step="0.5"></label>
-        <label>Стоимость шага
-          <select name="cost_mode">
-            <option value="D+FT">Время лабы + фарм</option>
-            <option value="Max(D,FT)">Максимум из двух</option>
-            <option value="DO">Только время лабы</option>
-            <option value="FTO">Только фарм монет</option>
-          </select>
-        </label>
-        <label>Шагов в пути <input name="steps" type="number" min="1" max="100"></label>
-        <label>Макс. уровней на апгрейд <input name="max_levels_per_upgrade" type="number" min="0" max="300" placeholder="как в таблице"></label>
-      </fieldset>
-      <fieldset id="fs-hp">
-        <legend>Здоровье</legend>
-        <label class="check"><input name="hp_include_wall" type="checkbox"> Учитывать стену (Wall Health)</label>
-      </fieldset>
-      <fieldset id="fs-regen">
-        <legend>Реген</legend>
-        <label class="check"><input name="regen_include_wall" type="checkbox"> Учитывать стену: без неё путь пустой</label>
-      </fieldset>
-    </form>
-  </details>
+  <form id="settings" class="filters">
+    <label class="f" data-show="profile">Профиль
+      <select id="gprofile"></select>
+      <span id="gprofile-none" class="fnote" hidden>загрузи файл заново</span></label>
+    <label class="f" data-show="days">Стоимость шага
+      <select name="cost_mode">
+        <option value="D+FT">лаба + фарм</option>
+        <option value="Max(D,FT)">максимум из двух</option>
+        <option value="DO">только лаба</option>
+        <option value="FTO">только фарм</option>
+      </select></label>
+    <label class="f" data-show="path">Шагов <input name="steps" type="number" min="1" max="100" class="n3"></label>
+    <label class="f" data-show="path">Макс. ур. на апгрейд <input name="max_levels_per_upgrade" type="number" min="0" max="300" placeholder="—" class="n3"></label>
+    <label class="f" data-show="days">Монет/ч <input name="coin_per_hour" type="number" min="1" step="any" class="n12"></label>
+    <label class="f" data-show="days">Ускорение лаб <input name="lab_speedup" type="number" min="1" step="0.5" class="n3"></label>
+    <label class="f chk" data-show="hp"><input name="hp_include_wall" type="checkbox"> учитывать стену</label>
+    <label class="f chk" data-show="regen"><input name="regen_include_wall" type="checkbox"> учитывать стену</label>
+  </form>
 
   <section id="view"></section>
 </div>

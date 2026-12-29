@@ -95,7 +95,7 @@ function render() {
     `<div class="group">Калькуляторы</div>` + CALCS.map(([id, title]) =>
       `<a class="item ${state.tab === "calc" && state.path === id ? "on" : ""}" data-tab="calc" data-path="${id}">${title}</a>`).join("");
   $("#menu").hidden = false;
-  document.querySelector("details.settings").hidden = state.tab === "calc" || state.tab === "profile";
+  showFilters(null);
   if (state.tab === "profile") { $("#title").textContent = "Профиль"; $("#paths").innerHTML = profileButtons(); renderProfile(); return; }
   if (state.tab === "calc") {
     if (!CALCS.find(([id]) => id === state.path)) state.path = CALCS[0][0];
@@ -113,8 +113,7 @@ function render() {
 function renderView() {
   const p = curPath(state.path);
   // only the settings that act on this path
-  $("#fs-hp").hidden = !(p && p.tab === "hp" && p.id !== "hp.regen");
-  $("#fs-regen").hidden = !(p && p.id === "hp.regen");
+  showFilters(p);
   const v = $("#view");
   if (!p) { v.innerHTML = ""; return; }
   if (p.error) { v.innerHTML = `<p class="status error">Ошибка расчёта: ${esc(p.error)}</p>`; return; }
@@ -420,11 +419,25 @@ document.addEventListener("click", (e) => {
 
 const EXTRA_CHECKS = ["regen_include_wall", "hp_include_wall"];
 
+// the filter bar shows only what acts on the page: path p (null on the profile page)
+function showFilters(p) {
+  const on = new Set();
+  if (state.tab !== "calc") on.add("profile");
+  if (p) {
+    on.add("path");
+    if (p.unit === "days") on.add("days");
+    if (p.id === "hp.regen") on.add("regen"); else if (p.tab === "hp") on.add("hp");
+  }
+  $("#settings").hidden = !on.size;
+  for (const el of document.querySelectorAll("#settings [data-show]")) el.hidden = !on.has(el.dataset.show);
+}
+
 function fillSettings(s) {
   const f = $("#settings");
   for (const k of ["coin_per_hour", "lab_speedup", "max_levels_per_upgrade"]) f.elements[k].value = s[k] ?? "";
   const pre = state.data.profiles || [];
-  $("#gprofile-l").hidden = !pre.length;
+  $("#gprofile").hidden = !pre.length;
+  $("#gprofile-none").hidden = !!pre.length;
   $("#gprofile").innerHTML = pre.map((p) => `<option value="${p.index}">${esc(p.name)}</option>`).join("");
   if (pre.length) $("#gprofile").value = state.f.profile;
   f.elements.cost_mode.value = state.f.cost_mode;

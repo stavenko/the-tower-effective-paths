@@ -73,3 +73,21 @@ def test_wrong_origin_and_signature(tmp_path):
     resp = a.get(c.post("/api/auth/login/begin").json())
     resp["signature"] = Authenticator().get({"publicKey": {"challenge": "x"}})["signature"]
     assert c.post("/api/auth/login/finish", json=resp).status_code == 400
+
+
+def test_stale_result_is_reparsed_from_raw(tmp_path):
+    import json as _json
+    from app.store import pack, unpack
+    main._file_store = FileStore(tmp_path)
+    c = TestClient(app)
+    sign_up(c)
+    pid = c.post("/api/players", content=EX.read_bytes(), headers={"X-Filename": "p.json"}).json()["id"]
+    c.post(f"/api/players/{pid}/settings", json={"lab_speedup": 3})
+    f = tmp_path / f"{pid}.json"
+    d = _json.loads(f.read_text())
+    r = unpack(d["result"]); r["version"] = -1; d["result"] = pack(r)
+    d["player"]["workshop"] = {}                  # what an old parser stored
+    f.write_text(_json.dumps(d))
+    got = c.get(f"/api/players/{pid}").json()
+    assert got["settings"]["lab_speedup"] == 3                       # settings kept
+    assert _json.loads(f.read_text())["player"]["workshop"]          # parsed again from the file

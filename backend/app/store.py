@@ -19,6 +19,7 @@ SCHEMA = [
         id TEXT PRIMARY KEY,
         player TEXT NOT NULL,          -- PlayerState JSON (incl. settings)
         filename TEXT,
+        raw TEXT,                      -- the uploaded file, zlib+base64 (re-parsed after parser changes)
         created_at INTEGER NOT NULL,
         updated_at INTEGER NOT NULL
     )""",
@@ -58,6 +59,14 @@ def pack(obj) -> str:
     return base64.b64encode(zlib.compress(json.dumps(obj, ensure_ascii=False).encode(), 6)).decode()
 
 
+def pack_bytes(b: bytes) -> str:
+    return base64.b64encode(zlib.compress(b, 6)).decode()
+
+
+def unpack_bytes(s: str) -> bytes:
+    return zlib.decompress(base64.b64decode(s))
+
+
 def unpack(s: str):
     return json.loads(zlib.decompress(base64.b64decode(s)).decode())
 
@@ -67,9 +76,21 @@ class FileStore:
         self.root = root
         root.mkdir(parents=True, exist_ok=True)
 
-    async def save(self, pid: str, player: dict, result: dict, filename: str | None = None):
-        (self.root / f"{pid}.json").write_text(json.dumps(
-            {"id": pid, "player": player, "filename": filename, "result": pack(result)}, ensure_ascii=False))
+    async def save(self, pid: str, player: dict, result: dict, filename: str | None = None,
+                   raw: bytes | None = None):
+        f = self.root / f"{pid}.json"
+        old = json.loads(f.read_text()) if f.is_file() else {}
+        f.write_text(json.dumps(
+            {"id": pid, "player": player, "filename": filename or old.get("filename"),
+             "raw": pack_bytes(raw) if raw is not None else old.get("raw"), "result": pack(result)},
+            ensure_ascii=False))
+
+    async def load_raw(self, pid: str):
+        f = self.root / f"{pid}.json"
+        if not pid.isalnum() or not f.is_file():
+            return None
+        d = json.loads(f.read_text())
+        return (d.get("filename") or "", unpack_bytes(d["raw"])) if d.get("raw") else None
 
     async def load(self, pid: str):
         f = self.root / f"{pid}.json"
@@ -142,15 +163,22 @@ class D1Store:
         if not D1Store._ready:
             for sql in SCHEMA:
                 await self.db.prepare(sql).run()
+            try:                                   # tables made before the raw column
+                await self.db.prepare("ALTER TABLE players ADD COLUMN raw TEXT").run()
+            except Exception:
+                pass
             D1Store._ready = True
 
-    async def save(self, pid: str, player: dict, result: dict, filename: str | None = None):
+    async def save(self, pid: str, player: dict, result: dict, filename: str | None = None,
+                   raw: bytes | None = None):
         await self._init()
         now = int(time.time())
         await self.db.prepare(
-            "INSERT INTO players (id, player, filename, created_at, updated_at) VALUES (?, ?, ?, ?, ?) "
-            "ON CONFLICT(id) DO UPDATE SET player = excluded.player, updated_at = excluded.updated_at"
-        ).bind(pid, json.dumps(player, ensure_ascii=False), filename or "", now, now).run()
+            "INSERT INTO players (id, player, filename, raw, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT(id) DO UPDATE SET player = excluded.player, updated_at = excluded.updated_at, "
+            "raw = COALESCE(NULLIF(excluded.raw, ''), players.raw)"
+        ).bind(pid, json.dumps(player, ensure_ascii=False), filename or "",
+               pack_bytes(raw) if raw is not None else "", now, now).run()
         await self.db.prepare(
             "INSERT INTO results (id, result, computed_at) VALUES (?, ?, ?) "
             "ON CONFLICT(id) DO UPDATE SET result = excluded.result, computed_at = excluded.computed_at"
@@ -229,3 +257,7 @@ class D1Store:
 
     async def delete_session(self, token: str):
         await self._run("DELETE FROM sessions WHERE token = ?", token)
+
+    async def load_raw(self, pid: str):
+        row = await self._first("SELECT filename, raw FROM players WHERE id = ?", pid)
+        return (row.get("filename") or "", unpack_bytes(row["raw"])) if row and row.get("raw") else None

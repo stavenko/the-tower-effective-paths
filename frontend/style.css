@@ -85,3 +85,10 @@ header button.ghost { padding:6px 12px; margin-left:8px; font-size:14px; }
 .titlebar .title { flex:1; }
 .gprofile { color:var(--muted); font-size:14px; }
 .gprofile select { background:var(--panel); color:var(--text); border:1px solid var(--acc); border-radius:8px; padding:6px 10px; font:inherit; margin-left:6px; }
+.filters { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; margin:0 0 14px; padding:10px 14px; background:var(--panel); border:1px solid var(--line); border-radius:10px; }
+.filters .f { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:13px; white-space:nowrap; }
+.filters select, .filters input[type=number] { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:4px 6px; font:inherit; font-size:14px; }
+.filters #gprofile { border-color:var(--acc); font-weight:600; }
+.filters .n3 { width:64px; } .filters .n12 { width:150px; }
+.filters .chk { color:var(--text); cursor:pointer; }
+.fnote { color:var(--muted); font-style:italic; }
