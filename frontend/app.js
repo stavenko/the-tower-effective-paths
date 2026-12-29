@@ -72,18 +72,20 @@ function load(data) {
 
 // paths come in variants (cost mode, wall toggles); the page picks the one that
 // matches the current settings and shows the first N steps
-const LOCAL_KEYS = ["cost_mode", "steps", "hp_include_wall", "regen_include_wall"];
+const LOCAL_KEYS = ["cost_mode", "hp_include_wall", "regen_include_wall"];
 function pathsOfTab(tab) {
   const seen = new Set();
   return state.data.paths.filter((p) => p.tab === tab && !seen.has(p.id) && seen.add(p.id));
 }
+// the path shows STEP_PAGE steps; "ещё 10 шагов" adds more (new path -> back to STEP_PAGE)
+const STEP_PAGE = 10;
 function curPath(id) {
   const f = state.f || {};
   const all = state.data.paths.filter((x) => x.id === id);
   const p = all.find((x) => Object.entries(x.variant || {}).every(([k, v]) => f[k] === undefined || f[k] === v)) || all[0];
   if (!p) return null;
-  const n = Math.max(1, +f.steps || 50);
-  return p.steps.length > n ? { ...p, steps: p.steps.slice(0, n) } : p;
+  const n = state.shown || STEP_PAGE;
+  return p.steps.length > n ? { ...p, steps: p.steps.slice(0, n), more: true } : p;
 }
 
 function render() {
@@ -133,7 +135,8 @@ function renderView() {
       <a data-view="path" class="${state.view === "path" ? "on" : ""}">Что качать дальше</a>
       <a data-view="now" class="${state.view === "now" ? "on" : ""}">Текущие уровни и цены</a>
     </div>
-    <div class="tablewrap">${state.view === "path" ? pathTable(p) : nowTable(p)}</div>`;
+    <div class="tablewrap">${state.view === "path" ? pathTable(p) : nowTable(p)}</div>
+    ${state.view === "path" && p.more ? `<button type="button" id="more-steps" class="ghost more">Ещё 10 шагов</button>` : ""}`;
 }
 
 function pathTable(p) {
@@ -488,14 +491,12 @@ function fillSettings(s) {
   $("#gprofile").innerHTML = pre.map((p) => `<option value="${p.index}">${esc(p.name)}</option>`).join("");
   if (pre.length) $("#gprofile").value = state.f.profile;
   f.elements.cost_mode.value = state.f.cost_mode;
-  const maxSteps = state.data.variant_steps || 100;
-  const opts = [5, 10, 20, 30, 50, 75, 100].filter((n) => n <= maxSteps);
-  if (!opts.includes(+state.f.steps)) opts.push(+state.f.steps), opts.sort((a, b) => a - b);
-  f.elements.steps.innerHTML = opts.map((n) => `<option value="${n}">${n}</option>`).join("");
-  f.elements.steps.value = state.f.steps;
   for (const k of EXTRA_CHECKS) f.elements[k].checked = !!state.f[k];
 }
 
+document.addEventListener("click", (e) => {
+  if (e.target.id === "more-steps") { state.shown = (state.shown || STEP_PAGE) + STEP_PAGE; renderView(); }
+});
 $("#gprofile").addEventListener("change", (e) => { state.f.profile = +e.target.value; render(); });
 $("#menu").addEventListener("click", () => document.body.classList.toggle("side-open"));
 $("#shade").addEventListener("click", () => document.body.classList.remove("side-open"));
@@ -504,8 +505,8 @@ document.addEventListener("click", (e) => {
   if (e.target.id === "owned") { state.onlyOwned = e.target.checked; renderProfile(); return; }
   const t = e.target.closest("[data-tab],[data-path],[data-view],[data-section]");
   if (!t) return;
-  if (t.dataset.tab) { state.tab = t.dataset.tab; state.path = t.dataset.path || null; document.body.classList.remove("side-open"); render(); }
-  else if (t.dataset.path) { state.path = t.dataset.path; render(); }
+  if (t.dataset.tab) { state.tab = t.dataset.tab; state.path = t.dataset.path || null; state.shown = STEP_PAGE; document.body.classList.remove("side-open"); render(); }
+  else if (t.dataset.path) { state.path = t.dataset.path; state.shown = STEP_PAGE; render(); }
   else if (t.dataset.section) { state.section = t.dataset.section; render(); }
   else if (t.dataset.view) { state.view = t.dataset.view; renderView(); }
 });
@@ -558,7 +559,7 @@ $("#settings").addEventListener("submit", (e) => e.preventDefault());
 $("#settings").addEventListener("input", (e) => {
   const el = e.target, k = el.name;
   if (LOCAL_KEYS.includes(k)) {
-    state.f[k] = el.type === "checkbox" ? el.checked : k === "steps" ? Math.min(Math.max(1, +el.value || 1), state.data.variant_steps || 100) : el.value;
+    state.f[k] = el.type === "checkbox" ? el.checked : el.value;
     if (state.tab !== "profile" && state.tab !== "calc") renderView();
     return;
   }
