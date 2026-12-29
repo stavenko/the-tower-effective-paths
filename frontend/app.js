@@ -54,7 +54,8 @@ async function api(url, opts) {
 
 function load(data) {
   state.data = data;
-  try { localStorage.setItem("ep_result", JSON.stringify(data)); } catch { /* quota */ }
+  state.parts = new Map();                     // fetched path variants / profile pages (promises)
+  state.done = new Map();                      // ... and their values once here
   if (location.search) history.replaceState(null, "", location.pathname);
   if (!state.tab) state.tab = "profile";
   const profs = data.profiles || [];
@@ -79,11 +80,26 @@ function pathsOfTab(tab) {
 }
 // the path shows STEP_PAGE steps; "ещё 10 шагов" adds more (new path -> back to STEP_PAGE)
 const STEP_PAGE = 10;
-function curPath(id) {
+// one part of the stored result (a path variant, a profile page), fetched once
+function part(key) {
+  if (!state.parts.has(key)) {
+    const pr = api(`/api/players/${state.data.id}/part?key=${encodeURIComponent(key)}`);
+    pr.then((v) => state.done.set(key, v), () => state.parts.delete(key));
+    state.parts.set(key, pr);
+  }
+  return state.parts.get(key);
+}
+// the index entry of path `id` that matches the filters (menu, filters need only this)
+function curEntry(id) {
   const f = state.f || {};
   const all = state.data.paths.filter((x) => x.id === id);
-  const p = all.find((x) => Object.entries(x.variant || {}).every(([k, v]) => f[k] === undefined || f[k] === v)) || all[0];
-  if (!p) return null;
+  return all.find((x) => Object.entries(x.variant || {}).every(([k, v]) => f[k] === undefined || f[k] === v)) || all[0] || null;
+}
+async function curPath(id) {
+  const e = curEntry(id);
+  if (!e) return null;
+  if (e.error) return e;
+  const p = await part(e.key);
   const n = state.shown || STEP_PAGE;
   return p.steps.length > n ? { ...p, steps: p.steps.slice(0, n), more: true } : p;
 }
@@ -117,11 +133,16 @@ function render() {
   renderView();
 }
 
-function renderView() {
-  const p = curPath(state.path);
-  // only the settings that act on this path
-  showFilters(p);
+async function renderView() {
+  const e = curEntry(state.path);
+  showFilters(e);                               // only the settings that act on this path
   const v = $("#view");
+  if (!e) { v.innerHTML = ""; return; }
+  const ticket = (state.ticket = (state.ticket || 0) + 1);
+  if (!state.done.has(e.key)) v.innerHTML = `<p class="empty">Загружаю путь…</p>`;
+  let p;
+  try { p = await curPath(state.path); } catch (err) { v.innerHTML = `<p class="status error">${esc(err.message)}</p>`; return; }
+  if (ticket !== state.ticket) return;          // the page moved on meanwhile
   if (!p) { v.innerHTML = ""; return; }
   if (p.error) { v.innerHTML = `<p class="status error">Ошибка расчёта: ${esc(p.error)}</p>`; return; }
   const last = p.steps[p.steps.length - 1];
@@ -225,7 +246,13 @@ function cellVal(v, kind, r = {}) {
   return esc(v);
 }
 function renderProfile() {
-  const pr = (state.data.profile_by || {})[state.f?.profile] || state.data.profile;
+  const key = (state.data.profile_keys || []).includes(String(state.f?.profile)) ? `profile:${state.f.profile}` : null;
+  if (key && !state.done.has(key)) {
+    $("#view").innerHTML = `<p class="empty">Загружаю…</p>`;
+    part(key).then(() => { if (state.tab === "profile") renderProfile(); }, (err) => setStatus(err.message, true));
+    return;
+  }
+  const pr = key ? state.done.get(key) : state.data.profile;
   const sec = pr.sections.find((s) => s.id === state.section) || pr.sections[0];
   const cols = PROFILE_COLS[sec.id] || Object.keys(sec.rows[0] || {}).map((k) => [k, k]);
   let rows = sec.rows;
@@ -658,12 +685,8 @@ async function afterLogin(me) {
   showAuth(false);
   setStatus(me.player_id ? "Загружаю…" : "Загрузи tool_export.json — он будет храниться в твоём аккаунте.");
   if (!me.player_id) return;
-  // the cached result instantly, then the fresh one from the server
-  try {
-    const cached = JSON.parse(localStorage.getItem("ep_result") || "null");
-    if (cached && cached.id === me.player_id && cached.version === me.version) load(cached);
-    else setStatus("Сайт обновился — пересчитываю твой файл…");
-  } catch { /* ignore broken cache */ }
+  // the small meta part; paths and profile pages come when opened
+  localStorage.removeItem("ep_result");         // old full-result cache, no longer used
   try { load(await api(`/api/players/${me.player_id}`)); }
   catch (err) { setStatus(err.message, true); }
 }

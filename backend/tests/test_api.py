@@ -45,4 +45,6 @@ def test_settings_extra_toggle(tmp_path):
     assert r["settings"]["extra"]["hp_include_recovery"] is True       # other inputs kept
     regen = {p["variant"]["regen_include_wall"]: p for p in r["paths"]
              if p["id"] == "hp.regen" and p["variant"]["cost_mode"] == "D+FT"}
-    assert not regen[False]["steps"] and regen[True]["steps"]      # both variants precomputed
+    steps = {w: c.get(f"/api/players/{pid}/part", params={"key": e["key"]}).json()["steps"] for w, e in regen.items()}
+    assert not steps[False] and steps[True]                        # both variants precomputed, fetched one by one
+    assert len(c.get(f"/api/players/{pid}").content) < 400_000      # the page gets the small part only

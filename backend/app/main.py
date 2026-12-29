@@ -20,6 +20,7 @@ from . import webauthn as wa
 from .compute import RESULT_VERSION, compute_all
 from .parsers import ParseError, parse_player_file
 from .player import PlayerState, Settings
+from .parts import split
 from .store import D1Store, FileStore
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -201,6 +202,7 @@ async def upload(request: Request):
     result = compute_all(player)
     store = get_store(request)
     await store.save(pid, player.to_dict(), result, filename, raw=data)
+    result = split(result)[0]
     old = user.get("player_id")
     await store.set_user_player(user["id"], pid)          # one import per account: it replaces the old one
     if old and old != pid:
@@ -211,15 +213,27 @@ async def upload(request: Request):
 @app.get("/api/players/{pid}")
 async def get_player(pid: str, request: Request):
     await _own_player(request, pid)
-    got = await get_store(request).load(pid)
+    store = get_store(request)
+    got = await store.load(pid)
     if not got:
         raise HTTPException(404, "not found")
-    player_d, result = got[0], got[1]
-    if result.get("version") != RESULT_VERSION:      # stored before a parser / calc change
+    player_d, meta = got[0], got[1]
+    if meta.get("version") != RESULT_VERSION or "profile_keys" not in meta:   # stored before a change
         player = await _reparse(request, pid, player_d)
         result = compute_all(player)
-        await get_store(request).save(pid, player.to_dict(), result)
-    return {"id": pid, **result}
+        await store.save(pid, player.to_dict(), result)
+        meta = split(result)[0]
+    return {"id": pid, **meta}
+
+
+@app.get("/api/players/{pid}/part")
+async def get_part(pid: str, key: str, request: Request):
+    """One path variant ("p:<id>|<variant>") or one profile page ("profile:<i>")."""
+    await _own_player(request, pid)
+    part = await get_store(request).load_part(pid, key)
+    if part is None:
+        raise HTTPException(404, "not found")
+    return part
 
 
 class SettingsIn(BaseModel):
@@ -253,7 +267,7 @@ async def update_settings(pid: str, s: SettingsIn, request: Request):
     player.settings = Settings(**cur)
     result = compute_all(player)
     await store.save(pid, player.to_dict(), result)
-    return {"id": pid, **result}
+    return {"id": pid, **split(result)[0]}
 
 
 def mount_frontend(application: FastAPI):

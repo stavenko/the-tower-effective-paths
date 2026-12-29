@@ -14,6 +14,8 @@ import time
 import zlib
 from pathlib import Path
 
+from .parts import split
+
 SCHEMA = [
     """CREATE TABLE IF NOT EXISTS players (
         id TEXT PRIMARY KEY,
@@ -25,8 +27,16 @@ SCHEMA = [
     )""",
     """CREATE TABLE IF NOT EXISTS results (
         id TEXT PRIMARY KEY REFERENCES players(id),
-        result TEXT NOT NULL,          -- zlib+base64 JSON of compute_all()
+        result TEXT NOT NULL,          -- zlib+base64 JSON: the meta part of compute_all() (parts.py)
+        version INTEGER,               -- its RESULT_VERSION
         computed_at INTEGER NOT NULL
+    )""",
+    # the result's big parts (a path variant, a profile page), fetched one at a time (parts.py)
+    """CREATE TABLE IF NOT EXISTS result_parts (
+        id TEXT NOT NULL,
+        key TEXT NOT NULL,
+        data TEXT NOT NULL,            -- zlib+base64 JSON
+        PRIMARY KEY (id, key)
     )""",
     # accounts: passkey login, one import (player) per account
     """CREATE TABLE IF NOT EXISTS users (
@@ -80,10 +90,19 @@ class FileStore:
                    raw: bytes | None = None):
         f = self.root / f"{pid}.json"
         old = json.loads(f.read_text()) if f.is_file() else {}
+        meta, parts = split(result)
         f.write_text(json.dumps(
             {"id": pid, "player": player, "filename": filename or old.get("filename"),
-             "raw": pack_bytes(raw) if raw is not None else old.get("raw"), "result": pack(result)},
+             "raw": pack_bytes(raw) if raw is not None else old.get("raw"), "result": pack(meta),
+             "parts": {k: pack(v) for k, v in parts.items()}},
             ensure_ascii=False))
+
+    async def load_part(self, pid: str, key: str):
+        f = self.root / f"{pid}.json"
+        if not pid.isalnum() or not f.is_file():
+            return None
+        d = (json.loads(f.read_text()).get("parts") or {}).get(key)
+        return unpack(d) if d else None
 
     async def load_raw(self, pid: str):
         f = self.root / f"{pid}.json"
@@ -98,6 +117,7 @@ class FileStore:
             return None
         d = json.loads(f.read_text())
         return d["player"], unpack(d["result"])
+
 
     async def delete(self, pid: str):
         f = self.root / f"{pid}.json"
@@ -163,10 +183,12 @@ class D1Store:
         if not D1Store._ready:
             for sql in SCHEMA:
                 await self.db.prepare(sql).run()
-            try:                                   # tables made before the raw column
-                await self.db.prepare("ALTER TABLE players ADD COLUMN raw TEXT").run()
-            except Exception:
-                pass
+            for alter in ("ALTER TABLE players ADD COLUMN raw TEXT",       # tables made before these columns
+                          "ALTER TABLE results ADD COLUMN version INTEGER"):
+                try:
+                    await self.db.prepare(alter).run()
+                except Exception:
+                    pass
             D1Store._ready = True
 
     async def save(self, pid: str, player: dict, result: dict, filename: str | None = None,
@@ -179,10 +201,29 @@ class D1Store:
             "raw = COALESCE(NULLIF(excluded.raw, ''), players.raw)"
         ).bind(pid, json.dumps(player, ensure_ascii=False), filename or "",
                pack_bytes(raw) if raw is not None else "", now, now).run()
+        meta, parts = split(result)
+        await self.db.prepare("DELETE FROM result_parts WHERE id = ?").bind(pid).run()
+        stmts = [self.db.prepare("INSERT INTO result_parts (id, key, data) VALUES (?, ?, ?)").bind(pid, k, pack(v))
+                 for k, v in parts.items()]
+        for i in range(0, len(stmts), 50):                 # D1 batch: one round trip per 50 rows
+            await self._batch(stmts[i:i + 50])
         await self.db.prepare(
-            "INSERT INTO results (id, result, computed_at) VALUES (?, ?, ?) "
-            "ON CONFLICT(id) DO UPDATE SET result = excluded.result, computed_at = excluded.computed_at"
-        ).bind(pid, pack(result), now).run()
+            "INSERT INTO results (id, result, version, computed_at) VALUES (?, ?, ?, ?) "
+            "ON CONFLICT(id) DO UPDATE SET result = excluded.result, version = excluded.version, "
+            "computed_at = excluded.computed_at"
+        ).bind(pid, pack(meta), result.get("version"), now).run()
+
+    async def _batch(self, stmts):
+        try:
+            from pyodide.ffi import to_js
+            await self.db.batch(to_js(stmts))
+        except ImportError:
+            for st in stmts:
+                await st.run()
+
+    async def load_part(self, pid: str, key: str):
+        row = await self._first("SELECT data FROM result_parts WHERE id = ? AND key = ?", pid, key)
+        return unpack(row["data"]) if row else None
 
     async def load(self, pid: str):
         await self._init()
@@ -195,6 +236,7 @@ class D1Store:
 
     async def delete(self, pid: str):
         await self._init()
+        await self.db.prepare("DELETE FROM result_parts WHERE id = ?").bind(pid).run()
         await self.db.prepare("DELETE FROM results WHERE id = ?").bind(pid).run()
         await self.db.prepare("DELETE FROM players WHERE id = ?").bind(pid).run()
 
