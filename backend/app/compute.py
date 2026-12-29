@@ -12,7 +12,7 @@ from .player_schema import normalize
 from .profile import build_profile
 
 
-RESULT_VERSION = 8   # bump when stored results must be recomputed on load
+RESULT_VERSION = 9   # bump when stored results must be recomputed on load
 
 
 COST_MODES = ("D+FT", "Max(D,FT)", "DO", "FTO")

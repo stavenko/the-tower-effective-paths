@@ -38,6 +38,7 @@
 | `workshop/ws_values.json` | значение стата мастерской по уровню — только Damage, Health, Health Regen (до 10000), Defense Absolute (5000), Damage/Meter (200), Lifesteal (80) | Workshop / DVT_Workshop / B:G | `values: {stat: [v0, v1, ...]}`, индекс = уровень |
 | `workshop/ws_plus_costs.json` | цена уровней Workshop Enhancements (18 статов, до 600 ур.) | DVT_Workshop / I:Z | `costs: {stat: [c0, c1, ...]}`, монеты |
 | `workshop/ws_max_levels.json` | список улучшений мастерской и WS+ с макс. уровнями | Master Sheet / C3:W | `workshop`, `enhancements` |
+| `workshop/ws_game_table.json` | игровая таблица мастерской: макс. уровень и значение на каждом уровне для всех улучшений (Damage, Health, Regen — 6000). Её использует профиль | TheTowerSDK `src/data/workshop/table.json` (MIT), `tools/extract_workshop_table.py` | `stats: {name: {max_level, first_level, value: [...]}}` |
 | `uws/uw_upgrades.json` | 10 UW (CL, SM, DW, CF, ILM, GT, PS, BH, SL, Dome): 3 стата + UW+ стат; значение и цена каждого уровня | UWs / DVT_UWs | `groups: {"Chain Lightning": {stat: {first_level, max_level, value[], cost[], range}}, "Chain Lightning +": {...}}`; цена — камни (stones) |
 | `uws/uw_unlock_costs.json` | цена открытия N-го UW и N-го UW+ | UWs / All UWs / B4:E | `uw`, `uw_plus` |
 | `bots/bot_upgrades.json` | 5 ботов × 5 статов (включая «+»-стат Wildfire/Titan Shock/…) | Bots / DVT_Bot | как у UW, цена — медали |

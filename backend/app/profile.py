@@ -83,15 +83,16 @@ def _catalog_groups(key: str) -> list[tuple[str, str]]:
 
 
 def workshop_section(p: PlayerState) -> list[dict]:
-    # ws_max_levels rows follow game order, but sub-stats carry the sheet's
-    # "Unlock X (N ¢)" labels, so names come from the catalog by position.
-    maxes = [r["max_level"] for r in src("workshop/ws_max_levels.json")["workshop"]]
-    vals = src("workshop/ws_values.json")["values"]
+    # max level and value per level: the game's workshop table (TheTowerSDK, ws_game_table.json)
+    table = src("workshop/ws_game_table.json")["stats"]
     rows = []
-    for (grp, name), mx in zip(_catalog_groups("workshop"), maxes):
+    for grp, name in _catalog_groups("workshop"):
+        t = table.get(name) or {}
+        mx = t.get("max_level")
         lvl = int(p.workshop.get(name, 0))
         rows.append({"grp": grp, "name": name, "level": lvl, "max_level": mx,
-                     "value": _at(vals.get(name), lvl), "maxed": lvl >= mx})
+                     "value": _at(t.get("value"), lvl - t.get("first_level", 0)),
+                     "maxed": mx is not None and lvl >= mx})
     return rows
 
 
