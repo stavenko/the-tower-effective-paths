@@ -142,29 +142,51 @@ function pathTable(p) {
   return `<table><thead><tr>
     <th>#</th><th class="l">Апгрейд</th><th>Уровень</th><th>Цена</th>
     ${timeCols ? "<th>Время лабы</th><th>Шаг</th>" : ""}
-    <th>Прирост</th><th>ROI</th><th>Итого</th><th class="l">Для чего</th>
+    <th>Прирост</th><th>ROI</th><th>Итого</th>
   </tr></thead><tbody>${p.steps.map((s, i) => `<tr>
     <td>${i + 1}</td>
-    <td class="l">${esc(s.name)} <small>${esc(KIND[s.kind] ?? s.kind)}</small></td>
+    <td class="l">${esc(s.name)} <small>${esc(KIND[s.kind] ?? s.kind)}</small>${info(s.purpose)}</td>
     <td>${s.level_to}</td>
     <td>${costText(s.cost, p.unit)}</td>
     ${timeCols ? `<td>${fmtDur(s.duration_s)}</td><td>${fmtDays(s.metric)}</td>` : ""}
     <td class="gain">+${fmtPct(s.gain_pct)}</td>
     <td>${fmtNum(s.roi * 100)}%/${UNIT[p.unit] ?? ""}</td>
-    <td>${timeCols ? fmtDays(s.cumulative.days) : costText(s.cumulative, p.unit)}</td>
-    <td class="purpose">${esc(s.purpose)}</td></tr>`).join("")}</tbody></table>`;
+    <td>${timeCols ? fmtDays(s.cumulative.days) : costText(s.cumulative, p.unit)}</td></tr>`).join("")}</tbody></table>`;
 }
+
+// "what for": an (i) icon with a tooltip (hover, tap or keyboard focus)
+function info(text) {
+  return text ? ` <button type="button" class="info" data-tip="${esc(text)}" aria-label="${esc(text)}">i</button>` : "";
+}
+const tip = document.createElement("div");
+tip.className = "tip"; tip.hidden = true; document.body.appendChild(tip);
+function showTip(el) {
+  tip.textContent = el.dataset.tip; tip.hidden = false;
+  const r = el.getBoundingClientRect(), w = Math.min(320, innerWidth - 16);
+  tip.style.maxWidth = w + "px";
+  tip.style.left = Math.max(8, Math.min(r.left, innerWidth - tip.offsetWidth - 8)) + "px";
+  const below = r.bottom + 6;
+  tip.style.top = (below + tip.offsetHeight > innerHeight ? r.top - tip.offsetHeight - 6 : below) + "px";
+}
+document.addEventListener("mouseover", (e) => { const el = e.target.closest?.(".info"); if (el) showTip(el); });
+document.addEventListener("mouseout", (e) => { if (e.target.closest?.(".info") && document.activeElement !== e.target) tip.hidden = true; });
+document.addEventListener("focusin", (e) => { if (e.target.classList?.contains("info")) showTip(e.target); });
+document.addEventListener("focusout", (e) => { if (e.target.classList?.contains("info")) tip.hidden = true; });
+document.addEventListener("scroll", () => { tip.hidden = true; }, true);
+document.addEventListener("click", (e) => {     // touch: iOS does not focus buttons on tap
+  const el = e.target.closest?.(".info");
+  if (el) { e.preventDefault(); showTip(el); } else tip.hidden = true;
+});
 
 function nowTable(p) {
   return `<table><thead><tr>
     <th class="l">Апгрейд</th><th>Уровень</th><th>Макс.</th><th>Стоимость</th>
-    ${p.unit === "days" ? "<th>Время лабы</th>" : ""}<th class="l">Для чего</th>
+    ${p.unit === "days" ? "<th>Время лабы</th>" : ""}
   </tr></thead><tbody>${p.upgrades.map((u) => `<tr class="${u.available ? "" : "na"}">
-    <td class="l">${esc(u.name)} <small>${esc(KIND[u.kind] ?? u.kind)}</small></td>
+    <td class="l">${esc(u.name)} <small>${esc(KIND[u.kind] ?? u.kind)}</small>${info(u.purpose)}</td>
     <td>${u.level}</td><td>${u.max_level ?? "—"}</td>
     <td>${u.available ? costText(u.next_cost, p.unit) : "недоступно"}</td>
-    ${p.unit === "days" ? `<td>${u.available ? fmtDur(u.next_cost.seconds) : "—"}</td>` : ""}
-    <td class="purpose">${esc(u.purpose)}</td></tr>`).join("")}</tbody></table>`;
+    ${p.unit === "days" ? `<td>${u.available ? fmtDur(u.next_cost.seconds) : "—"}</td>` : ""}</tr>`).join("")}</tbody></table>`;
 }
 
 // ---------------------------------------------------------------- profile
