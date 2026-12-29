@@ -434,7 +434,11 @@ function showFilters(p) {
 
 function fillSettings(s) {
   const f = $("#settings");
-  for (const k of ["coin_per_hour", "lab_speedup", "max_levels_per_upgrade"]) f.elements[k].value = s[k] ?? "";
+  for (const k of ["coin_per_hour", "max_levels_per_upgrade"]) f.elements[k].value = s[k] ?? "";
+  const sp = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
+  if (s.lab_speedup && !sp.includes(+s.lab_speedup)) sp.push(+s.lab_speedup), sp.sort((a, b) => a - b);
+  f.elements.lab_speedup.innerHTML = sp.map((n) => `<option value="${n}">x${n}</option>`).join("");
+  f.elements.lab_speedup.value = s.lab_speedup ?? 1;
   const pre = state.data.profiles || [];
   $("#gprofile").hidden = !pre.length;
   $("#gprofile-none").hidden = !!pre.length;
