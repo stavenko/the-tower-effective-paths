@@ -122,10 +122,15 @@ def test_workshop_levels_are_max_over_presets():
     assert p.workshop_plus["Damage"] == 5 and p.workshop_plus["Critical Factor"] == 70
 
 
-def test_workshop_presets_are_variants():
+def test_global_profiles_are_variants():
     d = _export()
-    d["WorkshopPresetName"] = ["Farm", "Power"]
     d["PresetUpgradeWorkshopLevel"] = [500] + [0] * 19 + [900] + [0] * 19
-    r = compute_all(_parse(d))
-    assert [p["name"] for p in r["ws_presets"]] == ["Farm", "Power"]
-    assert {p["variant"].get("ws_preset") for p in r["paths"]} == {0, 1}
+    d["GlobalPresets"] = [{"PresetName": "Farm", "WorkshopIndex": 0, "CardsIndex": 0, "BotsIndex": 0, "ModulesIndex": 0, "GuardiansIndex": 0},
+                          {"PresetName": "Power", "WorkshopIndex": 1, "CardsIndex": 0, "BotsIndex": 0, "ModulesIndex": 0, "GuardiansIndex": 0},
+                          {"PresetName": "Copy", "WorkshopIndex": 1, "CardsIndex": 0, "BotsIndex": 0, "ModulesIndex": 0, "GuardiansIndex": 0}]
+    p = _parse(d)
+    assert [x["workshop"]["Damage"] for x in p.player["profiles"]] == [500, 900]   # duplicate dropped
+    r = compute_all(p)
+    assert [x["name"] for x in r["profiles"]] == ["Farm", "Power"]
+    assert {x["variant"].get("profile") for x in r["paths"]} == {0, 1}
+    assert set(r["profile_by"]) == {"0", "1"}

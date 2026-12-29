@@ -11,7 +11,7 @@ from .player_schema import normalize
 from .profile import build_profile
 
 
-RESULT_VERSION = 5   # bump when stored results must be recomputed on load
+RESULT_VERSION = 6   # bump when stored results must be recomputed on load
 
 
 COST_MODES = ("D+FT", "Max(D,FT)", "DO", "FTO")
@@ -20,7 +20,7 @@ VARIANT_STEPS = 100      # every variant is computed this deep; the page shows t
 
 def variant_dims(model, presets: tuple = ()) -> dict:
     """Settings a path depends on that the page switches without a recompute."""
-    d = {"ws_preset": presets} if presets else {}
+    d = {"profile": presets} if presets else {}
     if model.unit == "days":
         d["cost_mode"] = COST_MODES
     if model.id == "hp.regen":
@@ -42,22 +42,24 @@ def compute_all(player: PlayerState) -> dict:
     normalize(player)               # canonical keys for every path (idempotent)
     base = player.to_dict()
     copies: dict[tuple, PlayerState] = {}
-    ws_presets = (player.player or {}).get("ws_presets") or []
+    ws_presets = (player.player or {}).get("profiles") or []
     presets_by_index = {pr["index"]: pr for pr in ws_presets}
     preset_ids = tuple(presets_by_index)
 
     def player_for(var: dict) -> PlayerState:
         s = player.settings
         ex = s.extra or {}
-        key = (var.get("ws_preset"), var.get("cost_mode", s.cost_mode),
+        key = (var.get("profile"), var.get("cost_mode", s.cost_mode),
                bool(var.get("hp_include_wall", ex.get("hp_include_wall", False))),
                bool(var.get("regen_include_wall", ex.get("regen_include_wall", False))))
         if key not in copies:
             d = json.loads(json.dumps(base))
-            if key[0] is not None:
-                # the preset's in-run workshop levels; WS+ stays at the bought level:
-                # a preset set below it costs nothing to raise, it is not a purchase
-                d["workshop"] = dict(presets_by_index[key[0]]["workshop"])
+            if key[0] is not None:               # the global profile's loadout
+                pr = presets_by_index[key[0]]
+                for part in ("workshop", "workshop_plus", "cards", "bots", "modules", "guardians"):
+                    d[part] = json.loads(json.dumps(pr[part]))
+                # WS+ bought above the preset's level: raising it there is free, not a purchase
+                d["player"]["wsp_bought"] = dict(player.workshop_plus or {})
             d["settings"]["cost_mode"] = key[1]
             d["settings"]["steps"] = VARIANT_STEPS
             d["settings"]["extra"] = {**(d["settings"].get("extra") or {}),
@@ -85,8 +87,10 @@ def compute_all(player: PlayerState) -> dict:
         "calc": _safe(build_calculators, player),
         "settings": player.settings.__dict__,
         "variant_steps": VARIANT_STEPS,
-        "ws_presets": [{"index": pr["index"], "name": pr["name"]} for pr in ws_presets],
-        "ws_preset_current": (player.player or {}).get("ws_preset_current"),
+        "profiles": [{"index": pr["index"], "name": pr["name"]} for pr in ws_presets],
+        # the profile page as each global profile has it (calculators: what is bought, shared)
+        "profile_by": {str(i): build_profile(player_for({"profile": i})) for i in preset_ids},
+        "profile_current": (player.player or {}).get("profile_current"),
         "version": RESULT_VERSION,
         "compute_ms": round((time.perf_counter() - t0) * 1000, 1),
     }

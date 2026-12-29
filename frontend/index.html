@@ -34,7 +34,10 @@
 <nav id="side" class="side"></nav>
 <div id="shade" class="shade"></div>
 <div class="content">
-  <h2 id="title" class="title"></h2>
+  <div class="titlebar">
+    <h2 id="title" class="title"></h2>
+    <label id="gprofile-l" class="gprofile" hidden>Профиль <select id="gprofile"></select></label>
+  </div>
   <nav id="paths" class="paths"></nav>
 
   <details class="settings">
@@ -42,7 +45,6 @@
     <form id="settings">
       <fieldset>
         <legend>Общие</legend>
-        <label id="ws-preset-l" hidden>Профиль воркшопа <select name="ws_preset"></select></label>
         <label>Монет в час <input name="coin_per_hour" type="number" min="1" step="any"></label>
         <label>Ускорение лаб <input name="lab_speedup" type="number" min="1" step="0.5"></label>
         <label>Стоимость шага

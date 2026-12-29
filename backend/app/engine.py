@@ -81,6 +81,11 @@ def default_metric(model: PathModel, p: PlayerState, c: Cost) -> float:
     raise ValueError(model.unit)
 
 
+def _norm(name: str) -> str:
+    """'Damage / Meter +' and 'Damage/Meter' -> same key."""
+    return "".join(ch for ch in name.lower().removesuffix("+") if ch.isalnum())
+
+
 def _finite(x) -> bool:
     return isinstance(x, (int, float)) and math.isfinite(x)
 
@@ -97,6 +102,7 @@ def run_path(model: PathModel, player: PlayerState) -> dict:
     cum = Cost()
     cum_days = 0.0
     start_value = base
+    bought = {_norm(k): v for k, v in ((player.player or {}).get("wsp_bought") or {}).items()}
 
     for _ in range(s.steps):
         best = None
@@ -110,6 +116,9 @@ def run_path(model: PathModel, player: PlayerState) -> dict:
             if not st:
                 continue
             n, cost = st
+            if c.kind == "wsplus" and bought and _norm(c.name) in bought \
+                    and levels.get(c.id, 0) + n <= bought[_norm(c.name)]:
+                continue          # already bought, only off in this profile: not a purchase
             metric = default_metric(model, player, cost)
             if not _finite(metric) or metric <= 0:
                 continue

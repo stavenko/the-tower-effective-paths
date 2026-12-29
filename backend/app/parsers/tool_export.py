@@ -70,28 +70,114 @@ def _owned_levels(d: dict, key: str, width: int = 20) -> list[int]:
     return out
 
 
-def _ws_presets(d: dict, c: dict) -> list[dict]:
-    """Workshop presets with their WS and WS+ levels (what the game applies
-    when the preset is on). Empty presets are skipped."""
-    names = _list(d, "WorkshopPresetName")
-    keys = {"workshop": (("attack", "PresetUpgradeWorkshopLevel"), ("defense", "PresetUpgradeWorkshopDefenseLevel"),
-                         ("utility", "PresetUpgradeWorkshopUtilityLevel")),
-            "workshop_plus": (("attack", "PresetEnhancementLevel"), ("defense", "PresetEnhancementDefenseLevel"),
-                              ("utility", "PresetEnhancementUtilityLevel"))}
+# ------------------------------------------------------------------ global profiles
+# A global preset (GlobalPresets) picks a workshop, cards, bots, modules and
+# guardians preset. Levels bought are shared (the max over presets); a preset
+# says which levels / items are switched on.
+
+def _ws_preset(d: dict, c: dict, k: int) -> tuple[dict, dict]:
     out = []
-    for k in range(max(len(names), 1)):
-        pr = {"index": k, "name": str(_at(names, k, f"Preset {k + 1}") or f"Preset {k + 1}")}
-        for part, cats in keys.items():
-            lv = {}
-            for cat, key in cats:
-                arr = _list(d, key)[k * 20:(k + 1) * 20]
-                for i, x in enumerate(arr):
-                    name = _at(c[part][cat], i, None)
-                    if name:
-                        lv[name] = _int(x)
-            pr[part] = lv
-        if any(pr["workshop"].values()):
-            out.append(pr)
+    for part, cats in (("workshop", (("attack", "PresetUpgradeWorkshopLevel"), ("defense", "PresetUpgradeWorkshopDefenseLevel"),
+                                     ("utility", "PresetUpgradeWorkshopUtilityLevel"))),
+                       ("workshop_plus", (("attack", "PresetEnhancementLevel"), ("defense", "PresetEnhancementDefenseLevel"),
+                                          ("utility", "PresetEnhancementUtilityLevel")))):
+        lv = {}
+        for cat, key in cats:
+            for i, x in enumerate(_list(d, key)[k * 20:(k + 1) * 20]):
+                name = _at(c[part][cat], i, None)
+                if name:
+                    lv[name] = _int(x)
+        out.append(lv)
+    return out[0], out[1]
+
+
+def _cards_preset(d: dict, c: dict, k: int, base: dict) -> dict:
+    ids = _list(d, "SlotPresetCardInt")
+    on = _list(d, "SlotPresetCardAssignedBool")
+    width = len(ids) // 5 if len(ids) >= 5 else len(ids)
+    active = {_int(ids[i]) for i in range(k * width, min((k + 1) * width, len(ids))) if _at(on, i, False)}
+    out = {}
+    for i, name in enumerate(c["cards"]):
+        if name and name in base:
+            out[name] = {**base[name], "active": base[name]["level"] > 0 and i in active}
+    return out
+
+
+def _bots_preset(d: dict, c: dict, k: int) -> dict:
+    out = {}
+    for b in c["bots"]:
+        presets = [p for p in _list(d, b["presets_key"]) if isinstance(p, dict)]
+        if not presets:
+            continue
+        lv = [max(_int(_at(p.get("Levels") or [], j, 0)) for p in presets) for j in range(4)]
+        plus = max(_int(p.get("PlusLevel")) for p in presets)
+        p = _at(presets, k, {}) or {}
+        display = [lv[3], lv[2], lv[0], lv[1]]      # save order -> display order
+        e: dict[str, Any] = {"unlocked": bool(p.get("Unlocked")), "synced": False}
+        if e["unlocked"]:
+            e.update({st: display[j] for j, st in enumerate(b["stats"])})
+            if b.get("plus") and any(q.get("PlusUnlocked") for q in presets):
+                e[b["plus"]] = plus
+        out[b["name"]] = e
+    return out
+
+
+def _guardians_preset(d: dict, c: dict, k: int) -> dict:
+    owned = _list(d, "GuardianChipUnlocked")
+    presets = [p for p in _list(d, "GuardianPresets") if isinstance(p, dict)]
+    p = _at(presets, k, {}) or {}
+    on = {_int(x) for x in (p.get("ChipSlot") or []) if _int(x, -1) >= 0}
+    levels = [_list(d, "GuardianChipLevel")] + [q.get("ChipLevel") or [] for q in presets]
+    out = {}
+    for slot, g in enumerate(c["guardians"]):
+        if not g.get("in_paths"):
+            continue
+        e: dict[str, Any] = {"unlocked": bool(_at(owned, slot, False)) and slot in on}
+        if e["unlocked"]:
+            e.update({st: max(_int(_at(arr, slot * 3 + j)) for arr in levels) for j, st in enumerate(g["stats"])})
+        out[g["name"]] = e
+    return out
+
+
+def _modules_preset(d: dict, c: dict, k: int, base: dict) -> dict:
+    items = {}
+    for it in _list(d, "ModuleInventory") + _list(d, "ModuleEquipped"):
+        if isinstance(it, dict) and it.get("Guid"):
+            items[it["Guid"]] = it
+    presets = [p for p in _list(d, "ModulePresets") if isinstance(p, dict)]
+    p = _at(presets, k, {}) or {}
+    guids = p.get("PrimaryModuleGuids") or []
+    slot_levels = _list(d, "SlotLevels")
+    out = {}
+    for i, slot in enumerate(c["module_slots"]):
+        m = dict(base.get(slot) or {})
+        it = items.get(_at(guids, i, None))
+        if it:
+            sl = _at(slot_levels, i, None)
+            m.update(_module(it, _int(sl) if isinstance(sl, (int, float)) and sl > 0 else None, c) or {})
+        out[slot] = m
+    return out
+
+
+def _profiles(d: dict, c: dict, cards: dict, modules: dict) -> list[dict]:
+    """Distinct global presets (same preset indices -> listed once, first name)."""
+    out, seen = [], set()
+    for k, g in enumerate(_list(d, "GlobalPresets")):
+        if not isinstance(g, dict):
+            continue
+        idx = tuple(_int(g.get(f)) for f in ("WorkshopIndex", "CardsIndex", "BotsIndex", "ModulesIndex", "GuardiansIndex"))
+        if idx in seen:
+            continue
+        ws, wsp = _ws_preset(d, c, idx[0])
+        if not any(ws.values()):
+            continue
+        seen.add(idx)
+        out.append({"index": k, "name": str(g.get("PresetName") or f"Preset {k + 1}"),
+                    "workshop": ws, "workshop_plus": wsp,
+                    "cards": _cards_preset(d, c, idx[1], cards),
+                    "bots": _bots_preset(d, c, idx[2]),
+                    "modules": _modules_preset(d, c, idx[3], modules),
+                    "guardians": _guardians_preset(d, c, idx[4])})
     return out
 
 
@@ -307,8 +393,9 @@ def parse_tool_export(obj: dict) -> PlayerState:
     if sp:
         settings.lab_speedup = sp
     player = _player(obj)
-    player["ws_presets"] = _ws_presets(obj, c)
-    player["ws_preset_current"] = _int(obj.get("CurrentWorkshopPreset"))
+    cards, modules = _cards(obj, c), _modules(obj, c)
+    player["profiles"] = _profiles(obj, c, cards, modules)
+    player["profile_current"] = _int(obj.get("CurrentGlobalPreset"))
     cph = _coins_per_hour(obj, player["farming_tier"])
     if cph and cph > 0:
         settings.coin_per_hour = round(cph)
@@ -320,8 +407,8 @@ def parse_tool_export(obj: dict) -> PlayerState:
         "workshop_plus": wsp,
         "uws": uws,
         "uw_plus": uw_plus,
-        "cards": _cards(obj, c),
-        "modules": _modules(obj, c),
+        "cards": cards,
+        "modules": modules,
         "relics": _relics(obj, c),
         "themes": {"TS Coin Bonus": _themes(obj, c)},
         "vault": _vault(obj, c),
