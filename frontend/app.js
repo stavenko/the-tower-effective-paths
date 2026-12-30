@@ -406,7 +406,10 @@ function renderCalc() {
   const open = state.unlock[kind];
   const groups = [...new Set(rows.map((r) => r.group))];
   const isUnl = (g) => rows.find((r) => r.group === g)?.unlocked;
-  const st = (g) => isUnl(g) ? `<span class="hl">открыт</span>`
+  const inProf = kind === "bots" && state.data.profile_bots ? state.data.profile_bots[state.f?.profile] : null;
+  const profName = (state.data.profiles || []).find((p) => p.index === state.f?.profile)?.name || "";
+  const st = (g) => isUnl(g) ? (inProf ? (inProf.includes(g) ? `<span class="hl">открыт · в ${esc(profName)}</span>`
+      : `<span class="muted">открыт · не в ${esc(profName)}</span>`) : `<span class="hl">открыт</span>`)
     : `<label class="unl"><input type="checkbox" class="unl-cb" data-g="${esc(g)}" ${open.has(g) ? "checked" : ""}> открыть</label>`;
   const bases = groups.filter((g) => !g.endsWith(" +"));
   const overview = `<div class="tablewrap compact"><table><thead><tr><th class="l">${kind === "uws" ? "UW" : "Бот"}</th><th class="l">Статус</th>${kind === "uws" ? `<th class="l">UW+</th>` : ""}</tr></thead><tbody>
@@ -553,7 +556,7 @@ const EXTRA_CHECKS = ["regen_include_wall", "hp_include_wall"];
 function showFilters(p) {
   const on = new Set();
   if (state.path === SYNC) { on.add("profile"); }
-  if (state.tab !== "calc") on.add("profile");
+  if (state.tab !== "calc" || (state.path === "bots" && state.data.profile_bots)) on.add("profile");
   if (p) {
     on.add("path");
     if (p.unit === "days") on.add("days");

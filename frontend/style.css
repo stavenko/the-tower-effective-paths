@@ -109,3 +109,4 @@ tr.sumrow .summary { margin:0 0 8px; }
 .buy { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:4px 0; border-top:1px solid var(--line); font-size:14px; }
 .buy-k + .buy { border-top:none; }
 .buy-l { white-space:nowrap; } .buy-l small { color:var(--muted); } .buy-l b { color:var(--text); font-size:15px; }
+.muted { color:var(--muted); }

@@ -12,7 +12,7 @@ from .player_schema import normalize
 from .profile import build_profile
 
 
-RESULT_VERSION = 9   # bump when stored results must be recomputed on load
+RESULT_VERSION = 10   # bump when stored results must be recomputed on load
 
 
 COST_MODES = ("D+FT", "Max(D,FT)", "DO", "FTO")
@@ -93,6 +93,9 @@ def compute_all(player: PlayerState) -> dict:
         "profiles": [{"index": pr["index"], "name": pr["name"]} for pr in ws_presets],
         # the profile page as each global profile has it (calculators: what is bought, shared)
         "profile_by": {str(i): build_profile(player_for({"profile": i})) for i in preset_ids},
+        # bots switched on in each profile (the bot preset of the global profile)
+        "profile_bots": {str(pr["index"]): [b for b, e in (pr.get("bots") or {}).items() if e.get("unlocked")]
+                         for pr in ws_presets},
         "profile_current": (player.player or {}).get("profile_current"),
         "version": RESULT_VERSION,
         "compute_ms": round((time.perf_counter() - t0) * 1000, 1),
