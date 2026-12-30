@@ -199,10 +199,20 @@ function stepTotal(p, i, ncol) {
     const e = by.get(s.name) || { name: s.name, kind: s.kind, from: s.level_from, to: s.level_to, n: 0 };
     e.to = s.level_to; e.n++; by.set(s.name, e);
   }
-  const list = [...by.values()].map((e) => `<div class="buy">${esc(e.name)} <small>${esc(KIND[e.kind] ?? e.kind)}</small> : <b>${e.to}</b> уровень</div>`).join("");
+  // grouped by kind: a card per kind, a row per upgrade with its target level
+  const groups = new Map();
+  for (const e of by.values()) {
+    const k = { lab: "Лабы", card_mastery: "Мастерии карт", module: "Модули", bot: "Боты", perk: "Перки", other: "Прочее" }[e.kind]
+      ?? KIND[e.kind] ?? e.kind;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(e);
+  }
+  const list = [...groups].map(([k, es]) => `<div class="buy-card"><div class="buy-k">${esc(k)}</div>
+    ${es.map((e) => `<div class="buy"><span class="buy-n">${esc(e.name)}</span>
+      <span class="buy-l"><small>${e.from} →</small> <b>${e.to}</b> ур.</span></div>`).join("")}</div>`).join("");
   return `<tr class="sumrow"><td colspan="${ncol}">
     <div class="summary">${items.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join("")}</div>
-    <div class="buys"><div class="buys-h">Качать до:</div>${list}</div></td></tr>`;
+    <div class="buys-h">Качать до</div><div class="buys">${list}</div></td></tr>`;
 }
 
 // "what for": an (i) icon with a tooltip (hover, tap or keyboard focus)
