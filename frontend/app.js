@@ -401,7 +401,7 @@ function renderCalc() {
   if (state.path === "bot_cd") return renderBotCd(c);
   const kind = state.path, [cur, unitTitle] = CALC_UNIT[kind];
   const have = (c.currency || {})[cur];
-  const rows = c[kind];
+  const rows = calcRows(kind);
   const tg = state.targets[kind];
   const open = state.unlock[kind];
   let body = "", grp = null;
@@ -439,10 +439,17 @@ function renderCalc() {
   calcTotals();
 }
 
+// bots: bought bots not in the selected profile's bot preset are hidden; closed ones stay (to open)
+function calcRows(kind) {
+  const rows = state.data.calc[kind] || [];
+  const inProf = kind === "bots" && state.data.profile_bots ? state.data.profile_bots[state.f?.profile] : null;
+  return inProf ? rows.filter((r) => !r.unlocked || inProf.includes(r.group)) : rows;
+}
+
 function calcTotals() {
   const kind = state.path, c = state.data.calc, [cur] = CALC_UNIT[kind];
   let need = 0;
-  for (const r of c[kind]) {
+  for (const r of calcRows(kind)) {
     const t = state.targets[kind][rowKey(r)];
     if (t > r.level) need += costTo(r, t);
   }
@@ -451,7 +458,7 @@ function calcTotals() {
   need += unl;
   const have = (c.currency || {})[cur];
   let inv = 0;
-  for (const r of c[kind]) if (r.unlocked) inv += investedTo(r, r.level);
+  for (const r of calcRows(kind)) if (r.unlocked) inv += investedTo(r, r.level);
   $("#c-need").textContent = fmtFull(need);
   $("#c-need2").textContent = fmtFull(need - unl);
   $("#c-inv").textContent = fmtFull(inv);
@@ -555,7 +562,7 @@ const EXTRA_CHECKS = ["regen_include_wall", "hp_include_wall"];
 function showFilters(p) {
   const on = new Set();
   if (state.path === SYNC) { on.add("profile"); }
-  if (state.tab !== "calc") on.add("profile");
+  if (state.tab !== "calc" || (state.path === "bots" && state.data.profile_bots)) on.add("profile");
   if (p) {
     on.add("path");
     if (p.unit === "days") on.add("days");
