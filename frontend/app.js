@@ -517,7 +517,7 @@ function renderBotCd(c) {
       <div class="tablewrap">${rows.length ? `<table><thead><tr><th class="l">Медали ур.</th><th>Медалей</th><th>Лаба ур.</th><th>Монет на лабы</th><th>Время лаб</th><th>КД</th></tr></thead><tbody>
       ${rows.map((r) => `<tr class="${r === bestRow ? "best" : ""}"><td class="l">${r === bestRow ? "★ " : ""}${r.medal_level === m.level ? `${m.level} (не качать)` : `${m.level} → ${r.medal_level}`}</td>
         <td class="${medals != null && r.medals > medals ? "neg" : ""}">${r.medals ? fmtFull(r.medals) : "—"}</td><td>${r.lab_level === b.lab_level ? `${b.lab_level} (не качать)` : `${b.lab_level} → ${r.lab_level}`}</td>
-        <td>${r.coins ? fmtFull(Math.round(r.coins)) : "—"}</td><td>${r.secs ? fmtDur(r.secs) : "—"}</td><td>${r.cd} с</td></tr>`).join("")}
+        <td>${r.coins ? fmtNum(r.coins) : "—"}</td><td>${r.secs ? fmtDur(r.secs) : "—"}</td><td>${r.cd} с</td></tr>`).join("")}
       </tbody></table>` : `<p class="empty">Цель уже достигнута — качать нечего.</p>`}</div>`;
   }).join("");
   $("#view").innerHTML = `
