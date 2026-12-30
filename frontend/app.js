@@ -168,18 +168,41 @@ async function renderView() {
 function pathTable(p) {
   if (!p.steps.length) return `<p class="empty">Нечего качать: все апгрейды недоступны или на максимуме.</p>`;
   const timeCols = p.unit === "days";
-  return `<table><thead><tr>
+  const ncol = timeCols ? 8 : 6;
+  const sel = state.sel != null && state.sel < p.steps.length ? state.sel : null;
+  return `<table class="pick"><thead><tr>
     <th>#</th><th class="l">Апгрейд</th><th>Уровень</th><th>Цена</th>
     ${timeCols ? "<th>Время лабы</th><th>Шаг</th>" : ""}
     <th>Прирост</th><th>ROI</th>
-  </tr></thead><tbody>${p.steps.map((s, i) => `<tr>
+  </tr></thead><tbody>${p.steps.map((s, i) => `<tr data-i="${i}" class="${sel != null && i <= sel ? "upto" : ""}">
     <td>${i + 1}</td>
     <td class="l">${esc(s.name)} <small>${esc(KIND[s.kind] ?? s.kind)}</small>${info(s.purpose)}</td>
     <td>${s.level_to}</td>
     <td>${costText(s.cost, p.unit)}</td>
     ${timeCols ? `<td>${fmtDur(s.duration_s)}</td><td>${fmtDays(s.metric)}</td>` : ""}
     <td class="gain">+${fmtPct(s.gain_pct)}</td>
-    <td>${fmtNum(s.roi * 100)}%/${UNIT[p.unit] ?? ""}</td></tr>`).join("")}</tbody></table>`;
+    <td>${fmtNum(s.roi * 100)}%/${UNIT[p.unit] ?? ""}</td></tr>${i === sel ? stepTotal(p, i, ncol) : ""}`).join("")}</tbody></table>`;
+}
+
+// the total of steps 1..i, shown under the picked row
+function stepTotal(p, i, ncol) {
+  const st = p.steps.slice(0, i + 1), c = st[i].cumulative || {};
+  const items = [["Шагов", i + 1], [`Прирост ${esc(p.objective_label)}`, `<span class="gain">+${fmtPct(st[i].value_vs_start_pct)}</span>`]];
+  if (p.unit === "days") items.push(["Всего потребует", fmtDays(c.days)]);
+  if (c.coins) items.push(["Монеты", fmtNum(c.coins)]);
+  if (c.seconds) items.push(["Время лаб", fmtDur(c.seconds)]);
+  if (c.stones) items.push(["Камни", fmtFull(c.stones)]);
+  if (c.keys) items.push(["Ключи", fmtFull(c.keys)]);
+  // what is bought: each upgrade once, from its first level to its last
+  const by = new Map();
+  for (const s of st) {
+    const e = by.get(s.name) || { name: s.name, kind: s.kind, from: s.level_from, to: s.level_to, n: 0 };
+    e.to = s.level_to; e.n++; by.set(s.name, e);
+  }
+  const list = [...by.values()].map((e) => `<span class="buy">${esc(e.name)} <small>${esc(KIND[e.kind] ?? e.kind)}</small> ${e.from} → ${e.to}</span>`).join("");
+  return `<tr class="sumrow"><td colspan="${ncol}">
+    <div class="summary">${items.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join("")}</div>
+    <div class="buys">${list}</div></td></tr>`;
 }
 
 // "what for": an (i) icon with a tooltip (hover, tap or keyboard focus)
@@ -569,6 +592,8 @@ function fillSettings(s) {
 }
 
 document.addEventListener("click", (e) => {
+  const row = e.target.closest?.("table.pick tbody tr[data-i]");
+  if (row && !e.target.closest(".info")) { const i = +row.dataset.i; state.sel = state.sel === i ? null : i; renderView(); return; }
   if (e.target.id === "more-steps") { state.shown = (state.shown || STEP_PAGE) + STEP_PAGE; renderView(); }
 });
 $("#gprofile").addEventListener("change", (e) => { state.f.profile = +e.target.value; render(); });
@@ -579,8 +604,8 @@ document.addEventListener("click", (e) => {
   if (e.target.id === "owned") { state.onlyOwned = e.target.checked; renderProfile(); return; }
   const t = e.target.closest("[data-tab],[data-path],[data-view],[data-section]");
   if (!t) return;
-  if (t.dataset.tab) { state.tab = t.dataset.tab; state.path = t.dataset.path || null; state.shown = STEP_PAGE; document.body.classList.remove("side-open"); render(); }
-  else if (t.dataset.path) { state.path = t.dataset.path; state.shown = STEP_PAGE; render(); }
+  if (t.dataset.tab) { state.tab = t.dataset.tab; state.path = t.dataset.path || null; state.shown = STEP_PAGE; state.sel = null; document.body.classList.remove("side-open"); render(); }
+  else if (t.dataset.path) { state.path = t.dataset.path; state.shown = STEP_PAGE; state.sel = null; render(); }
   else if (t.dataset.section) { state.section = t.dataset.section; render(); }
   else if (t.dataset.view) { state.view = t.dataset.view; renderView(); }
 });

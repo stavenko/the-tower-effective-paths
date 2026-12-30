@@ -98,3 +98,9 @@ header button.ghost { padding:6px 12px; margin-left:8px; font-size:14px; }
 .tip { position:fixed; z-index:50; padding:8px 10px; background:#0b0d12; color:var(--text); border:1px solid var(--line); border-radius:8px; font-size:13px; line-height:1.4; box-shadow:0 6px 20px rgba(0,0,0,.5); pointer-events:none; }
 button.more { display:block; margin:12px auto 4px; padding:8px 18px; }
 th.c { text-align:center; }
+table.pick tbody tr[data-i] { cursor:pointer; }
+table.pick tbody tr.upto td { background:rgba(80,140,255,.12); }
+table.pick tbody tr.sumrow td { background:rgba(80,140,255,.06); padding:10px 12px; text-align:left; white-space:normal; }
+tr.sumrow .summary { margin:0 0 8px; }
+.buys { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:13px; color:var(--muted); }
+.buys .buy { color:var(--text); }
