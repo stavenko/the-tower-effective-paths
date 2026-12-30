@@ -102,5 +102,6 @@ table.pick tbody tr[data-i] { cursor:pointer; }
 table.pick tbody tr.upto td { background:rgba(80,140,255,.12); }
 table.pick tbody tr.sumrow td { background:rgba(80,140,255,.06); padding:10px 12px; text-align:left; white-space:normal; }
 tr.sumrow .summary { margin:0 0 8px; }
-.buys { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:13px; color:var(--muted); }
+.buys { display:flex; flex-direction:column; gap:3px; font-size:14px; }
+.buys-h { color:var(--muted); font-size:13px; margin-bottom:2px; }
 .buys .buy { color:var(--text); }

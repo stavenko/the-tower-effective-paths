@@ -199,10 +199,10 @@ function stepTotal(p, i, ncol) {
     const e = by.get(s.name) || { name: s.name, kind: s.kind, from: s.level_from, to: s.level_to, n: 0 };
     e.to = s.level_to; e.n++; by.set(s.name, e);
   }
-  const list = [...by.values()].map((e) => `<span class="buy">${esc(e.name)} <small>${esc(KIND[e.kind] ?? e.kind)}</small> ${e.from} → ${e.to}</span>`).join("");
+  const list = [...by.values()].map((e) => `<div class="buy">${esc(e.name)} <small>${esc(KIND[e.kind] ?? e.kind)}</small> : <b>${e.to}</b> уровень</div>`).join("");
   return `<tr class="sumrow"><td colspan="${ncol}">
     <div class="summary">${items.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join("")}</div>
-    <div class="buys">${list}</div></td></tr>`;
+    <div class="buys"><div class="buys-h">Качать до:</div>${list}</div></td></tr>`;
 }
 
 // "what for": an (i) icon with a tooltip (hover, tap or keyboard focus)
