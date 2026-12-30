@@ -404,17 +404,6 @@ function renderCalc() {
   const rows = c[kind];
   const tg = state.targets[kind];
   const open = state.unlock[kind];
-  const groups = [...new Set(rows.map((r) => r.group))];
-  const isUnl = (g) => rows.find((r) => r.group === g)?.unlocked;
-  const inProf = kind === "bots" && state.data.profile_bots ? state.data.profile_bots[state.f?.profile] : null;
-  const profName = (state.data.profiles || []).find((p) => p.index === state.f?.profile)?.name || "";
-  const st = (g) => isUnl(g) ? (inProf ? (inProf.includes(g) ? `<span class="hl">открыт · в ${esc(profName)}</span>`
-      : `<span class="muted">открыт · не в ${esc(profName)}</span>`) : `<span class="hl">открыт</span>`)
-    : `<label class="unl"><input type="checkbox" class="unl-cb" data-g="${esc(g)}" ${open.has(g) ? "checked" : ""}> открыть</label>`;
-  const bases = groups.filter((g) => !g.endsWith(" +"));
-  const overview = `<div class="tablewrap compact"><table><thead><tr><th class="l">${kind === "uws" ? "UW" : "Бот"}</th><th class="l">Статус</th>${kind === "uws" ? `<th class="l">UW+</th>` : ""}</tr></thead><tbody>
-    ${bases.map((g) => `<tr><td class="l">${esc(g)}</td><td class="l">${st(g)}</td>${kind === "uws" ? `<td class="l">${groups.includes(g + " +") ? st(g + " +") : "—"}</td>` : ""}</tr>`).join("")}
-    </tbody><tfoot><tr><td class="l">Открытие</td><td class="l" id="c-unl" colspan="${kind === "uws" ? 2 : 1}">0</td></tr></tfoot></table></div>`;
   let body = "", grp = null;
   for (const r of rows) {
     if (r.group !== grp) {
@@ -441,12 +430,12 @@ function renderCalc() {
       <button type="button" class="mini" data-calc="max">Всё до макс.</button>
       <button type="button" class="mini" data-calc="reset">Сбросить</button>
       </p>
-    ${overview}
     <div class="tablewrap compact"><table><thead>
       <tr><th class="l" rowspan="2">Стат</th><th class="sep c" colspan="3">Сейчас</th><th class="sep c" colspan="3">Цель</th></tr>
       <tr><th class="sep">Ур.</th><th>Значение</th><th>${unitTitle}</th><th class="sep">Ур.</th><th>Значение</th><th>${unitTitle}</th></tr></thead>
     <tbody>${body}</tbody>
-    <tfoot><tr><td class="l">Сумма</td><td class="sep"></td><td></td><td id="c-inv">0</td><td class="sep"></td><td></td><td id="c-need2">0</td></tr></tfoot></table></div>`;
+    <tfoot><tr><td class="l">Открытие</td><td class="sep" colspan="3"></td><td class="sep"></td><td></td><td id="c-unl">0</td></tr>
+      <tr><td class="l">Сумма</td><td class="sep"></td><td></td><td id="c-inv">0</td><td class="sep"></td><td></td><td id="c-need2">0</td></tr></tfoot></table></div>`;
   calcTotals();
 }
 
@@ -566,7 +555,7 @@ const EXTRA_CHECKS = ["regen_include_wall", "hp_include_wall"];
 function showFilters(p) {
   const on = new Set();
   if (state.path === SYNC) { on.add("profile"); }
-  if (state.tab !== "calc" || (state.path === "bots" && state.data.profile_bots)) on.add("profile");
+  if (state.tab !== "calc") on.add("profile");
   if (p) {
     on.add("path");
     if (p.unit === "days") on.add("days");
