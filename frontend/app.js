@@ -417,7 +417,12 @@ function renderCalc() {
     </tbody><tfoot><tr><td class="l">Открытие</td><td class="l" id="c-unl" colspan="${kind === "uws" ? 2 : 1}">0</td></tr></tfoot></table></div>`;
   let body = "", grp = null;
   for (const r of rows) {
-    if (r.group !== grp) { grp = r.group; body += `<tr class="grp"><td class="l" colspan="7">${esc(grp)}${r.unlocked ? "" : open.has(grp) ? " · открываю" : " · закрыт"}</td></tr>`; }
+    if (r.group !== grp) {
+      grp = r.group;
+      body += `<tr class="grp"><td class="l" colspan="7">${esc(grp)}${r.unlocked ? ""
+        : ` <label class="unl"><input type="checkbox" class="unl-cb" data-g="${esc(grp)}" ${open.has(grp) ? "checked" : ""}> открыть</label>`}</td></tr>`;
+    }
+    if (!r.unlocked && !open.has(r.group)) continue;      // closed: only the "открыть" box until it is ticked
     const k = rowKey(r), t = tg[k] ?? r.level;
     const to = lvAt(r, t);
     body += `<tr class="${r.level >= r.max_level ? "na" : ""}"><td class="l">${esc(r.name)}</td>
@@ -536,7 +541,12 @@ document.addEventListener("change", (e) => {
   if (e.target.id === "showlocked") { state.showLocked = e.target.checked; renderCalc(); }
   if (e.target.classList.contains("unl-cb")) {
     const u = state.unlock[state.path], g = e.target.dataset.g;
-    if (e.target.checked) u.add(g); else u.delete(g);
+    if (e.target.checked) u.add(g);
+    else {                                   // closing it again drops its targets from the sums
+      u.delete(g);
+      const tg = state.targets[state.path];
+      for (const r of (state.data.calc[state.path] || []).filter((r) => r.group === g)) delete tg[rowKey(r)];
+    }
     renderCalc();
   }
 });
